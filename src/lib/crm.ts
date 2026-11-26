@@ -68,7 +68,12 @@ export type ApplicationRow = {
   payment_status: Enums<"payment_status">;
   previous_ceremonies: number;
   created_at: string;
+  /** Cuándo se registró el último pago; `null` si nunca. */
+  paid_at?: string | null;
 };
+
+/** Un comprobante subido: de qué solicitud y cuándo. */
+export type ProofRow = { application_id: string; created_at: string };
 
 /**
  * Lo que la organización tiene que HACER con una persona. Es una señal aparte
@@ -156,15 +161,29 @@ export function buildContacts({
   profiles,
   applications,
   healthForms,
-  proofApplicationIds = [],
+  proofs = [],
 }: {
   profiles: ProfileRow[];
   applications: ApplicationRow[];
   healthForms: HealthFormRow[];
-  /** Solicitudes que tienen al menos un comprobante subido. */
-  proofApplicationIds?: string[];
+  /** Los comprobantes subidos (sólo solicitud y fecha, no el archivo). */
+  proofs?: ProofRow[];
 }): Contact[] {
-  const withProof = new Set(proofApplicationIds);
+  // El comprobante más nuevo de cada solicitud.
+  const lastProof = new Map<string, string>();
+  for (const p of proofs) {
+    const prev = lastProof.get(p.application_id);
+    if (!prev || p.created_at > prev) lastProof.set(p.application_id, p.created_at);
+  }
+  // Hay un pago por confirmar si llegó un comprobante DESPUÉS del último pago
+  // registrado. Antes sólo contaba `pending`, y el comprobante del saldo de
+  // alguien que ya había pagado la seña no aparecía en ningún lado.
+  const proofToConfirm = (a: ApplicationRow) => {
+    if (a.payment_status !== "pending" && a.payment_status !== "deposit_paid") return false;
+    const proofAt = lastProof.get(a.id);
+    if (!proofAt) return false;
+    return a.payment_status === "pending" || !a.paid_at || proofAt > a.paid_at;
+  };
 
   return profiles.map((profile) => {
     const all = applications.filter((a) => a.user_id === profile.id);
@@ -198,15 +217,13 @@ export function buildContacts({
     const ceremonies = countCeremonies(approved, declared);
 
     // Una solicitud por revisar manda sobre el pago: es lo que bloquea a la
-    // persona. El comprobante sólo cuenta si la plata todavía no se registró.
+    // persona. El comprobante sólo cuenta si llegó después del último pago registrado.
     const approvedApps = all.filter((a) => a.status === "approved");
     const action: PendingAction | null = all.some(
       (a) => a.status === "pending_review"
     )
       ? "revisar"
-      : approvedApps.some(
-            (a) => a.payment_status === "pending" && withProof.has(a.id)
-          )
+      : approvedApps.some(proofToConfirm)
         ? "comprobante"
         : null;
     const payment = latest(approvedApps)?.payment_status ?? null;

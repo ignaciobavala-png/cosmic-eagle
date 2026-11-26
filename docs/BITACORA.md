@@ -3536,3 +3536,13 @@ reserva e Instagram esperan a las clientas. Los worktrees `.claude/worktrees/age
   `docs/entregas/2026-10-28-texto-egipto/` sin commitear; confirmar la base real
   tiene todas las migraciones (el MCP de Supabase no conectó).
 
+
+## 26/11 — Aviso de comprobante de pago por mail
+
+Pedido de la org: enterarse por mail cuando alguien completa el pago de la
+inscripción, y no perder el seguimiento en el panel. Como no hay pasarela, "pagó"
+para el sistema es **subir el comprobante**. Mail nuevo `ComprobanteRecibido` a
+`ORG_NOTIFY_EMAIL` (default booking@) desde `uploadPaymentProof`, y la regla de
+"Confirmar pago" del CRM ahora también ve el comprobante del saldo después de la
+seña. Detalle en `docs/NOTIFICACIONES.md` §3. Verificado: `tsc`, lint, render del
+mail. Sin probar end-to-end.
