@@ -117,7 +117,7 @@ export function Collapsible({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        className={`inline-flex items-center rounded-full border-[1.5px] px-8 py-3.5 font-display text-body-md font-bold transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms] hover:scale-[1.04] ${toneClasses}`}
+        className={`inline-flex items-center rounded-full border-[1.5px] px-7 py-3 font-display text-label-sm uppercase tracking-[0.038em] transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms] hover:scale-[1.04] ${toneClasses}`}
       >
         {label}
       </button>
