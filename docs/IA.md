@@ -307,3 +307,22 @@ Diseño, tomado del agente de RRHH de `contexto-investment` y del `dental-saas`:
 chat contesta con datos reales usando la herramienta. Llama a DeepSeek de verdad.
 Ojo de Playwright: `playwright.request.newContext()` **hereda** el `storageState`
 del proyecto; para probar "sin sesión" hay que pasarle uno vacío.
+
+## Viajes y sesiones en español e inglés (01/12, rama `ia-bilingue`)
+
+El sitio está en dos idiomas y `localized()` cae al español cuando la columna
+`_en` está vacía: un evento creado sin inglés se veía mezclado en `/en`.
+
+- `crear_viaje` exige `titulo_en` si hay `titulo`, y `descripcion_en` si hay
+  `descripcion`; el **servidor** devuelve error si faltan (no depende del
+  prompt). Sin nombre, el inglés se arma solo: «Cosmic Session / Cosmic Journey
+  in {ciudad}» (los nombres de `messages/en.json`).
+- `editar_viaje` acepta `titulo_en`, `descripcion_en`, `incluye_en`,
+  `notas_llegada_en` y `que_llevar_en`, y exige el par cuando cambia el texto
+  en español.
+- La tarjeta de aprobación muestra las dos versiones (ES / EN): la traducción la
+  hace el modelo, la persona la revisa antes de aprobar. Una traducción de copy
+  de la organización **no se guarda sin ese visto bueno**.
+- **Pendiente:** artículos, testimonios y FAQs siguen sólo en español (el
+  asistente avisa que el inglés no se tocó); es copy largo de la organización y
+  se decide aparte.
