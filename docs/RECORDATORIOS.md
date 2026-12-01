@@ -27,11 +27,11 @@ desde el panel.
 - **Variables:** `{nombre}`, `{viaje}`, `{fechas}`, `{dias}` (los días reales que
   faltan ese día). El guardado rechaza variables que no existen.
 
-## Migraciones
+## Migraciones (aplicadas en Supabase el 01/12/2026)
 
 `20261201120000_event_reminder_kinds.sql` (los valores del enum, solos: no se
 pueden usar en la misma transacción) y `20261201120100_event_reminders.sql`
-(tabla, RLS, grants y los dos textos de fábrica).
+(tabla, RLS, grants y los dos textos de fábrica) y `20261201120200_event_reminders_revoke_extra_grants.sql` (los privilegios por defecto de Supabase dejaban TRUNCATE a `authenticated`; la RLS no lo frena).
 
 ## Pendiente de decidir con la organización
 
