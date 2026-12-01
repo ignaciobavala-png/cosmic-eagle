@@ -36,7 +36,7 @@ export const panel =
 
 /** Titulo de una tarjeta. El oro sobre azul va `primary-container` (28/08). */
 export const panelTitle =
-  "font-display text-xl font-bold text-primary-container";
+  "font-display text-lead font-bold text-primary-container";
 
 /** Cuerpo de texto dentro de una tarjeta, y su enfasis. */
 export const panelBody = "text-white/75";
@@ -55,10 +55,10 @@ export const panelDivider = "border-white/[0.12]";
 export const fieldWrap = "mb-5";
 
 export const fieldLabel =
-  "mb-2 block text-[11px] uppercase tracking-[0.14em] text-white/55";
+  "mb-2 block text-label-sm uppercase tracking-[0.14em] text-white/55";
 
 export const fieldInput =
-  "w-full rounded-lg border border-white/[0.18] bg-white/5 px-4 py-3.5 text-[15px] text-white outline-none transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-white/30 aria-invalid:border-[#ffb4a8] focus:border-[#0079b3] focus:bg-white/[0.08] focus:shadow-[0_0_0_4px_rgba(0,121,179,0.28),0_0_26px_rgba(0,121,179,0.5)]";
+  "w-full rounded-lg border border-white/[0.18] bg-white/5 px-4 py-3.5 text-body-md text-white outline-none transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-white/30 aria-invalid:border-[#ffb4a8] focus:border-[#0079b3] focus:bg-white/[0.08] focus:shadow-[0_0_0_4px_rgba(0,121,179,0.28),0_0_26px_rgba(0,121,179,0.5)]";
 
 /** El input de contraseña deja lugar al ojito. */
 export const fieldInputPassword = `${fieldInput} pr-12`;
@@ -70,17 +70,17 @@ export const fieldHint = "mt-2 text-xs text-white/45";
 
 /** La pildora dorada, ancho completo: el submit de un formulario. */
 export const submitButton =
-  "w-full cursor-pointer rounded-full bg-[linear-gradient(135deg,#f9d78f,#b3964b)] p-4 font-display text-sm font-bold uppercase tracking-[0.07em] text-[#05125a] transition-[filter] duration-250 hover:brightness-110 disabled:cursor-default disabled:opacity-60";
+  "w-full cursor-pointer rounded-full bg-[linear-gradient(135deg,#f9d78f,#b3964b)] p-4 font-display text-small font-bold uppercase tracking-[0.07em] text-[#05125a] transition-[filter] duration-250 hover:brightness-110 disabled:cursor-default disabled:opacity-60";
 
 /** La misma pildora al ancho de su contenido: un CTA suelto dentro de un panel. */
 export const pillButton =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-6 py-3 font-display text-sm font-bold uppercase tracking-[0.07em] text-[#05125a] transition-[filter] duration-250 hover:brightness-110 disabled:cursor-default disabled:opacity-60";
+  "inline-flex cursor-pointer items-center gap-2 rounded-full bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-6 py-3 font-display text-small font-bold uppercase tracking-[0.07em] text-[#05125a] transition-[filter] duration-250 hover:brightness-110 disabled:cursor-default disabled:opacity-60";
 
 /** Su version de contorno, para acciones secundarias (elegir un archivo). */
 export const ghostButton =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary-container/55 px-5 py-2.5 text-sm font-medium text-primary-container transition-colors hover:bg-primary-container/10";
+  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary-container/55 px-5 py-2.5 text-small font-medium text-primary-container transition-colors hover:bg-primary-container/10";
 
-export const formError = "mb-5 text-sm text-[#ffb4a8]";
+export const formError = "mb-5 text-small text-[#ffb4a8]";
 
 /** El aviso de un campo inválido, bajo el campo y una sola vez. */
-export const fieldError = "mt-1.5 text-[13px] leading-snug text-[#ffb4a8]";
+export const fieldError = "mt-1.5 text-small leading-snug text-[#ffb4a8]";

@@ -126,7 +126,7 @@ export function GateModal({
 
             <h2
               id="gate-title"
-              className="font-display text-[clamp(1.625rem,5vw,2.125rem)] font-bold leading-[1.25] text-primary-container"
+              className="font-display text-headline-lg font-bold leading-[1.25] text-primary-container"
             >
               {t("title")}
             </h2>

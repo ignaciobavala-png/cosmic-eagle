@@ -173,7 +173,7 @@ export function TestimonialViewer({
             >
               <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
-            <p className="font-display text-[26px] leading-tight text-primary-container sm:text-[30px]">
+            <p className="font-display text-headline-md leading-tight text-primary-container sm:text-headline-lg">
               {t.author_name}
             </p>
             {t.author_location && (

@@ -76,7 +76,7 @@ export function AuthScreen({
             </p>
           )}
           <h1
-            className={`font-display text-[clamp(1.875rem,3.4vw,2.375rem)] font-bold text-white text-shadow-glow ${subtitle ? "mb-2.5" : "mb-9"}`}
+            className={`font-display text-display-mobile md:text-display-lg font-bold text-white text-shadow-glow ${subtitle ? "mb-2.5" : "mb-9"}`}
           >
             {title}
           </h1>

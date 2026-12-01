@@ -80,7 +80,7 @@ export default async function ConsentimientoPage({
             <span className="mb-3.5 block text-label-sm font-bold uppercase tracking-[0.21em] text-primary-container">
               Consentimiento informado
             </span>
-            <h1 className="mb-2.5 font-display text-[clamp(1.875rem,3.4vw,2.375rem)] font-bold text-white">
+            <h1 className="mb-2.5 font-display text-display-mobile md:text-display-lg font-bold text-white">
               {trip.title}
             </h1>
             <p className="text-small text-white/65">{trip.location}</p>

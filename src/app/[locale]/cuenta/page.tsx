@@ -176,7 +176,7 @@ export default async function CuentaPage({
                 {/* El nombre sale capitalizado aunque se haya tipeado en
                     minúscula (§5.2: "Elisa ibañez"). Las cuentas nuevas ya
                     se guardan así; esto cubre las anteriores. */}
-                <h1 className="font-display text-[clamp(1.6rem,3.4vw,2.1rem)] leading-tight text-white">
+                <h1 className="font-display text-display-mobile md:text-display-lg leading-tight text-white">
                   {profile?.full_name?.trim() ? capitalizeName(profile.full_name) : t("myAccount")}
                 </h1>
                 <p className="mt-1 truncate text-small text-white/65">{user.email}</p>
