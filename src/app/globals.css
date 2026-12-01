@@ -65,27 +65,40 @@
   --color-parchment: #e5e2db;
   --color-nebula-glow: rgba(143, 205, 255, 0.15);
 
-  /* Escala tipografica */
+  /* Escala tipografica — 8 roles (rama tipografia-estandar, 01/12).
+     Titulo de pagina = display-lg/mobile (48/36) · titulo de seccion = h2
+     (56/34) · subtitulo = headline-lg (32, 24 en mobile) · titulo de tarjeta =
+     headline-md (24) · bajada = lead (20, 18 en mobile) · cuerpo = body-md
+     (16) · texto chico = small (14) · etiqueta/boton = label-sm (12).
+     Sorts Mill Goudy solo existe en peso 400: los titulos declaran 400 para que
+     el codigo diga lo que se ve. body-lg (18) queda SOLO para la lectura larga
+     del articulo. */
   --text-display-lg: 48px;
   --text-display-lg--line-height: 56px;
   --text-display-lg--letter-spacing: -0.02em;
-  --text-display-lg--font-weight: 700;
+  --text-display-lg--font-weight: 400;
   --text-display-mobile: 36px;
   --text-display-mobile--line-height: 44px;
   --text-display-mobile--letter-spacing: -0.02em;
-  --text-display-mobile--font-weight: 700;
+  --text-display-mobile--font-weight: 400;
   --text-headline-lg: 32px;
   --text-headline-lg--line-height: 40px;
-  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--font-weight: 400;
   --text-headline-md: 24px;
   --text-headline-md--line-height: 32px;
-  --text-headline-md--font-weight: 600;
+  --text-headline-md--font-weight: 400;
   --text-body-lg: 18px;
   --text-body-lg--line-height: 28px;
   --text-body-lg--font-weight: 400;
   --text-body-md: 16px;
   --text-body-md--line-height: 24px;
   --text-body-md--font-weight: 400;
+  --text-lead: 20px;
+  --text-lead--line-height: 30px;
+  --text-lead--font-weight: 400;
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-small--font-weight: 400;
   --text-label-sm: 12px;
   --text-label-sm--line-height: 16px;
   --text-label-sm--letter-spacing: 0.1em;
