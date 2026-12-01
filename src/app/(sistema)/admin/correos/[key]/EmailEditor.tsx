@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import type { TemplateDef } from "@/lib/email/templates";
+import { EN_PREFIX, enDefault, type TemplateDef } from "@/lib/email/templates";
 import { renderEmailPreview, saveEmailCopy, type SaveCopyState } from "../actions";
 
 const fieldClass =
@@ -16,9 +16,15 @@ export function EmailEditor({
   overrides: Record<string, string>;
   previews: { id: string; titulo: string }[];
 }) {
+  // Español con la clave del campo; inglés con `en:campo` (así se guarda).
   const initial = Object.fromEntries(
-    def.fields.map((f) => [f.key, overrides[f.key] ?? f.default])
+    def.fields.flatMap((f) => [
+      [f.key, overrides[f.key] ?? f.default],
+      [EN_PREFIX + f.key, overrides[EN_PREFIX + f.key] ?? enDefault(def.key, f)],
+    ])
   );
+  const [lang, setLang] = useState<"es" | "en">("es");
+  const vk = (key: string) => (lang === "en" ? EN_PREFIX + key : key);
   const [values, setValues] = useState<Record<string, string>>(initial);
   const [saved, setSaved] = useState<Record<string, string>>(initial);
   const [previewId, setPreviewId] = useState(previews[0]?.id ?? "");
@@ -29,21 +35,21 @@ export function EmailEditor({
     null
   );
 
-  const dirty = def.fields.some((f) => values[f.key] !== saved[f.key]);
+  const dirty = Object.keys(initial).some((k) => values[k] !== saved[k]);
 
   // Vista previa con lo que se está escribiendo, un instante después de dejar de tipear.
   useEffect(() => {
     if (!previewId) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
-      const out = await renderEmailPreview(previewId, values);
+      const out = await renderEmailPreview(previewId, values, lang);
       if (!cancelled) setHtml(out);
     }, 500);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [previewId, values]);
+  }, [previewId, values, lang]);
 
   function insertVar(name: string) {
     const target = lastFocus.current;
@@ -95,9 +101,34 @@ export function EmailEditor({
           </p>
         </div>
 
+        <div className="mb-5 flex gap-2" role="tablist" aria-label="Idioma del texto">
+          {(["es", "en"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="tab"
+              aria-selected={lang === l}
+              onClick={() => setLang(l)}
+              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                lang === l
+                  ? "border-primary-fixed-dim bg-primary-container/20 text-primary-fixed-dim"
+                  : "border-outline-variant text-on-surface-variant hover:text-on-surface"
+              }`}
+            >
+              {l === "es" ? "Español" : "Inglés"}
+            </button>
+          ))}
+        </div>
+        <p className="mb-5 text-xs text-on-surface-variant">
+          {lang === "en"
+            ? "Este texto lo recibe quien postuló desde el sitio en inglés."
+            : "Este texto lo recibe quien postuló desde el sitio en español."}
+        </p>
         <div className="flex flex-col gap-5">
           {def.fields.map((f) => {
-            const changed = values[f.key] !== f.default;
+            const k = vk(f.key);
+            const factory = lang === "en" ? enDefault(def.key, f) : f.default;
+            const changed = values[k] !== factory;
             return (
               <div key={f.key}>
                 <div className="mb-1 flex items-center justify-between gap-3">
@@ -112,7 +143,7 @@ export function EmailEditor({
                   {changed && (
                     <button
                       type="button"
-                      onClick={() => setValues((v) => ({ ...v, [f.key]: f.default }))}
+                      onClick={() => setValues((v) => ({ ...v, [k]: factory }))}
                       className="text-xs text-on-surface-variant hover:text-on-surface"
                     >
                       Restaurar
@@ -123,20 +154,20 @@ export function EmailEditor({
                 {f.multiline ? (
                   <textarea
                     id={`f-${f.key}`}
-                    value={values[f.key]}
+                    value={values[k]}
                     rows={4}
                     maxLength={4000}
-                    onFocus={(e) => (lastFocus.current = { key: f.key, el: e.currentTarget })}
-                    onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                    onFocus={(e) => (lastFocus.current = { key: k, el: e.currentTarget })}
+                    onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
                     className={fieldClass}
                   />
                 ) : (
                   <input
                     id={`f-${f.key}`}
-                    value={values[f.key]}
+                    value={values[k]}
                     maxLength={300}
-                    onFocus={(e) => (lastFocus.current = { key: f.key, el: e.currentTarget })}
-                    onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                    onFocus={(e) => (lastFocus.current = { key: k, el: e.currentTarget })}
+                    onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
                     className={fieldClass}
                   />
                 )}

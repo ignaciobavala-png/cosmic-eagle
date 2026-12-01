@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { RemindersForm } from "./RemindersForm";
 
@@ -15,14 +16,17 @@ export default async function AdminRecordatoriosPage() {
 
   return (
     <div>
-      <h1 className="mb-2 font-display text-2xl text-primary-fixed-dim sm:text-3xl">
+      <Link href="/admin/correos" className="text-sm text-on-surface-variant hover:text-on-surface">
+        ← Mailing
+      </Link>
+      <h1 className="mb-2 mt-3 font-display text-2xl text-primary-fixed-dim sm:text-3xl">
         Recordatorios antes del evento
       </h1>
       <p className="mb-8 max-w-2xl text-sm text-on-surface-variant">
         El sistema le escribe solo a cada persona con su lugar aprobado, unos días
         antes de su viaje o sesión. Elige cuántos días antes sale cada mensaje y
         qué dice. Se manda una sola vez por persona y por recordatorio, una vez al
-        día (13:00 UTC). Quien se suma tarde recibe sólo el que le corresponde.
+        día (13:00 UTC). Quien se suma tarde recibe sólo el que le corresponde. Cada persona lo recibe en el idioma del sitio en que postuló.
       </p>
       {data?.length ? (
         <RemindersForm reminders={data} />

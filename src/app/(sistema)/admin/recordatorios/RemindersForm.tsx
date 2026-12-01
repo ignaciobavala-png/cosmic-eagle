@@ -63,7 +63,7 @@ function Card({ row }: { row: ReminderRow }) {
         </div>
         <details className="rounded-lg border border-outline-variant p-3" open={Boolean(v.body_en)}>
           <summary className="cursor-pointer text-sm text-on-surface">
-            Versión en inglés (se agrega debajo del español)
+            Versión en inglés (para quien postuló desde el sitio en inglés)
           </summary>
           <div className="mt-3 flex flex-col gap-4">
             <input
@@ -95,10 +95,18 @@ function Card({ row }: { row: ReminderRow }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() => start(async () => setResult(await sendReminderTest(v)))}
+          onClick={() => start(async () => setResult(await sendReminderTest(v, "es")))}
           className="rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface hover:bg-surface-container disabled:opacity-40"
         >
-          Enviarme una prueba
+          Prueba en español
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => start(async () => setResult(await sendReminderTest(v, "en")))}
+          className="rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface hover:bg-surface-container disabled:opacity-40"
+        >
+          Prueba en inglés
         </button>
         {result && (
           <span className={`text-sm ${result.ok ? "text-secondary" : "text-error"}`}>{result.message}</span>

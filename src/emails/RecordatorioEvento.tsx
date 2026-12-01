@@ -3,46 +3,34 @@ import { BaseLayout, CtaButton, Paragraph } from "./BaseLayout";
 
 /**
  * Recordatorio antes del evento (10 y 2 días por defecto). El texto lo escribe
- * la organización en /admin/recordatorios; esto sólo le pone el marco.
- *
- * No se guarda el idioma de cada persona, así que el correo lleva las dos
- * versiones: español primero y, si está cargada, la de inglés debajo.
+ * la organización en /admin/recordatorios; esto sólo le pone el marco y lo
+ * manda en el idioma de la persona (`applications.locale`).
  */
 export function RecordatorioEvento({
   vars,
   subject,
   body,
-  bodyEn,
   url,
+  locale = "es",
 }: {
   vars: { nombre: string; viaje: string; fechas: string; dias: number };
   subject: string;
   body: string;
-  bodyEn?: string | null;
   url: string;
+  locale?: "es" | "en";
 }) {
-  const blocks = (text: string) =>
-    text
-      .split(/\n{2,}/)
-      .map((p) => p.trim())
-      .filter(Boolean)
-      .map((p, i) => (
-        <Paragraph key={i} preLine>
-          {rich(p, vars)}
-        </Paragraph>
-      ));
-
   return (
-    <BaseLayout preview={fill(subject, vars)}>
-      {blocks(body)}
-      <CtaButton href={url}>Ver mi viaje</CtaButton>
-      {bodyEn?.trim() && (
-        <>
-          <Paragraph>— — —</Paragraph>
-          {blocks(bodyEn)}
-          <CtaButton href={url}>View my trip</CtaButton>
-        </>
-      )}
+    <BaseLayout preview={fill(subject, vars)} locale={locale}>
+      {body
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p, i) => (
+          <Paragraph key={i} preLine>
+            {rich(p, vars)}
+          </Paragraph>
+        ))}
+      <CtaButton href={url}>{locale === "en" ? "View my trip" : "Ver mi viaje"}</CtaButton>
     </BaseLayout>
   );
 }

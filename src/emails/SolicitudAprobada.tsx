@@ -1,6 +1,5 @@
 import { copyFor, rich, fill, type CopyOverrides } from "@/lib/email/templates";
-import { Text } from "react-email";
-import { BaseLayout, CtaButton, Paragraph, Title, c, font } from "./BaseLayout";
+import { BaseLayout, CtaButton, Paragraph, Title, c } from "./BaseLayout";
 import { formatAmount } from "@/lib/format";
 
 export type MedioDePago = {
@@ -38,6 +37,7 @@ export function SolicitudAprobada({
   sena = null,
   moneda = "USD",
   copy,
+  locale = "es",
 }: {
   nombre: string;
   viaje: string;
@@ -50,20 +50,22 @@ export function SolicitudAprobada({
   /** Moneda de la experiencia: CLP, USD o EUR. */
   moneda?: string;
   copy?: CopyOverrides;
+  /** Idioma de quien postuló (`applications.locale`). */
+  locale?: "es" | "en";
 }) {
-  const k = copyFor("aprobada", copy);
+  const k = copyFor("aprobada", copy, locale);
   const vars = {
     nombre,
     viaje,
     fechas,
-    total: formatAmount(total, "es", moneda),
-    sena: sena ? formatAmount(sena, "es", moneda) : "",
+    total: formatAmount(total, locale, moneda),
+    sena: sena ? formatAmount(sena, locale, moneda) : "",
   };
   return (
-    <BaseLayout preview={fill(k.preview, vars)}>
+    <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(k.title, vars)}</Title>
 
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
 
       <Paragraph preLine>{rich(k.intro, vars)}</Paragraph>
 
@@ -83,77 +85,22 @@ export function SolicitudAprobada({
           <Paragraph preLine>{rich(k.with_methods, vars)}</Paragraph>
 
           {medios.map((medio) => (
-            <table
-              key={medio.id}
-              width="100%"
-              cellPadding={0}
-              cellSpacing={0}
-              role="presentation"
-              style={{ margin: "0 0 16px", border: `1px solid ${c.border}`, borderRadius: "8px" }}
-            >
-              <tbody>
-                <tr>
-                  <td style={{ padding: "16px 20px" }}>
-                    <Text
-                      style={{
-                        margin: "0 0 4px",
-                        color: c.gold,
-                        fontSize: "16px",
-                        lineHeight: "22px",
-                        fontWeight: 700,
-                        fontFamily: font.display,
-                      }}
-                    >
-                      {medio.label}
-                      {medio.currency ? ` · ${medio.currency}` : ""}
-                    </Text>
-                    {medio.audience && (
-                      <Text
-                        style={{
-                          margin: "0 0 10px",
-                          color: c.muted,
-                          fontSize: "14px",
-                          lineHeight: "20px",
-                          fontFamily: font.body,
-                        }}
-                      >
-                        {medio.audience}
-                      </Text>
-                    )}
-                    {/* `whiteSpace: pre-line` conserva los saltos con los que se
-                        cargaron los datos (titular, IBAN, BIC, uno por línea).
-                        Gmail y Outlook lo respetan; el peor caso es un párrafo
-                        corrido, no un dato perdido. */}
-                    <Text
-                      style={{
-                        margin: 0,
-                        color: c.text,
-                        fontSize: "14px",
-                        lineHeight: "22px",
-                        whiteSpace: "pre-line",
-                        fontFamily: font.body,
-                      }}
-                    >
-                      {medio.instructions}
-                    </Text>
-                    {medio.link_url && (
-                      <Text
-                        style={{
-                          margin: "10px 0 0",
-                          fontSize: "14px",
-                          lineHeight: "22px",
-                          fontFamily: font.body,
-                        }}
-                      >
-                        <a href={medio.link_url} style={{ color: c.gold }}>
-                          {fill(k.pay_link, vars)}
-                        </a>
-                      </Text>
-                    )}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <Paragraph key={medio.id} preLine>
+              <strong>
+                {medio.label}
+                {medio.currency ? ` · ${medio.currency}` : ""}
+              </strong>
+              {medio.audience ? `\n${medio.audience}` : ""}
+              {`\n${medio.instructions}`}
+              {medio.link_url ? (
+                <>
+                  {"\n"}
+                  <a href={medio.link_url} style={{ color: c.link }}>
+                    {fill(k.pay_link, vars)}
+                  </a>
+                </>
+              ) : null}
+            </Paragraph>
           ))}
         </>
       )}

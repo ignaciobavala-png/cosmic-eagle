@@ -1,7 +1,7 @@
 /**
  * Previsualización de los correos en el browser, SÓLO en desarrollo.
  *
- * `/api/preview-email?t=<clave>`, y `?t=lista` devuelve las claves disponibles.
+ * `/api/preview-email?t=<clave>&lang=en`, y `?t=lista` devuelve las claves disponibles.
  * Los textos editados desde `/admin/correos` no se aplican acá: se ve el
  * original. **En producción devuelve 404.**
  */
@@ -13,7 +13,9 @@ export async function GET(request: Request) {
     return new Response("No encontrado", { status: 404 });
   }
 
-  const which = new URL(request.url).searchParams.get("t") ?? "aprobada";
+  const params = new URL(request.url).searchParams;
+  const which = params.get("t") ?? "aprobada";
+  const locale = params.get("lang") === "en" ? "en" : "es";
 
   if (which === "lista") {
     return Response.json(
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
   const preview = PREVIEWS[which];
   if (!preview) return new Response("No hay un correo con esa clave", { status: 404 });
 
-  return new Response(await render(preview.el()), {
+  return new Response(await render(preview.el(undefined, locale)), {
     headers: { "content-type": "text/html; charset=utf-8" },
   });
 }

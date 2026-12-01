@@ -33,6 +33,7 @@ export function PagoRegistrado({
   url,
   moneda = "USD",
   copy,
+  locale = "es",
 }: {
   nombre: string;
   viaje: string;
@@ -51,21 +52,23 @@ export function PagoRegistrado({
   /** Moneda de la experiencia: CLP, USD o EUR. */
   moneda?: string;
   copy?: CopyOverrides;
+  /** Idioma de quien postuló (`applications.locale`). */
+  locale?: "es" | "en";
 }) {
-  const k = copyFor("pago", copy);
+  const k = copyFor("pago", copy, locale);
   const vars = {
     nombre,
     viaje,
     fechas,
-    monto: formatAmount(montoPagado, "es", moneda),
-    saldo: formatAmount(saldo, "es", moneda),
+    monto: formatAmount(montoPagado, locale, moneda),
+    saldo: formatAmount(saldo, locale, moneda),
   };
   const variante = esSena ? "sena" : saldoCompletado ? "completo" : "pagado";
   return (
-    <BaseLayout preview={fill(k[`preview_${variante}`], vars)}>
+    <BaseLayout preview={fill(k[`preview_${variante}`], vars)} locale={locale}>
       <Title>{fill(k[`title_${variante}`], vars)}</Title>
 
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
 
       {/* Reserva con seña: texto de Sofía del 27/10, literal. */}
       {esSena && !sinCargo && (

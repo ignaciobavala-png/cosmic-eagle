@@ -1,3 +1,4 @@
+import { EN_DEFAULTS } from "./templates-en";
 import { Fragment, createElement, type ReactNode } from "react";
 
 /**
@@ -603,6 +604,14 @@ export type EmailCopy = Record<string, string>;
 /** Lo que hay en la tabla para un correo: `campo → texto`. */
 export type CopyOverrides = Record<string, string> | null | undefined;
 
+/** Prefijo de la clave con que se guarda en `email_templates` un texto editado en inglés. */
+export const EN_PREFIX = "en:";
+
+/** El texto de fábrica en inglés de un campo (lo que sale si nadie lo editó). */
+export function enDefault(templateKey: string, field: CopyField): string {
+  return field.defaultEn ?? EN_DEFAULTS[templateKey]?.[field.key] ?? field.default;
+}
+
 export function copyFor(
   templateKey: string,
   overrides?: CopyOverrides,
@@ -611,11 +620,14 @@ export function copyFor(
   const def = getTemplateDef(templateKey);
   const out: EmailCopy = {};
   for (const field of def?.fields ?? []) {
-    // En inglés van los textos por defecto en inglés: lo que se edita en el
-    // panel está en castellano y le llegaría en otro idioma a quien navegaba
-    // en inglés.
+    // En inglés: lo editado en la pestaña «Inglés» del panel (clave `en:campo`),
+    // si no el texto de fábrica en inglés, y recién al final el castellano.
     if (locale === "en") {
-      out[field.key] = field.defaultEn ?? field.default;
+      const saved = overrides?.[EN_PREFIX + field.key];
+      out[field.key] =
+        saved && saved.trim()
+          ? saved
+          : (field.defaultEn ?? EN_DEFAULTS[templateKey]?.[field.key] ?? field.default);
       continue;
     }
     const saved = overrides?.[field.key];

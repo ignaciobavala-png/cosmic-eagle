@@ -26,6 +26,7 @@ export function RecordatorioSaldo({
   url,
   moneda = "USD",
   copy,
+  locale = "es",
 }: {
   nombre: string;
   viaje: string;
@@ -37,14 +38,16 @@ export function RecordatorioSaldo({
   /** Moneda de la experiencia: CLP, USD o EUR. */
   moneda?: string;
   copy?: CopyOverrides;
+  /** Idioma de quien postuló (`applications.locale`). */
+  locale?: "es" | "en";
 }) {
-  const k = copyFor("saldo", copy);
-  const vars = { nombre, viaje, fechas, saldo: formatAmount(saldo, "es", moneda), fechaLimite };
+  const k = copyFor("saldo", copy, locale);
+  const vars = { nombre, viaje, fechas, saldo: formatAmount(saldo, locale, moneda), fechaLimite };
   return (
-    <BaseLayout preview={fill(k.preview, vars)}>
+    <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(k.title, vars)}</Title>
 
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
 
       <Paragraph preLine>{rich(k.p1, vars)}</Paragraph>
       <Paragraph preLine>{rich(k.p2, vars)}</Paragraph>

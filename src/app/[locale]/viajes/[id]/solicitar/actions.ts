@@ -118,6 +118,7 @@ export async function submitApplication(
     trip_id: tripId,
     full_name,
     email,
+    locale,
     phone,
     residence_country,
     previous_ceremonies,

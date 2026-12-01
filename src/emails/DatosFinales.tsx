@@ -22,6 +22,7 @@ export function DatosFinales({
   llegadas,
   url,
   copy,
+  locale = "es",
 }: {
   nombre: string;
   viaje: string;
@@ -32,38 +33,40 @@ export function DatosFinales({
   llegadas: string | null;
   url: string;
   copy?: CopyOverrides;
+  /** Idioma de quien postuló (`applications.locale`). */
+  locale?: "es" | "en";
 }) {
-  const k = copyFor("datos", copy);
+  const k = copyFor("datos", copy, locale);
   const vars = { nombre, viaje };
   return (
-    <BaseLayout preview={fill(k.preview, vars)}>
+    <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(k.title, vars)}</Title>
 
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
 
       <Paragraph preLine>{rich(k.intro, vars)}</Paragraph>
 
       {donde && (
         <Paragraph>
-          <strong>Dónde:</strong> {donde}
+          <strong>{locale === "en" ? "Where:" : "Dónde:"}</strong> {donde}
         </Paragraph>
       )}
 
       <Paragraph>
-        <strong>Cuándo:</strong> {cuando}
+        <strong>{locale === "en" ? "When:" : "Cuándo:"}</strong> {cuando}
       </Paragraph>
 
       {/* Los dos van con `preLine`: se cargan como lista desde el panel y sin
           eso salen en un renglón corrido. */}
       {llegadas && (
         <Paragraph preLine>
-          <strong>Llegadas y salidas:</strong> {llegadas}
+          <strong>{locale === "en" ? "Arrivals and departures:" : "Llegadas y salidas:"}</strong> {llegadas}
         </Paragraph>
       )}
 
       {queLlevar && (
         <Paragraph preLine>
-          <strong>Qué llevar:</strong>
+          <strong>{locale === "en" ? "What to bring:" : "Qué llevar:"}</strong>
           {"\n"}
           {queLlevar}
         </Paragraph>

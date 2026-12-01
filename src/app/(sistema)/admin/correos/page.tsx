@@ -21,14 +21,28 @@ export default async function AdminCorreosPage() {
   return (
     <div>
       <h1 className="mb-2 font-display text-2xl text-primary-fixed-dim sm:text-3xl">
-        Correos
+        Mailing
       </h1>
       <p className="mb-8 max-w-2xl text-sm text-on-surface-variant">
-        Los correos automáticos del embudo de inscripción. Puedes cambiar el
-        asunto, el título, los párrafos y el texto de los botones; el diseño, el
-        saludo y los datos de pago los pone el sistema. Si algo no te gusta,
+        Todos los correos que manda la plataforma, en texto simple y sin diseño.
+        Cada persona recibe el correo en el idioma del sitio en que postuló:
+        cada texto tiene su versión en español y en inglés. Si algo no te gusta,
         «Restaurar» devuelve el texto original.
       </p>
+
+      <h2 className="mb-3 font-display text-lg text-on-surface">Recordatorios antes del evento</h2>
+      <Link
+        href="/admin/recordatorios"
+        className="glass-card mb-10 block rounded-2xl p-5 transition-colors hover:border-primary-fixed-dim"
+      >
+        <h3 className="font-display text-lg text-on-surface">Recordatorios del viaje o la sesión</h3>
+        <p className="mt-2 text-sm text-on-surface-variant">
+          Los mensajes que salen solos unos días antes del evento (10 y 2 días por
+          defecto): se configura el texto y cuántos días antes sale cada uno.
+        </p>
+      </Link>
+
+      <h2 className="mb-3 font-display text-lg text-on-surface">Comunicaciones de la inscripción</h2>
 
       <ul className="grid gap-4 sm:grid-cols-2">
         {EMAIL_TEMPLATES.map((t) => (

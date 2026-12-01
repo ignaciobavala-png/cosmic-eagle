@@ -90,7 +90,10 @@ export async function saveReminder(slot: 1 | 2, input: ReminderInput): Promise<R
 }
 
 /** Manda el recordatorio, con datos de ejemplo, al correo del admin que lo pide. */
-export async function sendReminderTest(input: ReminderInput): Promise<ReminderState> {
+export async function sendReminderTest(
+  input: ReminderInput,
+  locale: "es" | "en" = "es"
+): Promise<ReminderState> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, message: "No tienes permiso para hacer esto." };
   if (!admin.email) return { ok: false, message: "Tu usuario no tiene correo." };
@@ -101,15 +104,20 @@ export async function sendReminderTest(input: ReminderInput): Promise<ReminderSt
     fechas: "12 de diciembre",
     dias: Math.max(1, Math.trunc(Number(input.days_before)) || 1),
   };
+  const en = locale === "en";
+  if (en && (!input.subject_en.trim() || !input.body_en.trim())) {
+    return { ok: false, message: "Falta cargar el asunto y el mensaje en inglés." };
+  }
+  const subject = en ? input.subject_en : input.subject;
   const result = await sendEmail({
     to: admin.email,
-    subject: `[Prueba] ${fill(input.subject, vars)}`,
+    subject: `[${en ? "Test" : "Prueba"}] ${fill(subject, vars)}`,
     react: RecordatorioEvento({
       vars,
-      subject: input.subject,
-      body: input.body,
-      bodyEn: input.body_en,
-      url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmiceaglejourney.com"}/cuenta`,
+      subject,
+      body: en ? input.body_en : input.body,
+      locale,
+      url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmiceaglejourney.com"}${en ? "/en" : ""}/cuenta`,
     }),
   });
   if (result.ok) return { ok: true, message: `Te lo mandamos a ${admin.email}.` };

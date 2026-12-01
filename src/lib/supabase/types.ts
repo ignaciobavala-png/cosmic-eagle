@@ -254,6 +254,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          locale: string
           mental_health_treatment: boolean
           mental_health_treatment_detail: string | null
           paid_at: string | null
@@ -282,6 +283,7 @@ export type Database = {
           email: string
           full_name: string
           id?: string
+          locale?: string
           mental_health_treatment: boolean
           mental_health_treatment_detail?: string | null
           paid_at?: string | null
@@ -310,6 +312,7 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          locale?: string
           mental_health_treatment?: boolean
           mental_health_treatment_detail?: string | null
           paid_at?: string | null

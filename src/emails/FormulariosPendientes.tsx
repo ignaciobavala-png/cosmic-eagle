@@ -25,6 +25,7 @@ export function FormulariosPendientes({
   falta,
   url,
   copy,
+  locale = "es",
 }: {
   nombre: string;
   viaje: string;
@@ -33,15 +34,17 @@ export function FormulariosPendientes({
   falta: "ambos" | "consentimiento";
   url: string;
   copy?: CopyOverrides;
+  /** Idioma de quien postuló (`applications.locale`). */
+  locale?: "es" | "en";
 }) {
-  const k = copyFor("formularios", copy);
+  const k = copyFor("formularios", copy, locale);
   const vars = { nombre, viaje, fechas };
   const ambos = falta === "ambos";
   return (
-    <BaseLayout preview={fill(k.preview, vars)}>
+    <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(ambos ? k.title_both : k.title_consent, vars)}</Title>
 
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
 
       {ambos ? (
         <>

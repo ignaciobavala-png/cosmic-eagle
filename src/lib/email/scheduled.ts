@@ -12,6 +12,7 @@ import { REMINDER_KIND, reminderDue, type ReminderRow, type ReminderSlot } from 
 import { DatosFinales } from "@/emails/DatosFinales";
 import { formatTripHours } from "@/lib/trip-fields";
 import { formatDateRangeCompact } from "@/lib/format";
+import { localized } from "@/lib/localized";
 import type { Enums } from "@/lib/supabase/types";
 
 /**
@@ -78,8 +79,8 @@ function daysBetween(from: Date, to: Date) {
 }
 
 /** "12 de octubre". Sin año: siempre es una fecha de las proximas semanas. */
-function formatDeadline(date: Date) {
-  return date.toLocaleDateString("es-CL", {
+function formatDeadline(date: Date, locale: "es" | "en" = "es") {
+  return date.toLocaleDateString(locale === "en" ? "en-US" : "es-CL", {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
@@ -90,6 +91,7 @@ type Candidate = {
   id: string;
   full_name: string;
   email: string;
+  locale: string;
   trip_id: string;
   previous_ceremonies: number;
   payment_status: Enums<"payment_status">;
@@ -98,6 +100,7 @@ type Candidate = {
   discount_amount: number;
   trips: {
     title: string;
+    title_en: string | null;
     start_date: string;
     end_date: string;
     price: number;
@@ -159,7 +162,12 @@ function dueEmails(
 
   const yaEnviado = new Set((app.scheduled_email_log ?? []).map((r) => r.kind));
   const nombre = app.full_name.split(" ")[0];
-  const fechas = formatDateRangeCompact(trip.start_date, trip.end_date);
+  // Idioma de la persona (`applications.locale`): texto, fechas, nombre del
+  // viaje y links salen en ese idioma.
+  const locale: "es" | "en" = app.locale === "en" ? "en" : "es";
+  const prefix = locale === "en" ? "/en" : "";
+  const titulo = localized(locale, trip.title, trip.title_en);
+  const fechas = formatDateRangeCompact(trip.start_date, trip.end_date, locale);
   const due: Pending[] = [];
 
   const pago =
@@ -178,18 +186,22 @@ function dueEmails(
     if (!kind || !r.enabled || yaEnviado.has(kind)) continue;
     if (!reminderDue(daysUntilStart, r.days_before)) continue;
 
-    const vars = { nombre, viaje: trip.title, fechas, dias: daysUntilStart };
+    const vars = { nombre, viaje: titulo, fechas, dias: daysUntilStart };
+    // El texto sale en el idioma de la persona; si en inglés no está cargado,
+    // cae al castellano (mejor un recordatorio en otro idioma que ninguno).
+    const en = locale === "en" && r.subject_en?.trim() && r.body_en?.trim();
+    const subject = en ? r.subject_en! : r.subject;
     due.push({
       applicationId: app.id,
       kind,
       to: app.email,
-      subject: fill(r.subject, vars),
+      subject: fill(subject, vars),
       react: RecordatorioEvento({
         vars,
-        subject: r.subject,
-        body: r.body,
-        bodyEn: r.body_en,
-        url: `${SITE_URL}/cuenta`,
+        subject,
+        body: en ? r.body_en! : r.body,
+        locale: en ? "en" : "es",
+        url: `${SITE_URL}${prefix}/cuenta`,
       }),
     });
   }
@@ -215,16 +227,17 @@ function dueEmails(
       applicationId: app.id,
       kind: "final_details",
       to: app.email,
-      subject: fill(copyFor("datos", copies.datos).subject, { viaje: trip.title }),
+      subject: fill(copyFor("datos", copies.datos, locale).subject, { viaje: titulo }),
       react: DatosFinales({
+        locale,
         copy: copies.datos,
         nombre,
-        viaje: trip.title,
+        viaje: titulo,
         cuando: hora ? `${fechas}, de ${hora}` : fechas,
         donde: trip.address,
         queLlevar: trip.packing_list,
         llegadas: trip.arrival_notes,
-        url: `${SITE_URL}/viajes/${app.trip_id}/solicitar`,
+        url: `${SITE_URL}${prefix}/viajes/${app.trip_id}/solicitar`,
       }),
     });
   }
@@ -254,18 +267,19 @@ function dueEmails(
       applicationId: app.id,
       kind: "payment_reminder",
       to: app.email,
-      subject: fill(copyFor("saldo", copies.saldo).subject, { viaje: trip.title }),
+      subject: fill(copyFor("saldo", copies.saldo, locale).subject, { viaje: titulo }),
       react: RecordatorioSaldo({
+        locale,
         copy: copies.saldo,
         moneda: trip.currency,
         nombre,
-        viaje: trip.title,
+        viaje: titulo,
         fechas,
         saldo,
         // Si el corte ya paso —una Sesion reservada sobre la fecha— el mail sale
         // sin nombrarlo. Ver el comentario del template.
-        fechaLimite: limite > today ? formatDeadline(limite) : null,
-        url: `${SITE_URL}/viajes/${app.trip_id}/solicitar`,
+        fechaLimite: limite > today ? formatDeadline(limite, locale) : null,
+        url: `${SITE_URL}${prefix}/viajes/${app.trip_id}/solicitar`,
       }),
     });
   }
@@ -289,18 +303,19 @@ function dueEmails(
       applicationId: app.id,
       kind: "forms_pending",
       to: app.email,
-      subject: fill(copyFor("formularios", copies.formularios).subject, {
-        viaje: trip.title,
+      subject: fill(copyFor("formularios", copies.formularios, locale).subject, {
+        viaje: titulo,
       }),
       react: FormulariosPendientes({
+        locale,
         copy: copies.formularios,
         nombre,
-        viaje: trip.title,
+        viaje: titulo,
         fechas,
         falta: faltaSalud ? "ambos" : "consentimiento",
         // El link va al paso que corresponde; el de salud, cuando falta,
         // siempre va primero.
-        url: `${SITE_URL}/viajes/${app.trip_id}/${faltaSalud ? "salud" : "consentimiento"}`,
+        url: `${SITE_URL}${prefix}/viajes/${app.trip_id}/${faltaSalud ? "salud" : "consentimiento"}`,
       }),
     });
   }
@@ -332,9 +347,9 @@ export async function runScheduledEmails(): Promise<
   const { data, error } = await supabase
     .from("applications")
     .select(
-      `id, full_name, email, trip_id, previous_ceremonies, payment_status,
+      `id, full_name, email, locale, trip_id, previous_ceremonies, payment_status,
        amount_paid, discount_amount, paid_at,
-       trips!inner (title, start_date, end_date, price, currency, status,
+       trips!inner (title, title_en, start_date, end_date, price, currency, status,
                     address, arrival_notes, packing_list, start_time, end_time),
        health_form_first_time (id),
        consents (id),

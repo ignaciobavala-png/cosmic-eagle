@@ -24,18 +24,21 @@ export function SolicitudConversemos({
   nombre,
   viaje,
   copy,
+  locale = "es",
 }: {
   nombre: string;
   viaje: string;
   copy?: CopyOverrides;
+  /** Idioma de quien postuló (`applications.locale`). */
+  locale?: "es" | "en";
 }) {
-  const k = copyFor("conversemos", copy);
+  const k = copyFor("conversemos", copy, locale);
   const vars = { nombre, viaje };
   return (
-    <BaseLayout preview={fill(k.preview, vars)}>
+    <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(k.title, vars)}</Title>
 
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
 
       <Paragraph preLine>{rich(k.p1, vars)}</Paragraph>
       <Paragraph preLine>{rich(k.p2, vars)}</Paragraph>

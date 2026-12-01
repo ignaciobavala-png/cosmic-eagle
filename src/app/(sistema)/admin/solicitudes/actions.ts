@@ -13,6 +13,7 @@ import { SolicitudRechazada } from "@/emails/SolicitudRechazada";
 import { SolicitudConversemos } from "@/emails/SolicitudConversemos";
 import { PagoRegistrado } from "@/emails/PagoRegistrado";
 import { formatDateRangeCompact } from "@/lib/format";
+import { localized } from "@/lib/localized";
 import type { Enums } from "@/lib/supabase/types";
 
 export async function reviewApplication(
@@ -30,7 +31,7 @@ export async function reviewApplication(
   const { data: application } = await supabase
     .from("applications")
     .select(
-      "user_id, full_name, email, status, trip_id, discount_amount, trips(title, start_date, end_date, price, currency, deposit_amount)"
+      "user_id, full_name, email, locale, status, trip_id, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount)"
     )
     .eq("id", id)
     .single();
@@ -60,6 +61,7 @@ export async function reviewApplication(
       id,
       nombre: application.full_name,
       email: application.email,
+      locale: application.locale === "en" ? "en" : "es",
       tripId: application.trip_id,
       trip: application.trips,
       descuento: application.discount_amount,
@@ -74,6 +76,7 @@ export async function reviewApplication(
       id,
       nombre: application.full_name,
       email: application.email,
+      locale: application.locale === "en" ? "en" : "es",
       trip: application.trips,
     });
   }
@@ -91,6 +94,7 @@ export async function reviewApplication(
       id,
       nombre: application.full_name,
       email: application.email,
+      locale: application.locale === "en" ? "en" : "es",
       trip: application.trips,
     });
   }
@@ -122,7 +126,7 @@ export async function markPayment(
   const { data: application } = await supabase
     .from("applications")
     .select(
-      "full_name, email, status, payment_status, trip_id, previous_ceremonies, discount_amount, trips(title, start_date, end_date, price, currency, deposit_amount)"
+      "full_name, email, locale, status, payment_status, trip_id, previous_ceremonies, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount)"
     )
     .eq("id", id)
     .single();
@@ -165,6 +169,7 @@ export async function markPayment(
       id,
       nombre: application.full_name,
       email: application.email,
+      locale: application.locale === "en" ? "en" : "es",
       tripId: application.trip_id,
       trip: application.trips,
       sinCargo: paymentStatus === "waived",
@@ -201,14 +206,16 @@ async function notifyApproved({
   tripId,
   trip,
   descuento = 0,
+  locale = "es",
 }: {
   descuento?: number;
   id: string;
   nombre: string;
   email: string;
+  locale?: "es" | "en";
   tripId: string;
   trip: {
-    title: string;
+    title: string; title_en?: string | null;
     start_date: string;
     end_date: string;
     price: number;
@@ -216,6 +223,9 @@ async function notifyApproved({
     deposit_amount: number | null;
   } | null;
 }) {
+  const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
+  const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
+  const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
 
   // Los medios de cobro se leen acá y viajan dentro del mail: aprobar es
@@ -228,18 +238,19 @@ async function notifyApproved({
   const copy = await getCopyOverrides("aprobada");
   const result = await sendEmail({
     to: email,
-    subject: fill(copyFor("aprobada", copy).subject, { viaje: trip?.title ?? "el viaje" }),
+    subject: fill(copyFor("aprobada", copy, locale).subject, { viaje: elViaje }),
     react: SolicitudAprobada({
       copy,
+      locale,
       moneda: trip?.currency,
       // Solo el primer nombre: el formulario pide nombre completo y "Hola María
       // Fernanda Gómez" suena a carta del banco.
       nombre: nombre.split(" ")[0],
-      viaje: trip?.title ?? "tu viaje",
-      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date) : "",
+      viaje: tuViaje,
+      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date, locale) : "",
       // A la pantalla de estado y no a la página del viaje: es donde están las
       // instrucciones de pago y el formulario del comprobante.
-      url: `${siteUrl}/viajes/${tripId}/solicitar`,
+      url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
       medios,
       total: finalPrice(trip?.price ?? 0, descuento),
       // Con un descuento grande la seña puede quedar a la par del total: ahí no hay
@@ -273,22 +284,28 @@ async function notifyRejected({
   nombre,
   email,
   trip,
+  locale = "es",
 }: {
   id: string;
   nombre: string;
   email: string;
-  trip: { title: string; start_date: string; end_date: string } | null;
+  locale?: "es" | "en";
+  trip: { title: string; title_en?: string | null; start_date: string; end_date: string } | null;
 }) {
+  const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
+  const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
+  const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
 
   const copy = await getCopyOverrides("rechazada");
   const result = await sendEmail({
     to: email,
-    subject: fill(copyFor("rechazada", copy).subject, { viaje: trip?.title ?? "el viaje" }),
+    subject: fill(copyFor("rechazada", copy, locale).subject, { viaje: elViaje }),
     react: SolicitudRechazada({
       copy,
+      locale,
       nombre: nombre.split(" ")[0],
-      viaje: trip?.title ?? "el viaje",
+      viaje: elViaje,
       // Al calendario y no al viaje que se rechazó: mandarla de vuelta a la
       // página de la que la acabamos de dejar afuera no tiene sentido.
       url: `${siteUrl}/viajes`,
@@ -313,20 +330,26 @@ async function notifyConversation({
   nombre,
   email,
   trip,
+  locale = "es",
 }: {
   id: string;
   nombre: string;
   email: string;
-  trip: { title: string; start_date: string; end_date: string } | null;
+  locale?: "es" | "en";
+  trip: { title: string; title_en?: string | null; start_date: string; end_date: string } | null;
 }) {
+  const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
+  const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
+  const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
   const copy = await getCopyOverrides("conversemos");
   const result = await sendEmail({
     to: email,
-    subject: fill(copyFor("conversemos", copy).subject, { viaje: trip?.title ?? "el viaje" }),
+    subject: fill(copyFor("conversemos", copy, locale).subject, { viaje: elViaje }),
     react: SolicitudConversemos({
       copy,
+      locale,
       nombre: nombre.split(" ")[0],
-      viaje: trip?.title ?? "el viaje",
+      viaje: elViaje,
     }),
   });
 
@@ -358,12 +381,14 @@ async function notifyPaid({
   montoPagado,
   saldo,
   esPrimeriza,
+  locale = "es",
 }: {
   id: string;
   nombre: string;
   email: string;
+  locale?: "es" | "en";
   tripId: string;
-  trip: { title: string; start_date: string; end_date: string; currency: string } | null;
+  trip: { title: string; title_en?: string | null; start_date: string; end_date: string; currency: string } | null;
   sinCargo: boolean;
   esSena: boolean;
   saldoCompletado: boolean;
@@ -371,6 +396,9 @@ async function notifyPaid({
   saldo: number;
   esPrimeriza: boolean;
 }) {
+  const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
+  const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
+  const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
   const supabase = await createClient();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
 
@@ -386,7 +414,7 @@ async function notifyPaid({
   const necesitaSalud = esPrimeriza && !healthForm;
 
   const copy = await getCopyOverrides("pago");
-  const subjects = copyFor("pago", copy);
+  const subjects = copyFor("pago", copy, locale);
   const result = await sendEmail({
     to: email,
     subject: fill(
@@ -395,14 +423,15 @@ async function notifyPaid({
         : saldoCompletado
           ? subjects.subject_completo
           : subjects.subject_pagado,
-      { viaje: trip?.title ?? "el viaje" }
+      { viaje: elViaje }
     ),
     react: PagoRegistrado({
       copy,
+      locale,
       moneda: trip?.currency,
       nombre: nombre.split(" ")[0],
-      viaje: trip?.title ?? "tu viaje",
-      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date) : "",
+      viaje: tuViaje,
+      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date, locale) : "",
       sinCargo,
       esSena,
       saldoCompletado,

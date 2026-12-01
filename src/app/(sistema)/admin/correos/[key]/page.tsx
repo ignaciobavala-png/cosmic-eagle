@@ -25,7 +25,7 @@ export default async function AdminCorreoPage({
         href="/admin/correos"
         className="text-sm text-on-surface-variant hover:text-on-surface"
       >
-        ← Todos los correos
+        ← Mailing
       </Link>
       <h1 className="mb-1 mt-3 font-display text-2xl text-primary-fixed-dim sm:text-3xl">
         {def.code} {def.label}
