@@ -594,6 +594,42 @@ export type Database = {
         }
         Relationships: []
       }
+      event_reminders: {
+        Row: {
+          body: string
+          body_en: string | null
+          days_before: number
+          enabled: boolean
+          slot: number
+          subject: string
+          subject_en: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body: string
+          body_en?: string | null
+          days_before: number
+          enabled?: boolean
+          slot: number
+          subject: string
+          subject_en?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          body_en?: string | null
+          days_before?: number
+          enabled?: boolean
+          slot?: number
+          subject?: string
+          subject_en?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       faqs: {
         Row: {
           answer: string
@@ -1325,6 +1361,8 @@ export type Database = {
         | "final_details"
         | "integration"
         | "feedback"
+        | "event_reminder_1"
+        | "event_reminder_2"
       testimonial_placement: "home" | "sesiones" | "viajes" | "contenidos"
       trip_category: "mixto" | "mujeres" | "hombres" | "avanzados"
       trip_status: "draft" | "open" | "closed" | "completed"
@@ -1487,6 +1525,8 @@ export const Constants = {
         "final_details",
         "integration",
         "feedback",
+        "event_reminder_1",
+        "event_reminder_2",
       ],
       testimonial_placement: ["home", "sesiones", "viajes", "contenidos"],
       trip_category: ["mixto", "mujeres", "hombres", "avanzados"],

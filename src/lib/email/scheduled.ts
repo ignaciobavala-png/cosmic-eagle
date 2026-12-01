@@ -7,6 +7,8 @@ import { copyFor, fill } from "./templates";
 import { MAX_SENDS_PER_RUN, SCHEDULE, SEND_INTERVAL_MS } from "./schedule-config";
 import { RecordatorioSaldo } from "@/emails/RecordatorioSaldo";
 import { FormulariosPendientes } from "@/emails/FormulariosPendientes";
+import { RecordatorioEvento } from "@/emails/RecordatorioEvento";
+import { REMINDER_KIND, reminderDue, type ReminderRow, type ReminderSlot } from "./reminders";
 import { DatosFinales } from "@/emails/DatosFinales";
 import { formatTripHours } from "@/lib/trip-fields";
 import { formatDateRangeCompact } from "@/lib/format";
@@ -138,7 +140,8 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.verce
 function dueEmails(
   app: Candidate,
   today: Date,
-  copies: Record<string, Record<string, string>>
+  copies: Record<string, Record<string, string>>,
+  reminders: ReminderRow[]
 ): Pending[] {
   const trip = app.trips;
   if (!trip) return [];
@@ -163,6 +166,33 @@ function dueEmails(
     app.payment_status === "paid" ||
     app.payment_status === "deposit_paid" ||
     app.payment_status === "waived";
+
+  // ---------------------------------------------------------------------
+  // Recordatorios antes del evento (10 y 2 días por defecto, configurables en
+  // /admin/recordatorios). Van PRIMERO: son los únicos con una fecha dura y, como
+  // sale un correo programado por persona y por corrida, el que se posterga
+  // tiene que ser uno con margen. Le llegan a toda solicitud aprobada.
+  // ---------------------------------------------------------------------
+  for (const r of reminders) {
+    const kind = REMINDER_KIND[r.slot as ReminderSlot];
+    if (!kind || !r.enabled || yaEnviado.has(kind)) continue;
+    if (!reminderDue(daysUntilStart, r.days_before)) continue;
+
+    const vars = { nombre, viaje: trip.title, fechas, dias: daysUntilStart };
+    due.push({
+      applicationId: app.id,
+      kind,
+      to: app.email,
+      subject: fill(r.subject, vars),
+      react: RecordatorioEvento({
+        vars,
+        subject: r.subject,
+        body: r.body,
+        bodyEn: r.body_en,
+        url: `${SITE_URL}/cuenta`,
+      }),
+    });
+  }
 
   // ---------------------------------------------------------------------
   // [7] Datos finales
@@ -335,8 +365,11 @@ export async function runScheduledEmails(): Promise<
   // siguiente, porque el barrido es idempotente. El orden de `dueEmails` decide
   // cual gana: primero el saldo, que es el que tiene fecha.
   const copies = await getAllCopyOverrides(supabase);
+  const { data: reminders } = await supabase
+    .from("event_reminders")
+    .select("slot, enabled, days_before, subject, body, subject_en, body_en");
   const pending = (data as unknown as Candidate[]).flatMap(
-    (app) => dueEmails(app, today, copies).slice(0, 1)
+    (app) => dueEmails(app, today, copies, reminders ?? []).slice(0, 1)
   );
 
   const run: ScheduledEmailRun = {
