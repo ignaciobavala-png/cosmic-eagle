@@ -23,19 +23,20 @@ export async function loadContacts(supabase: SupabaseClient<Database>) {
     supabase
       .from("applications")
       .select(
-        "id, user_id, trip_id, residence_country, status, payment_status, previous_ceremonies, created_at"
+        "id, user_id, trip_id, residence_country, status, payment_status, previous_ceremonies, created_at, paid_at"
       ),
     supabase
       .from("health_form_first_time")
       .select("country, created_at, applications(user_id)"),
-    // Sólo hace falta saber QUÉ solicitudes tienen comprobante, no el archivo.
-    supabase.from("payment_proofs").select("application_id"),
+    // Qué solicitud y cuándo, no el archivo: la fecha es la que dice si el
+    // comprobante es posterior al último pago registrado.
+    supabase.from("payment_proofs").select("application_id, created_at"),
   ]);
 
   return buildContacts({
     profiles: profiles ?? [],
     applications: applications ?? [],
-    proofApplicationIds: (proofs ?? []).map((p) => p.application_id),
+    proofs: proofs ?? [],
     // El pais cuelga del formulario extenso; se aplana el join acá para que
     // `buildContacts` no dependa de la forma que devuelve PostgREST.
     healthForms: (healthForms ?? []).flatMap((h) =>

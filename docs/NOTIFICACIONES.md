@@ -87,11 +87,29 @@ Decisiones:
 
 - **No hay tiempo real.** El contador se actualiza al navegar o al revalidar, no
   solo. Con el volumen de Cosmic Eagle no hace falta un canal de Realtime.
-- **No manda mail al admin.** El aviso vive en el panel. Si Estela quiere
-  enterarse sin entrar, el paso siguiente es un mail diario de resumen — no uno
-  por solicitud.
+- **No manda mail al admin por solicitud nueva.** Ese aviso vive en el panel.
+  La excepción es el **comprobante de pago** (26/11, ver abajo).
 - **No avisa el pago.** `payment_status` lo marca el admin a mano desde el detalle
   de la solicitud, así que no hay nada que avisarle: es él quien lo carga. Cuando
   haya pasarela, el webhook sí va a necesitar su aviso.
 - **No avisa nada más**: consentimiento y material de integración no existen
   todavía, así que no hay avisos para ellos.
+
+## 3. Comprobante de pago: campanita + mail a la org (26/11/2026)
+
+Pedido de la organización: que cuando alguien sube el comprobante de su pago se
+entere también por mail, y que en el panel no se pierda el seguimiento.
+
+- **Mail** `ComprobanteRecibido` (`src/emails/`), lo manda `uploadPaymentProof`
+  después del insert. Va a `ORG_NOTIFY_EMAIL` (coma para varias casillas; por
+  defecto `booking@cosmiceaglejourney.com`), **no** a los admins de `profiles`:
+  quien corre la acción es el postulante y por RLS no puede leerlos. Lleva
+  nombre, mail, viaje, estado y montos, la nota, y un botón a la solicitud.
+  **No lleva el archivo ni un link a él**: el bucket es privado y un mail se reenvía.
+  Si falla queda en los logs, no en la campanita (el postulante no puede
+  escribir en `admin_notifications`); el aviso del panel existe igual por el trigger.
+- **Panel**: la campanita ya existía (trigger `notify_payment_proof`). Se corrigió
+  la regla de "Requiere acción → Confirmar pago" (`buildContacts`): antes sólo
+  contaba solicitudes en `pending`, así que **el comprobante del saldo de alguien
+  con la seña pagada no aparecía**. Ahora cuenta cualquier comprobante posterior
+  a `paid_at` en `pending` o `deposit_paid`.

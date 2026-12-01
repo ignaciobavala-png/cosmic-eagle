@@ -8,6 +8,10 @@ import { redirect } from "@/i18n/redirect";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email/resend";
 import { SolicitudRecibida } from "@/emails/SolicitudRecibida";
+import { ComprobanteRecibido } from "@/emails/ComprobanteRecibido";
+import { PAYMENT_SUMMARY_LABELS } from "@/lib/crm";
+import { finalPrice } from "@/lib/discounts";
+import { formatAmount } from "@/lib/format";
 import { formatDateRangeCompact } from "@/lib/format";
 import { localized } from "@/lib/localized";
 import { todayUTC } from "@/lib/trip-dates";
@@ -274,16 +278,94 @@ export async function uploadPaymentProof(
   // huérfano y no lo ve nadie — no se borra acá porque el postulante no tiene
   // DELETE sobre el bucket, y dárselo le permitiría hacer desaparecer un
   // comprobante ya revisado.
+  const note = str(formData, "note") || null;
   const { error } = await supabase.from("payment_proofs").insert({
     application_id: applicationId,
     storage_path: path,
-    note: str(formData, "note") || null,
+    note,
   });
 
   if (error) {
     return { error: `No se pudo registrar el comprobante: ${error.message}` };
   }
 
+  // Después del insert: el comprobante ya quedó y la campanita ya la escribió el
+  // trigger. Si el mail no sale, `sendEmail` no lanza y el postulante no se entera.
+  await notifyOrgPaymentProof({ applicationId, note });
+
   revalidatePath("/[locale]/viajes/[id]/solicitar", "page");
   return { error: null };
+}
+
+/**
+ * Mail a la organización cuando llega un comprobante (`ComprobanteRecibido`).
+ *
+ * La campanita del panel ya la escribe el trigger `private.notify_payment_proof`;
+ * esto es el mismo aviso por correo, para que no dependa de entrar al panel.
+ *
+ * Va a una casilla fija de la org (`ORG_NOTIFY_EMAIL`, por defecto booking@) y
+ * no a los admins de `profiles`: quien corre esto es el postulante, que por RLS
+ * no puede leer los perfiles del equipo, y abrir el cliente service role sólo
+ * para eso no se justifica (ver `src/lib/supabase/admin.ts`). Varias casillas
+ * van separadas por coma.
+ *
+ * Un fallo NO se anota en la casilla de avisos, por lo mismo que el acuse de
+ * `notifyReceived`: el postulante no puede escribir en `admin_notifications`. El
+ * aviso del panel existe igual, porque lo escribe el trigger.
+ */
+async function notifyOrgPaymentProof({
+  applicationId,
+  note,
+}: {
+  applicationId: string;
+  note: string | null;
+}) {
+  const recipients = (process.env.ORG_NOTIFY_EMAIL ?? "booking@cosmiceaglejourney.com")
+    .split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
+  if (!recipients.length) return;
+
+  const supabase = await createClient();
+  // La solicitud es del postulante, así que su sesión la puede leer.
+  const { data: app } = await supabase
+    .from("applications")
+    .select(
+      "full_name, email, payment_status, amount_paid, discount_amount, trips(title, price, currency, deposit_amount)"
+    )
+    .eq("id", applicationId)
+    .single();
+  if (!app) return;
+
+  const trip = app.trips;
+  const viaje = trip?.title ?? "un viaje";
+  const moneda = trip?.currency ?? "USD";
+  const montos = trip
+    ? [
+        `Total ${formatAmount(finalPrice(trip.price, app.discount_amount), "es", moneda)}`,
+        trip.deposit_amount ? `seña ${formatAmount(trip.deposit_amount, "es", moneda)}` : null,
+        `registrado hasta ahora ${formatAmount(app.amount_paid ?? 0, "es", moneda)}`,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
+  const subject = `Comprobante de pago: ${app.full_name} · ${viaje}`;
+
+  for (const to of recipients) {
+    await sendEmail({
+      to,
+      subject,
+      react: ComprobanteRecibido({
+        nombre: app.full_name,
+        email: app.email,
+        viaje,
+        estadoPago: PAYMENT_SUMMARY_LABELS[app.payment_status],
+        montos,
+        nota: note,
+        url: `${siteUrl}/admin/solicitudes/${applicationId}`,
+      }),
+    });
+  }
 }
