@@ -173,8 +173,27 @@ export function buildWriteTools(ctx: Ctx) {
         sena_usd: z.number().positive().optional().describe("Seña en dólares; menor que el precio. Vacío = se paga completo"),
         categoria: z.enum(TRIP_CATEGORIES.map((c) => c.value) as [string, ...string[]]).optional().describe("mixto (por defecto), mujeres, hombres, avanzados"),
         descripcion: z.string().max(4000).optional().describe("Texto de la persona, tal cual; no lo inventes"),
+        titulo_en: z
+          .string()
+          .max(120)
+          .optional()
+          .describe("OBLIGATORIO si hay `titulo`: el mismo nombre en INGLÉS. Es una traducción fiel; si es un nombre propio, se deja igual."),
+        descripcion_en: z
+          .string()
+          .max(4000)
+          .optional()
+          .describe("OBLIGATORIO si hay `descripcion`: traducción fiel al INGLÉS del texto de la persona, sin agregar ni quitar nada."),
       }),
       execute: async (a) => {
+        // El sitio esta en dos idiomas y `localized()` cae al español cuando la
+        // columna `_en` esta vacia, asi que un evento sin ingles se ve mezclado
+        // en /en. El agente tiene que traducir; el servidor no lo deja pasar.
+        if (a.titulo && !a.titulo_en?.trim()) {
+          return { error: "Falta `titulo_en`: el sitio está en español e inglés. Traducí el nombre al inglés y volvé a llamar." };
+        }
+        if (a.descripcion && !a.descripcion_en?.trim()) {
+          return { error: "Falta `descripcion_en`: traducí fielmente la descripción al inglés y volvé a llamar." };
+        }
         const fd = new FormData();
         fd.set("type", a.tipo);
         fd.set("title", a.titulo ?? "");
@@ -187,6 +206,13 @@ export function buildWriteTools(ctx: Ctx) {
         if (a.sena_usd !== undefined) fd.set("deposit_amount", String(a.sena_usd));
         if (a.categoria) fd.set("category", a.categoria);
         if (a.descripcion) fd.set("description", a.descripcion);
+        // Sin nombre, el español se arma solo ("Sesión Cósmica en Santiago"); el
+        // inglés se arma igual, con los nombres de en.json (Cosmic Session / Journey).
+        const tituloEn =
+          a.titulo_en?.trim() ||
+          `${a.tipo === "ceremonia" ? "Cosmic Session" : "Cosmic Journey"} in ${a.ciudad.trim()}`;
+        fd.set("title_en", tituloEn);
+        if (a.descripcion_en) fd.set("description_en", a.descripcion_en);
         // Nunca se publica desde el asistente: abrir inscripciones es decision de una persona.
         fd.set("status", "draft");
 
@@ -229,7 +255,9 @@ export function buildWriteTools(ctx: Ctx) {
           creado: true,
           id: data.id,
           titulo: data.title,
+          titulo_en: tituloEn,
           estado: "borrador",
+          idiomas: "español e inglés",
           editar_en: `/admin/experiencias/${data.id}/editar`,
         };
       },
