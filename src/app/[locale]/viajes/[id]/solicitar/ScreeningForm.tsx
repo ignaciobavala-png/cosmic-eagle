@@ -58,7 +58,7 @@ export function ScreeningForm({
       className={`flex max-w-2xl flex-col gap-2 p-6 md:p-8 ${panel}`}
     >
       <div
-        className={`mb-2 flex flex-col gap-3 border-b pb-6 text-sm leading-relaxed ${panelDivider} ${panelBody}`}
+        className={`mb-2 flex flex-col gap-3 border-b pb-6 text-small leading-relaxed ${panelDivider} ${panelBody}`}
       >
         <p className="text-white">{t("intro1")}</p>
         <p>{t("intro2")}</p>
@@ -124,7 +124,7 @@ export function ScreeningForm({
 
       <h2 className={`mb-1 mt-4 ${panelTitle}`}>{t("tellTitle")}</h2>
 
-      <p className={`pb-2 text-sm leading-relaxed ${panelBody}`}>
+      <p className={`pb-2 text-small leading-relaxed ${panelBody}`}>
         {t("tellBody")}
       </p>
 
@@ -173,7 +173,7 @@ export function ScreeningForm({
       </div>
 
       {state.error && (
-        <p className="text-sm text-[#ffb4a8]" role="alert">
+        <p className="text-small text-[#ffb4a8]" role="alert">
           {state.error}
         </p>
       )}

@@ -87,7 +87,7 @@ export function LoginForm({ next }: { next?: string }) {
           negativo lo pega al campo de contraseña. */}
       <Link
         href="/cuenta/recuperar"
-        className="-mt-1.5 mb-6.5 block text-right text-[12.5px] text-white/55 transition-colors duration-200 hover:text-primary-container"
+        className="-mt-1.5 mb-6.5 block text-right text-xs text-white/55 transition-colors duration-200 hover:text-primary-container"
       >
         {t("login.forgot")}
       </Link>

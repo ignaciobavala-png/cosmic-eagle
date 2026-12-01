@@ -459,7 +459,7 @@ function StoryCta({ label, href }: Cta) {
   // explica que hace falta una cuenta (04/11, pedido de la organización).
   const guestLocked = !href.startsWith("#") && signedIn === false;
   const className =
-    `inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] px-10 py-4 font-display text-[14px] uppercase tracking-[0.071em] transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms] hover:scale-[1.04] ${CTA_TONES.gold}`;
+    `inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] px-10 py-4 font-display text-small uppercase tracking-[0.071em] transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms] hover:scale-[1.04] ${CTA_TONES.gold}`;
   // Sin flecha adentro: la regla de Julia del 08/09 es que ningun boton la
   // lleve, solo su texto.
   const content = <>{label}</>;

@@ -215,7 +215,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 más. Antes se resaltaba la frase entera "impulsar la
                 evolución... expandir su conciencia", que era mucho más que
                 lo que pidió. */}
-            <p className="mx-auto mt-[30px] max-w-[640px] text-[18px] leading-[1.75] tracking-[0.3px] text-[#d0c5b4] md:mt-[50px] md:text-[20px] md:leading-[1.9]">
+            <p className="mx-auto mt-[30px] max-w-[640px] text-body-lg leading-[1.75] tracking-[0.3px] text-[#d0c5b4] md:mt-[50px] md:text-lead md:leading-[1.9]">
               {t.rich("purpose.body", {
                 gold: (chunks) => (
                   <span className="text-primary-container">{chunks}</span>
@@ -226,7 +226,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <RevealItem y={30} duration={0.9} delay={0.75}>
               <CtaLink
                 href="/nosotros"
-                className="mt-[50px] px-7 py-3.5 text-[14px] md:mt-20 md:px-10 md:py-4"
+                className="mt-[50px] px-7 py-3.5 text-small md:mt-20 md:px-10 md:py-4"
               >
                 {t("purpose.cta")}
               </CtaLink>
@@ -277,7 +277,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 <TitleRule tone="gold" align="center" grow />
               </div>
               <RevealItem y={30} duration={0.9} delay={0.3}>
-                <p className="mx-auto mt-6 max-w-[560px] text-[16px] leading-[1.8] text-primary-container md:mt-8 md:text-[18px]">
+                <p className="mx-auto mt-6 max-w-[560px] text-body-md leading-[1.8] text-primary-container md:mt-8 md:text-body-lg">
                   {t("faqs.intro")}
                 </p>
               </RevealItem>

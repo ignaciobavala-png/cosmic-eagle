@@ -45,7 +45,7 @@ export function ScrollHintButton({
       href={target}
       className={`absolute left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 transition-colors ${bottomClassName} ${color} ${className}`}
     >
-      <span className="font-display text-[13px] font-normal uppercase tracking-[0.23em]">
+      <span className="font-display text-small font-normal uppercase tracking-[0.23em]">
         {label}
       </span>
       <ChevronDown size={18} className="animate-float" />

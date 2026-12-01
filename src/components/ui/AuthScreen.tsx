@@ -80,14 +80,14 @@ export function AuthScreen({
           >
             {title}
           </h1>
-          {subtitle && <p className="mb-9 text-sm text-white/65">{subtitle}</p>}
+          {subtitle && <p className="mb-9 text-small text-white/65">{subtitle}</p>}
 
           {notice && <div className="mb-6">{notice}</div>}
 
           {children}
 
           {footer && (
-            <p className="mt-7 text-center text-[13.5px] text-white/60">
+            <p className="mt-7 text-center text-small text-white/60">
               {footer}
             </p>
           )}

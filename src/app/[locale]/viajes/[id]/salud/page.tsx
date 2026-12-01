@@ -65,7 +65,7 @@ export default async function SaludPage({
             <h1 className="mb-2.5 font-display text-[clamp(1.875rem,3.4vw,2.375rem)] font-bold text-white">
               {trip.title}
             </h1>
-            <p className="text-sm text-white/65">{trip.location}</p>
+            <p className="text-small text-white/65">{trip.location}</p>
           </div>
 
           <HealthForm tripId={id} applicationId={app.id!} />

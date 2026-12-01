@@ -242,11 +242,11 @@ export default async function ViajePage({ params }: Props) {
           imageAlt={t("hero.portadaAlt", { title: trip.title })}
           eyebrow={
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="rounded-full bg-[#f9d78f] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#05125a]">
+              <span className="rounded-full bg-[#f9d78f] px-3 py-1 text-label-sm font-bold uppercase tracking-widest text-[#05125a]">
                 {tipo}
               </span>
               <span
-                className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                className={`rounded-full px-3 py-1 text-label-sm font-bold uppercase tracking-widest ${
                   STATUS_CLASS[estado] ?? ""
                 }`}
               >
@@ -369,7 +369,7 @@ export default async function ViajePage({ params }: Props) {
                               {t("rooms.open")}
                             </span>
                           </summary>
-                          <ul className="mt-3 flex flex-col gap-1.5 border-t border-[#f9d78f] pt-3 text-sm">
+                          <ul className="mt-3 flex flex-col gap-1.5 border-t border-[#f9d78f] pt-3 text-small">
                             {roomList.map((r) => (
                               <li key={r.label} className="flex justify-between gap-4">
                                 <span className="capitalize">{r.label}</span>
@@ -423,7 +423,7 @@ export default async function ViajePage({ params }: Props) {
                               key={`${item.time}-${i}`}
                               className="flex items-baseline gap-4 border-b border-[#f9d78f]/50 py-4 last:border-b-0 sm:gap-6"
                             >
-                              <span className="w-16 shrink-0 font-display text-lg tabular-nums text-on-primary-container sm:text-xl">
+                              <span className="w-16 shrink-0 font-display text-body-lg tabular-nums text-on-primary-container sm:text-lead">
                                 {item.time}
                               </span>
                               <span className="leading-snug text-[#05125a]">
@@ -549,7 +549,7 @@ export default async function ViajePage({ params }: Props) {
               <RevealItem y={14} duration={0.8} delay={0.45}>
                 <div className="mt-12 border-t border-primary-container/25 pt-8 text-left">
                   {trip.terms && (
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-white/70">
+                    <p className="whitespace-pre-line text-small leading-relaxed text-white/70">
                       {trip.terms}
                     </p>
                   )}
@@ -558,7 +558,7 @@ export default async function ViajePage({ params }: Props) {
                       <p className="mb-2 mt-6 text-xs uppercase tracking-widest text-primary-container">
                         {t("cancellations")}
                       </p>
-                      <p className="whitespace-pre-line text-sm leading-relaxed text-white/70">
+                      <p className="whitespace-pre-line text-small leading-relaxed text-white/70">
                         {cancelacion}
                       </p>
                     </>

@@ -62,7 +62,7 @@ export function ArticleBody({
             // oscuro es relleno/ornamento, no texto chico: la capitular mide
             // 4em). `[&>p:first-child]` sólo toca un párrafo de apertura; si el
             // artículo abre con un título no hay capitular.
-            "[&>p:first-child]:font-display [&>p:first-child]:text-[20px] [&>p:first-child]:leading-[1.55] sm:[&>p:first-child]:text-[24px] " +
+            "[&>p:first-child]:font-display [&>p:first-child]:text-lead [&>p:first-child]:leading-[1.55] sm:[&>p:first-child]:text-headline-md " +
             "[&>p:first-child::first-letter]:float-left [&>p:first-child::first-letter]:pr-2 [&>p:first-child::first-letter]:pt-1 [&>p:first-child::first-letter]:font-display [&>p:first-child::first-letter]:text-[2.9em] [&>p:first-child::first-letter]:leading-[0.8] [&>p:first-child::first-letter]:text-[#b3964b] sm:[&>p:first-child::first-letter]:pr-2.5 sm:[&>p:first-child::first-letter]:pt-1.5 sm:[&>p:first-child::first-letter]:text-[4.2em]"
           : "flex flex-col gap-5"
       }
@@ -95,7 +95,7 @@ export function ArticleBody({
                 key={index}
                 className={
                   floating
-                    ? `my-3 px-2 text-center font-display text-[21px] leading-[1.5] sm:px-6 sm:text-[24px] ${c.heading} before:mb-3 before:block before:text-sm before:text-[#b3964b] before:content-['✦']`
+                    ? `my-3 px-2 text-center font-display text-headline-md leading-[1.5] sm:px-6 sm:text-headline-md ${c.heading} before:mb-3 before:block before:text-small before:text-[#b3964b] before:content-['✦']`
                     : `my-2 border-l-2 py-1 pl-5 font-display text-body-lg ${c.quote}`
                 }
               >
@@ -109,7 +109,7 @@ export function ArticleBody({
                 {block.items.map((item, i) => (
                   <li
                     key={i}
-                    className={`relative pl-6 leading-relaxed ${floating ? "text-[17px] sm:text-[18px]" : "text-body-md"} ${c.body}`}
+                    className={`relative pl-6 leading-relaxed ${floating ? "text-body-lg sm:text-body-lg" : "text-body-md"} ${c.body}`}
                   >
                     {/* La estrella de cuatro puntas del sistema de Julia, en
                         texto: es decorativa y no la tiene que leer un lector de
@@ -137,7 +137,7 @@ export function ArticleBody({
                 key={index}
                 className={
                   floating
-                    ? `text-[17px] leading-[1.8] sm:text-[18px] sm:leading-[30px] ${c.body}`
+                    ? `text-body-lg leading-[1.8] sm:text-body-lg sm:leading-[30px] ${c.body}`
                     : `text-body-md leading-relaxed ${c.body}`
                 }
               >
@@ -159,7 +159,7 @@ export function ArticleBody({
         className="mb-10 flex items-center gap-4 text-[#b3964b] sm:mb-12"
       >
         <span className={filete} />
-        <span className="text-sm">✦</span>
+        <span className="text-small">✦</span>
         <span className={filete + " rotate-180"} />
       </div>
       {body}
@@ -168,7 +168,7 @@ export function ArticleBody({
         className="mt-12 flex items-center gap-4 text-[#b3964b] sm:mt-14"
       >
         <span className={filete} />
-        <span className="text-sm">✦</span>
+        <span className="text-small">✦</span>
         <span className={filete + " rotate-180"} />
       </div>
     </div>

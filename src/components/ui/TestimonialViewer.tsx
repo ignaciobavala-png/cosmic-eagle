@@ -50,8 +50,8 @@ export function TestimonialViewer({
   className = "",
   /** Alto del bloque de texto. Se fija para que la sección no salte al pasar. */
   alturaClassName = "h-[230px] sm:h-[220px]",
-  quoteClassName = "text-[15px] sm:text-[17px]",
-  captionClassName = "text-[12px] sm:text-[13px]",
+  quoteClassName = "text-body-md sm:text-body-lg",
+  captionClassName = "text-xs sm:text-small",
   auto = false,
   dots = false,
 }: {
@@ -135,7 +135,7 @@ export function TestimonialViewer({
                 <button
                   type="button"
                   onClick={() => dialogo.current?.showModal()}
-                  className="mt-4 text-[12px] tracking-normal text-primary/75 underline decoration-primary/30 underline-offset-4 transition-colors duration-300 hover:text-primary hover:decoration-primary/70 sm:text-[13px]"
+                  className="mt-4 text-xs tracking-normal text-primary/75 underline decoration-primary/30 underline-offset-4 transition-colors duration-300 hover:text-primary hover:decoration-primary/70 sm:text-small"
                 >
                   {tr("readMore")}
                 </button>
@@ -177,9 +177,9 @@ export function TestimonialViewer({
               {t.author_name}
             </p>
             {t.author_location && (
-              <p className="mt-1 text-[13px] text-primary/70">{t.author_location}</p>
+              <p className="mt-1 text-small text-primary/70">{t.author_location}</p>
             )}
-            <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-primary sm:text-[16px]">
+            <div className="mt-6 space-y-4 text-body-md leading-relaxed text-primary sm:text-body-md">
               {t.body
                 .split(/\n+/)
                 .filter((p) => p.trim())

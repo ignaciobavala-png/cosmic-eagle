@@ -139,7 +139,7 @@ export async function MisSolicitudes({
   if (applications.length === 0) {
     return (
       <section>
-        <h2 className="mb-3 font-display text-lg font-bold text-primary-container">
+        <h2 className="mb-3 font-display text-body-lg font-bold text-primary-container">
           {t("applications.mine")}
         </h2>
         <p className="text-white/70">
@@ -159,7 +159,7 @@ export async function MisSolicitudes({
     <div className="w-full flex flex-col gap-8 mt-4">
       {approved.length > 0 && (
         <section>
-          <h2 className="mb-3 font-display text-lg font-bold text-primary-container">
+          <h2 className="mb-3 font-display text-body-lg font-bold text-primary-container">
             {t("applications.approved")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ export async function MisSolicitudes({
                   {a.trip?.title ?? t("applications.tripFallback")}
                 </p>
                 {a.trip && (
-                  <p className="mt-1 text-sm text-white/65">
+                  <p className="mt-1 text-small text-white/65">
                     {a.trip.location ? `${a.trip.location} · ` : ""}
                     {formatDate(a.trip.start_date, locale)}
                     {a.trip.end_date !== a.trip.start_date &&
@@ -183,11 +183,11 @@ export async function MisSolicitudes({
       )}
 
       <section>
-        <h2 className="mb-3 font-display text-lg font-bold text-primary-container">
+        <h2 className="mb-3 font-display text-body-lg font-bold text-primary-container">
           {t("applications.mine")}
         </h2>
         <div className={`overflow-x-auto ${panel}`}>
-          <table className="w-full min-w-[34rem] text-sm">
+          <table className="w-full min-w-[34rem] text-small">
             <thead>
               <tr className={`border-b text-left text-white/55 ${panelDivider}`}>
                 <th className="px-4 py-3 font-medium">{t("applications.trip")}</th>
@@ -226,7 +226,7 @@ export async function MisSolicitudes({
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[10px] uppercase font-bold tracking-widest border ${STATUS_CLASS[a.status] ?? ""}`}
+                      className={`px-2.5 py-1 rounded-full text-label-sm uppercase font-bold tracking-widest border ${STATUS_CLASS[a.status] ?? ""}`}
                     >
                       {["pending_review", "needs_conversation", "approved", "rejected", "expired"].includes(
                         a.status

@@ -105,7 +105,7 @@ export function ImmersiveHero({
           href={`#${scrollTo}`}
           className="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-2 text-primary-container/85 transition-colors hover:text-primary-container"
         >
-          <span className="font-display text-[13px] uppercase tracking-[0.23em]">
+          <span className="font-display text-small uppercase tracking-[0.23em]">
             {scrollHint}
           </span>
           <ChevronDown size={18} className="animate-float" />

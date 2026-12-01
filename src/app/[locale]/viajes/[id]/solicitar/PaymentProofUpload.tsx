@@ -84,7 +84,7 @@ export function PaymentProofUpload({
           onChange={onPick}
         />
         {fileName && (
-          <p className="mt-2 text-sm text-white/70">{fileName}</p>
+          <p className="mt-2 text-small text-white/70">{fileName}</p>
         )}
         <FieldError name="proof" />
         <p className="mt-2 text-xs text-white/55">
@@ -108,7 +108,7 @@ export function PaymentProofUpload({
       </div>
 
       {state.error && (
-        <p className="text-sm text-[#ffb4a8]" role="alert">
+        <p className="text-small text-[#ffb4a8]" role="alert">
           {state.error}
         </p>
       )}

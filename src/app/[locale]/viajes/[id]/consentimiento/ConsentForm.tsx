@@ -60,7 +60,7 @@ export function ConsentForm({
                 }
                 className="mt-1 h-4 w-4 shrink-0 accent-[#f9d78f]"
               />
-              <span className="text-sm leading-relaxed">{item.label}</span>
+              <span className="text-small leading-relaxed">{item.label}</span>
             </label>
           </li>
         ))}
@@ -80,13 +80,13 @@ export function ConsentForm({
           onChange={(e) => setSignature(e.target.value)}
           /* La firma va en la tipografía de títulos: es lo que la distingue de
              un campo más del formulario. */
-          className={`${fieldInput} font-display text-lg`}
+          className={`${fieldInput} font-display text-body-lg`}
         />
         <p className={fieldHint}>{CONSENT_SIGNATURE_HINT}</p>
       </div>
 
       {state.error && (
-        <p className="mt-4 text-sm text-[#ffb4a8]" role="alert">
+        <p className="mt-4 text-small text-[#ffb4a8]" role="alert">
           {state.error}
         </p>
       )}

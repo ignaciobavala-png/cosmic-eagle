@@ -39,7 +39,7 @@ export function LocaleSwitch({
             locale={l}
             aria-current={l === locale ? "true" : undefined}
             className={`font-display uppercase transition-colors ${
-              large ? "text-[17px] tracking-[0.08em]" : "text-[14px] leading-4 tracking-[0.1em]"
+              large ? "text-body-lg tracking-[0.08em]" : "text-small leading-4 tracking-[0.1em]"
             } duration-300 ${
               l === locale
                 ? "text-primary-fixed-dim"

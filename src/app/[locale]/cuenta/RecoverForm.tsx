@@ -30,7 +30,7 @@ export function RecoverForm() {
     return (
       <div className="rounded-lg border border-white/[0.18] bg-white/5 p-6">
         <p className="text-white">{t("recover.sentTitle")}</p>
-        <p className="mt-3 text-sm text-white/60">{t("recover.sentHint")}</p>
+        <p className="mt-3 text-small text-white/60">{t("recover.sentHint")}</p>
       </div>
     );
   }

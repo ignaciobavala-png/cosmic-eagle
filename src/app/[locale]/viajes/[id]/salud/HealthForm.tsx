@@ -129,7 +129,7 @@ export function HealthForm({
       </div>
 
       {state.error && (
-        <p className="text-sm text-[#ffb4a8]" role="alert">
+        <p className="text-small text-[#ffb4a8]" role="alert">
           {state.error}
         </p>
       )}

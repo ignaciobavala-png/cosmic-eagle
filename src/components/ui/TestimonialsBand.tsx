@@ -71,8 +71,8 @@ export function TestimonialsBand({
         <TestimonialViewer
           testimonials={testimonials}
           alturaClassName="h-[320px] sm:h-[260px]"
-          quoteClassName="text-[17px] sm:text-[19px]"
-          captionClassName="text-[14px] sm:text-[15px]"
+          quoteClassName="text-body-lg sm:text-body-lg"
+          captionClassName="text-small sm:text-body-md"
         />
       </Reveal>
     </div>

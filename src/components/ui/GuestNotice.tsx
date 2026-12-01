@@ -27,7 +27,7 @@ export function GuestNotice({ next }: { next: string }) {
       role="note"
       className="mx-auto mb-6 max-w-md rounded-2xl border border-[#f9d78f] bg-white px-5 py-5 text-center"
     >
-      <p className="font-display text-lg text-[#05125a]">{t("guestTitle")}</p>
+      <p className="font-display text-body-lg text-[#05125a]">{t("guestTitle")}</p>
       <p className="mt-2 text-body-md text-[#05125a]">{t("guestBody")}</p>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         <CtaLink href={`/cuenta?modo=registro&${query}`} tone="dark">

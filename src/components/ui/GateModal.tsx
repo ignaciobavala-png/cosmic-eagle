@@ -119,7 +119,7 @@ export function GateModal({
               type="button"
               onClick={onClose}
               aria-label={t("close")}
-              className="absolute right-6 top-6 flex h-9 w-9 items-center justify-center text-2xl leading-none text-[#0079b3] transition-[color,transform,text-shadow] duration-300 hover:scale-110 hover:text-[#4db8e8] hover:[text-shadow:0_0_14px_rgba(0,121,179,0.95),0_0_28px_rgba(0,121,179,0.65)] active:scale-110 active:text-[#4db8e8]"
+              className="absolute right-6 top-6 flex h-9 w-9 items-center justify-center text-headline-md leading-none text-[#0079b3] transition-[color,transform,text-shadow] duration-300 hover:scale-110 hover:text-[#4db8e8] hover:[text-shadow:0_0_14px_rgba(0,121,179,0.95),0_0_28px_rgba(0,121,179,0.65)] active:scale-110 active:text-[#4db8e8]"
             >
               <span aria-hidden="true">✕</span>
             </button>
@@ -137,7 +137,7 @@ export function GateModal({
                 tiene que leer *por qué* no abre, o lo toma por un error de la
                 página. Julia ya no está en el proyecto: lo decide la
                 organización. */}
-            <p className="mx-auto mt-4 max-w-[22rem] text-[15px] leading-relaxed text-primary/85">
+            <p className="mx-auto mt-4 max-w-[22rem] text-body-md leading-relaxed text-primary/85">
               {t("message")}
             </p>
 
@@ -165,7 +165,7 @@ export function GateModal({
                 `next/link` — no es una ruta del sitio. */}
             <a
               href={`mailto:${SOPORTE_EMAIL}`}
-              className="mt-7 inline-block text-[13px] normal-case tracking-normal text-primary/75 underline decoration-primary/30 underline-offset-4 transition-colors duration-300 hover:text-primary hover:decoration-primary/70"
+              className="mt-7 inline-block text-small normal-case tracking-normal text-primary/75 underline decoration-primary/30 underline-offset-4 transition-colors duration-300 hover:text-primary hover:decoration-primary/70"
             >
               {t("help")}
             </a>
@@ -183,4 +183,4 @@ export function GateModal({
 const SOPORTE_EMAIL = "bookings@cosmiceaglejourney.com";
 
 const GATE_BTN =
-  "block rounded-full bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-5 py-4 font-display text-base font-bold text-[#05125a] transition-[box-shadow,transform,filter] duration-300 hover:-translate-y-px hover:brightness-[1.08] hover:shadow-[0_0_22px_rgba(249,215,143,0.75),0_0_44px_rgba(249,215,143,0.4)] active:-translate-y-px active:brightness-[1.08] active:shadow-[0_0_22px_rgba(249,215,143,0.75),0_0_44px_rgba(249,215,143,0.4)]";
+  "block rounded-full bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-5 py-4 font-display text-body-md font-bold text-[#05125a] transition-[box-shadow,transform,filter] duration-300 hover:-translate-y-px hover:brightness-[1.08] hover:shadow-[0_0_22px_rgba(249,215,143,0.75),0_0_44px_rgba(249,215,143,0.4)] active:-translate-y-px active:brightness-[1.08] active:shadow-[0_0_22px_rgba(249,215,143,0.75),0_0_44px_rgba(249,215,143,0.4)]";

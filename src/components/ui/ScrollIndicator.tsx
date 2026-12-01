@@ -33,12 +33,12 @@ export function ScrollIndicator({
     >
       <span
         aria-hidden="true"
-        className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] border-current text-sm leading-none"
+        className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] border-current text-small leading-none"
       >
         ↓
       </span>
       {label && (
-        <span className="text-[11px] uppercase tracking-[0.182em]">{label}</span>
+        <span className="text-label-sm uppercase tracking-[0.182em]">{label}</span>
       )}
     </a>
   );

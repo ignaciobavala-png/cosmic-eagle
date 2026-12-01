@@ -30,7 +30,7 @@ function Notice({ text, tone }: { text: string; tone: "error" | "ok" }) {
   return (
     <p
       role="alert"
-      className={`max-w-sm rounded-lg border px-4 py-3 text-sm ${
+      className={`max-w-sm rounded-lg border px-4 py-3 text-small ${
         tone === "error"
           ? "border-[#ffb4a8]/40 bg-[#ffb4a8]/10 text-[#ffb4a8]"
           : "border-primary-container/40 bg-primary-container/10 text-primary-container"
@@ -179,7 +179,7 @@ export default async function CuentaPage({
                 <h1 className="font-display text-[clamp(1.6rem,3.4vw,2.1rem)] leading-tight text-white">
                   {profile?.full_name?.trim() ? capitalizeName(profile.full_name) : t("myAccount")}
                 </h1>
-                <p className="mt-1 truncate text-sm text-white/65">{user.email}</p>
+                <p className="mt-1 truncate text-small text-white/65">{user.email}</p>
               </div>
             </div>
 
@@ -197,7 +197,7 @@ export default async function CuentaPage({
             <form action={logout}>
               <button
                 type="submit"
-                className="mt-2 w-full text-center text-sm text-white/60 underline transition-colors hover:text-primary-container"
+                className="mt-2 w-full text-center text-small text-white/60 underline transition-colors hover:text-primary-container"
               >
                 {t("logout")}
               </button>

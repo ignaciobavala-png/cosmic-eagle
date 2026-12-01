@@ -428,7 +428,7 @@ function TopicCard({
       <div className="absolute inset-0 bg-gradient-to-t from-[#05125a]/95 via-[#05125a]/35 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-4 text-center sm:px-4 sm:pb-6">
         <div className="w-fit max-w-full">
-          <h3 className="font-display text-[19px] leading-[1.2] text-primary-container text-balance sm:text-headline-md">
+          <h3 className="font-display text-body-lg leading-[1.2] text-primary-container text-balance sm:text-headline-md">
             {category.label}
           </h3>
           <TitleRule tone="gold" align="center" className="mt-2" />
@@ -525,7 +525,7 @@ function RelatedCard({
   const content = (
     <>
       <span className="min-w-0">
-        <span className="block text-[11px] uppercase tracking-[0.12em] text-on-primary-container">
+        <span className="block text-label-sm uppercase tracking-[0.12em] text-on-primary-container">
           {tCat(article.category)}
         </span>
         <span className="mt-0.5 block truncate font-display text-body-lg text-[#05125a]">

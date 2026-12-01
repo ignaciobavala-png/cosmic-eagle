@@ -61,7 +61,7 @@ export function Footer() {
                 orden de la hoja generada, no el orden en que se escriben. Se
                 conservan la mayuscula, el tracking y el peso de la etiqueta:
                 lo unico que cambia es el cuerpo. */}
-            <h2 className="font-display text-[18px] font-semibold uppercase leading-6 tracking-[0.1em] text-primary-fixed-dim">
+            <h2 className="font-display text-body-lg font-semibold uppercase leading-6 tracking-[0.1em] text-primary-fixed-dim">
               {t(column.titleKey)}
             </h2>
             <ul className="space-y-3">
@@ -106,7 +106,7 @@ export function Footer() {
 
         <div className="space-y-4">
           {/* Mismo cuerpo que los otros tres titulos de columna, ver arriba. */}
-          <h2 className="font-display text-[18px] font-semibold uppercase leading-6 tracking-[0.1em] text-primary-fixed-dim">
+          <h2 className="font-display text-body-lg font-semibold uppercase leading-6 tracking-[0.1em] text-primary-fixed-dim">
             {t("newsletter.title")}
           </h2>
           <p className="text-body-md text-on-surface-variant">
@@ -123,7 +123,7 @@ export function Footer() {
           anchos. Va en la serif de la marca, como los titulos de las columnas
           (pedido del 08/10): en Montserrat se leia como texto de sistema. */}
       <div className="mx-auto mt-14 flex max-w-narrative flex-col items-center justify-center gap-4 border-t border-primary-fixed-dim/8 pt-6 text-center">
-        <p className="font-display text-[14px] uppercase leading-5 tracking-[0.12em] text-on-surface-variant/80">
+        <p className="font-display text-small uppercase leading-5 tracking-[0.12em] text-on-surface-variant/80">
           {t("copyright")}
         </p>
       </div>

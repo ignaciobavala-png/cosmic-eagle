@@ -83,23 +83,23 @@ export default async function ConsentimientoPage({
             <h1 className="mb-2.5 font-display text-[clamp(1.875rem,3.4vw,2.375rem)] font-bold text-white">
               {trip.title}
             </h1>
-            <p className="text-sm text-white/65">{trip.location}</p>
+            <p className="text-small text-white/65">{trip.location}</p>
           </div>
 
           <div className={`p-6 md:p-8 ${panel}`}>
-            <p className={`text-sm ${panelBody}`}>{CONSENT_INTRO}</p>
+            <p className={`text-small ${panelBody}`}>{CONSENT_INTRO}</p>
 
             <div className="mt-8 flex flex-col gap-7">
               {CONSENT_SECTIONS.map((section) => (
                 <section key={section.title}>
                   <h2 className={panelTitle}>{section.title}</h2>
                   {"body" in section ? (
-                    <p className={`mt-2 text-sm leading-relaxed ${panelBody}`}>
+                    <p className={`mt-2 text-small leading-relaxed ${panelBody}`}>
                       {section.body}
                     </p>
                   ) : (
                     <ul
-                      className={`mt-2 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed ${panelBody}`}
+                      className={`mt-2 flex list-disc flex-col gap-2 pl-5 text-small leading-relaxed ${panelBody}`}
                     >
                       {section.items.map((item) => (
                         <li key={item}>{item}</li>
@@ -114,7 +114,7 @@ export default async function ConsentimientoPage({
                 no un bloque informativo más. */}
             <section className="mt-8 rounded-xl border border-primary-container/30 bg-primary-container/[0.08] p-5">
               <h2 className={panelTitle}>{CONSENT_DECLARATION.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-white">
+              <p className="mt-2 text-small leading-relaxed text-white">
                 {CONSENT_DECLARATION.body}
               </p>
             </section>

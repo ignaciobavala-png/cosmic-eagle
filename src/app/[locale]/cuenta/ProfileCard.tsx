@@ -99,17 +99,17 @@ export function ProfileCard({ profile }: { profile: ProfileData }) {
           </button>
         </div>
         {state.saved && (
-          <p role="status" className="mt-3 text-sm text-primary-container">
+          <p role="status" className="mt-3 text-small text-primary-container">
             {t("saved")}
           </p>
         )}
         <dl className={`mt-5 divide-y ${panelDivider}`}>
           {rows.map(([label, value]) => (
             <div key={label} className="py-3 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-4">
-              <dt className="text-[11px] uppercase tracking-[0.14em] text-white/55">
+              <dt className="text-label-sm uppercase tracking-[0.14em] text-white/55">
                 {label}
               </dt>
-              <dd className="mt-1 whitespace-pre-line break-words text-[15px] text-white sm:mt-0">
+              <dd className="mt-1 whitespace-pre-line break-words text-body-md text-white sm:mt-0">
                 {value || "—"}
               </dd>
             </div>
@@ -122,7 +122,7 @@ export function ProfileCard({ profile }: { profile: ProfileData }) {
   return (
     <section className={`${panel} w-full p-6 sm:p-8`}>
       <h2 className={panelTitle}>{complete ? t("title") : t("completeTitle")}</h2>
-      {!complete && <p className="mt-2 text-[15px] text-white/75">{t("intro")}</p>}
+      {!complete && <p className="mt-2 text-body-md text-white/75">{t("intro")}</p>}
 
       <form action={formAction} className="mt-6">
         <div className={fieldWrap}>
@@ -301,7 +301,7 @@ export function ProfileCard({ profile }: { profile: ProfileData }) {
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="mt-4 w-full text-sm text-white/60 underline transition-colors hover:text-primary-container"
+            className="mt-4 w-full text-small text-white/60 underline transition-colors hover:text-primary-container"
           >
             {t("cancel")}
           </button>

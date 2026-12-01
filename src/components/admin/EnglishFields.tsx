@@ -28,7 +28,7 @@ export function EnglishFields({
 }) {
   return (
     <fieldset className="space-y-4 rounded-xl border border-outline/60 p-4">
-      <legend className="px-2 text-sm text-on-surface">
+      <legend className="px-2 text-small text-on-surface">
         English <span className="text-on-surface-variant/60">(opcional)</span>
       </legend>
       <p className="text-xs text-on-surface-variant">{hint}</p>
@@ -36,7 +36,7 @@ export function EnglishFields({
         <div key={field.name}>
           <label
             htmlFor={field.name}
-            className="mb-1.5 block text-sm text-on-surface-variant"
+            className="mb-1.5 block text-small text-on-surface-variant"
           >
             {field.label}
           </label>

@@ -295,7 +295,7 @@ export default async function SolicitarPage({
             <h1 className="mb-2.5 font-display text-[clamp(1.875rem,3.4vw,2.375rem)] font-bold text-white">
               {trip.title}
             </h1>
-            <p className="text-sm text-white/65">{trip.location}</p>
+            <p className="text-small text-white/65">{trip.location}</p>
           </div>
 
           {step ? (
@@ -305,8 +305,8 @@ export default async function SolicitarPage({
                   <p className="text-xs uppercase tracking-widest text-white/55">
                     Estado de tu solicitud
                   </p>
-                  <p className="mt-1.5 text-sm text-white/80">
-                    <span className="mr-2 rounded-full border border-primary-container/50 bg-primary-container/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-container">
+                  <p className="mt-1.5 text-small text-white/80">
+                    <span className="mr-2 rounded-full border border-primary-container/50 bg-primary-container/15 px-2.5 py-1 text-label-sm font-bold uppercase tracking-widest text-primary-container">
                       {STATUS_LABEL[existing.status ?? ""] ?? existing.status}
                     </span>
                     {existing.created_at &&
@@ -321,13 +321,13 @@ export default async function SolicitarPage({
                         <li
                           key={e.label}
                           aria-current={e.state === "current" ? "step" : undefined}
-                          className={`flex items-center gap-3 text-sm ${
+                          className={`flex items-center gap-3 text-small ${
                             e.state === "todo" ? "text-white/45" : "text-white"
                           }`}
                         >
                           <span
                             aria-hidden="true"
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${
                               e.state === "done"
                                 ? "border-primary-container bg-primary-container text-[#05125a]"
                                 : e.state === "current"
@@ -423,7 +423,7 @@ export default async function SolicitarPage({
                     </p>
                   )}
                   {descuento > 0 && (
-                    <p className="mt-2 text-sm">
+                    <p className="mt-2 text-small">
                       Descuento aplicado:{" "}
                       <span className={`font-medium ${panelStrong}`}>
                         −{formatAmount(descuento, formatLocale, trip.currency)}
@@ -447,7 +447,7 @@ export default async function SolicitarPage({
                   <p className="font-medium text-primary-container">
                     Pagar con tarjeta
                   </p>
-                  <p className="mt-0.5 text-sm text-white/70">
+                  <p className="mt-0.5 text-small text-white/70">
                     Desde cualquier país, en dólares o pesos chilenos. Lo cobra
                     Encuadrado y puede tener un recargo por comisión.
                   </p>
@@ -462,7 +462,7 @@ export default async function SolicitarPage({
                   {/* Encuadrado no nos avisa que el pago entro: no tiene
                       webhooks. Asi que el comprobante se pide igual, y quien
                       confirma sigue siendo Estela. */}
-                  <p className="mt-3 text-sm text-white/70">
+                  <p className="mt-3 text-small text-white/70">
                     Cuando termines, subinos el comprobante acá abajo así lo
                     confirmamos.
                   </p>
@@ -502,13 +502,13 @@ export default async function SolicitarPage({
                         )}
                       </p>
                       {method.audience && (
-                        <p className="mt-0.5 text-sm text-white/60">
+                        <p className="mt-0.5 text-small text-white/60">
                           {method.audience}
                         </p>
                       )}
                       {/* `whitespace-pre-line`: las instrucciones se cargan como
                           una lista de datos y los saltos de línea son el formato. */}
-                      <p className="mt-3 whitespace-pre-line text-sm text-white">
+                      <p className="mt-3 whitespace-pre-line text-small text-white">
                         {method.instructions}
                       </p>
                       {method.link_url && (
@@ -527,7 +527,7 @@ export default async function SolicitarPage({
               )}
 
               {existing.payment_proof_submitted && (
-                <p className="mt-6 rounded-xl border border-primary-container/30 bg-primary-container/[0.08] px-5 py-4 text-sm text-white">
+                <p className="mt-6 rounded-xl border border-primary-container/30 bg-primary-container/[0.08] px-5 py-4 text-small text-white">
                   Recibimos tu comprobante
                   {existing.payment_proof_at
                     ? ` el ${new Date(existing.payment_proof_at).toLocaleDateString(
@@ -557,7 +557,7 @@ export default async function SolicitarPage({
                     <dt className="mb-1.5 text-xs uppercase tracking-widest text-white/55">
                       {item.label}
                     </dt>
-                    <dd className="whitespace-pre-line text-sm leading-relaxed text-white">
+                    <dd className="whitespace-pre-line text-small leading-relaxed text-white">
                       {item.value}
                       {item.href && (
                         <>
