@@ -131,6 +131,11 @@ const TRIP_LABELS = {
   arrival_notes: "Cómo llegar",
   packing_list: "Qué llevar",
   address: "Dirección",
+  title_en: "Nombre (EN)",
+  description_en: "Descripción (EN)",
+  includes_en: "Qué incluye (EN)",
+  arrival_notes_en: "Cómo llegar (EN)",
+  packing_list_en: "Qué llevar (EN)",
 } as const;
 
 function tripCambios(a: {
@@ -149,10 +154,20 @@ function tripCambios(a: {
   notas_llegada?: string;
   que_llevar?: string;
   direccion?: string;
+  titulo_en?: string;
+  descripcion_en?: string;
+  incluye_en?: string;
+  notas_llegada_en?: string;
+  que_llevar_en?: string;
 }): Record<string, Valor> {
   return {
     title: a.titulo?.trim(),
+    title_en: a.titulo_en?.trim(),
     description: a.descripcion?.trim(),
+    description_en: a.descripcion_en?.trim(),
+    includes_en: a.incluye_en?.trim(),
+    arrival_notes_en: a.notas_llegada_en?.trim(),
+    packing_list_en: a.que_llevar_en?.trim(),
     city: a.ciudad?.trim(),
     country: a.pais?.trim(),
     start_date: a.fecha_inicio,
@@ -225,8 +240,24 @@ export function buildEditTools(ctx: Ctx) {
         notas_llegada: z.string().max(4000).optional(),
         que_llevar: z.string().max(4000).optional(),
         direccion: z.string().max(300).optional(),
+        titulo_en: z.string().max(120).optional().describe("OBLIGATORIO si cambia `titulo`: el nombre nuevo en INGLÉS"),
+        descripcion_en: z.string().max(4000).optional().describe("OBLIGATORIO si cambia `descripcion`: traducción fiel al inglés"),
+        incluye_en: z.string().max(4000).optional().describe("OBLIGATORIO si cambia `incluye`"),
+        notas_llegada_en: z.string().max(4000).optional().describe("OBLIGATORIO si cambia `notas_llegada`"),
+        que_llevar_en: z.string().max(4000).optional().describe("OBLIGATORIO si cambia `que_llevar`"),
       }),
       execute: async ({ id, ...a }) => {
+        // El sitio esta en dos idiomas: cambiar un texto en español sin su
+        // versión en inglés deja el /en desactualizado, así que se exige el par.
+        const pares: [string, string | undefined, string | undefined][] = [
+          ["titulo", a.titulo, a.titulo_en],
+          ["descripcion", a.descripcion, a.descripcion_en],
+          ["incluye", a.incluye, a.incluye_en],
+          ["notas_llegada", a.notas_llegada, a.notas_llegada_en],
+          ["que_llevar", a.que_llevar, a.que_llevar_en],
+        ];
+        const falta = pares.find(([, es, en]) => es && !en?.trim());
+        if (falta) return { error: `Falta \`${falta[0]}_en\`: el sitio está en español e inglés. Traducí el texto nuevo y volvé a llamar.` };
         const nuevos = tripCambios(a);
         const logArgs = { id, campos: Object.keys(nuevos).filter((k) => nuevos[k] !== undefined) };
         const tope = await topeAlcanzado(ctx);
@@ -273,7 +304,7 @@ export function buildEditTools(ctx: Ctx) {
           actualizado: true,
           id,
           estado: TRIP_STATUS_LABEL[(cambios.status as string) ?? actual.status],
-          nota: "Las versiones en inglés no se tocaron.",
+          nota: "Se actualizaron las dos versiones (español e inglés) de los textos que cambiaron.",
           editar_en: `/admin/experiencias/${id}/editar`,
         };
       },

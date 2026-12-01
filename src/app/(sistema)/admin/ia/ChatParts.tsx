@@ -297,13 +297,20 @@ const TARJETAS: Record<
     campos: (i) => [
       ["Tipo", TIPO_VIAJE[String(i.tipo)] ?? i.tipo],
       ["Nombre", i.titulo || "(se arma solo)"],
+      ["Name (EN)", i.titulo_en || "(se arma solo)"],
       ["Lugar", [i.ciudad, i.pais].filter(Boolean).join(", ")],
       ["Fechas", i.fecha_inicio === i.fecha_fin ? i.fecha_inicio : `${i.fecha_inicio} → ${i.fecha_fin}`],
       ["Cupo", i.cupo],
       ["Precio", i.precio_usd !== undefined ? `USD ${i.precio_usd}` : null],
       ["Seña", i.sena_usd !== undefined ? `USD ${i.sena_usd}` : null],
     ],
-    cuerpo: (i) => (typeof i.descripcion === "string" ? i.descripcion : null),
+    cuerpo: (i) =>
+      [
+        typeof i.descripcion === "string" && i.descripcion ? `ES\n${i.descripcion}` : null,
+        typeof i.descripcion_en === "string" && i.descripcion_en ? `EN\n${i.descripcion_en}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n\n") || null,
     rechazado: "Rechazaste crear este viaje: no se creó.",
     ok: () => "✓ Creado como borrador.",
   },
