@@ -153,12 +153,32 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
   const status =
     estado && STATUS_KEY[estado] ? tTrip(`status.${STATUS_KEY[estado]}`) : undefined;
 
+  // **Una experiencia que ya pasó se apaga, no se rotula** (pedido de la
+  // organización, 02/12: mostrar las anteriores para que las nuevas no queden
+  // solas, "sin mucha cartelería"). La portada pasa a blanco y negro, la
+  // tarjeta se atenúa y no se levanta al pasar el mouse, y el botón baja de
+  // dorado lleno a contorno: sigue llevando al detalle, que ya dice que
+  // finalizó y no deja postular. La única palabra es la píldora de
+  // "Finalizado" que ya existía.
+  const past = estado === "completed";
+
   // Sin letra blanca adentro de la tarjeta (pedido de la organización, 08/10):
   // el estado sobre la foto va en el oro claro, como el candado de la
   // biblioteca, y el tipo en azul sobre el dorado, como el botón.
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[16px] bg-[#fff6eb] shadow-[0_8px_24px_rgba(0,0,0,0.15)] transition-[transform,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-[0_12px_40px_rgba(0,0,0,0.25)]">
-      <TripCover tripId={trip.id} imageUrl={trip.image_url} variant="strip">
+    <article
+      className={`group flex h-full flex-col overflow-hidden rounded-[16px] bg-[#fff6eb] transition-[transform,box-shadow,opacity] duration-300 ${
+        past
+          ? "opacity-70 shadow-[0_4px_14px_rgba(0,0,0,0.1)] hover:opacity-90"
+          : "shadow-[0_8px_24px_rgba(0,0,0,0.15)] hover:-translate-y-2 hover:shadow-[0_12px_40px_rgba(0,0,0,0.25)]"
+      }`}
+    >
+      <TripCover
+        tripId={trip.id}
+        imageUrl={trip.image_url}
+        variant="strip"
+        className={past ? "grayscale" : ""}
+      >
         {status && (
           <span className="absolute right-3 top-3 rounded-full bg-[#05125a]/85 px-3 py-1 text-label-sm uppercase text-[#f9d78f] backdrop-blur-md">
             {status}
@@ -206,7 +226,7 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
               ver la experiencia y/o inscribirse" sin dar el texto exacto.
               "Ver experiencia" es un placeholder hasta que la organización lo
               confirme. */}
-          <CtaLink href={`/viajes/${trip.id}`} tone="goldSolid">
+          <CtaLink href={`/viajes/${trip.id}`} tone={past ? "dark" : "goldSolid"}>
             {t("card.view")}
           </CtaLink>
         </div>

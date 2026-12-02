@@ -9,6 +9,7 @@ import { ExperienceGate } from "@/components/ui/ExperienceGate";
 import { TestimonialsBand } from "@/components/ui/TestimonialsBand";
 import { createClient } from "@/lib/supabase/server";
 import { todayUTC } from "@/lib/trip-dates";
+import { effectiveTripStatus } from "@/lib/trip-status";
 import type { TripCardData } from "@/components/ui/TripCard";
 import { localizeRow } from "@/lib/localized";
 import { getSiteContent } from "@/lib/site-content";
@@ -76,21 +77,33 @@ export default async function ViajesPage({
   const content = await getSiteContent(locale);
 
   const supabase = await createClient();
-  // Ademas de los borradores se descarta lo que ya termino (`end_date` y no
-  // `start_date`: un Viaje en curso sigue en el calendario). La pagina es
-  // dinamica, asi que aca el "hoy" es el de la visita.
+  // **Las que ya pasaron también se muestran** (pedido de la organización,
+  // 02/12): que las nuevas no queden solas en la cartelera. Van después de las
+  // vigentes, de la más reciente a la más vieja, y `ExperienceFilter` las
+  // apaga (portada en blanco y negro, tarjeta atenuada) en vez de rotularlas.
+  // "Ya pasó" es `effectiveTripStatus` — el mismo criterio que la píldora de
+  // Finalizado —, no un `end_date` crudo: una Sesión termina el día que se
+  // hace. Los borradores se siguen filtrando acá (la policy los deja leer a
+  // `anon`). La página es dinámica, así que el "hoy" es el de la visita.
   const { data } = await supabase
     .from("trips")
     .select(
       "id, title, title_en, description, description_en, location, start_date, end_date, status, image_url, type"
     )
-    .in("status", ["open", "closed"])
-    .gte("end_date", todayUTC())
+    .in("status", ["open", "closed", "completed"])
     .order("start_date", { ascending: true });
 
-  const trips: TripCardData[] = (data ?? []).map((trip) =>
+  const today = todayUTC();
+  const all: TripCardData[] = (data ?? []).map((trip) =>
     localizeRow(trip, locale, ["title", "description"])
   );
+  const isPast = (trip: TripCardData) =>
+    effectiveTripStatus({ ...trip, status: trip.status ?? "open" }, today) ===
+    "completed";
+  const trips = [
+    ...all.filter((trip) => !isPast(trip)),
+    ...all.filter(isPast).reverse(),
+  ];
 
   // Después del listado va una sola banda de testimonios: el documento §5 pide
   // "solamente una selección breve". Desde el 29/09 es la de "Nuestros
