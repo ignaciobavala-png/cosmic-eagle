@@ -6,6 +6,7 @@ import { TitleRule } from "@/components/ui/TitleRule";
 import { CreamSection, GOLD } from "@/components/ui/CreamSection";
 import { ExperienceFilter } from "@/components/ui/ExperienceFilter";
 import { ExperienceGate } from "@/components/ui/ExperienceGate";
+import { ExperienceIntro } from "@/components/ui/ExperienceIntro";
 import { TestimonialsBand } from "@/components/ui/TestimonialsBand";
 import { createClient } from "@/lib/supabase/server";
 import { todayUTC } from "@/lib/trip-dates";
@@ -137,11 +138,12 @@ export default async function ViajesPage({
               </h1>
               <TitleRule tone="gold" align="center" className="mt-3" />
             </div>
-            <p className="mt-5 text-left text-body-md leading-relaxed text-primary md:text-body-lg [&_strong]:font-semibold [&_strong]:text-primary-container">
-              {t.rich("about.body", {
-                strong: (chunks) => <strong>{chunks}</strong>,
-              })}
-            </p>
+          </div>
+          {/* La descripción sigue al filtro (pedido de la organización,
+              02/12): Sesiones, Retiros, o los dos en columnas con «Todas».
+              Reemplaza al párrafo único de `Viajes.about.body`. */}
+          <div className="mt-10">
+            <ExperienceIntro />
           </div>
         </section>
 

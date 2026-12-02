@@ -408,8 +408,34 @@
       "scrollHint": "Explorar"
     },
     "about": {
-      "imageAlt": "Círculo de ceremonia iluminado",
-      "body": "Experiencias para <strong>profundizar en tu proceso de transformación</strong>, expandir la conciencia y conectar con el alma. En sesiones de un día o retiros de varios días."
+      "imageAlt": "Círculo de ceremonia iluminado"
+    },
+    "intro": {
+      "sesiones": {
+        "title": "Sesiones",
+        "subtitle": "Un viaje hacia tu esencia",
+        "paragraphs": [
+          "Una sesión es un viaje de aproximadamente cinco horas en el que exploras nuevas dimensiones de tu conciencia, profundizas la conexión con tu alma y liberas los condicionamientos que limitan tu potencial evolutivo.",
+          "Trabajamos con la medicina, la respiración del corazón y el trabajo energético, en un espacio de cuidado, confianza y respeto. Las dosis son individualizadas y el acompañamiento es personalizado: el objetivo no es perder la conciencia, sino mantenerla activa y favorecer su expansión.",
+          "No necesitas experiencia previa. Cada viaje es único y cada solicitud se evalúa de forma individual. Antes de participar completas un formulario confidencial de salud e intenciones y un consentimiento informado, y una vez confirmada tu participación recibes las indicaciones para preparar tu viaje.",
+          "La jornada termina con una comida compartida y un espacio de recuperación antes de volver a casa. Por seguridad, conviene organizar el traslado con anticipación y no conducir hasta el día siguiente.",
+          "El valor incluye la medicina, el espacio, la experiencia ceremonial y la comida de cierre.",
+          "La integración es parte del viaje: después recibes orientaciones y un canal de comunicación para compartir cómo sigue tu proceso."
+        ]
+      },
+      "retiros": {
+        "title": "Retiros",
+        "subtitle": "Una experiencia de evolución profunda",
+        "paragraphs": [
+          "Un retiro es un viaje de varios días en un lugar escogido por su belleza, su naturaleza y su energía. Es un proceso de exploración almática y cósmica, donde liberas los condicionamientos que limitan tu potencial y descubres nuevas dimensiones de tu ser.",
+          "A lo largo de los días combinamos viajes ceremoniales, espacios de integración, descanso y prácticas complementarias, además de visitas a lugares de interés del destino. Cada retiro tiene su propio programa día a día.",
+          "Algunos están abiertos a nuevos viajeros y otros orientados a personas con experiencia ceremonial previa; en cada uno se indica a quién está dirigido. Los grupos son reducidos, y pueden ser mixtos, femeninos o masculinos.",
+          "Trabajamos con la medicina desde un enfoque ceremonial, con dosis individualizadas y acompañamiento personalizado. Antes de participar completas un formulario confidencial de salud e intenciones y un consentimiento informado.",
+          "El valor incluye el alojamiento, la alimentación según el programa, la medicina y las ceremonias, el acompañamiento y la integración, y las actividades y traslados especificados. No incluye vuelos, seguro de viaje, gastos personales ni actividades fuera del programa.",
+          "El retiro debe estar pagado en su totalidad al menos un mes antes de su inicio, y puedes pagarlo en una o varias cuotas desde que te inscribes.",
+          "La integración es parte del viaje: después recibes orientaciones y un canal de comunicación para acompañar tu proceso."
+        ]
+      }
     },
     "testimonials": {
       "title": "Testimonios"

@@ -408,8 +408,34 @@
       "scrollHint": "Explore"
     },
     "about": {
-      "imageAlt": "A lit ceremony circle",
-      "body": "Experiences to <strong>go deeper into your process of transformation</strong>, expand consciousness, and connect with the soul. In one-day sessions or multi-day retreats."
+      "imageAlt": "A lit ceremony circle"
+    },
+    "intro": {
+      "sesiones": {
+        "title": "Sessions",
+        "subtitle": "A journey into your essence",
+        "paragraphs": [
+          "A session is a journey of about five hours in which you explore new dimensions of your consciousness, deepen the connection with your soul, and release the conditioning that limits your evolutionary potential.",
+          "We work with the medicine, heart breathing, and energy work, in a space of care, trust, and respect. Doses are individualized and guidance is personal: the goal is not to lose consciousness, but to keep it active and support its expansion.",
+          "No previous experience is needed. Every journey is unique and every application is assessed individually. Before taking part you complete a confidential health and intentions form and an informed consent, and once your participation is confirmed you receive the guidelines to prepare for your journey.",
+          "The day ends with a shared meal and a recovery space before heading home. For your safety, arrange your transport in advance and do not drive until the following day.",
+          "The price includes the medicine, the space, the ceremonial experience, and the closing meal.",
+          "Integration is part of the journey: afterwards you receive guidance and a communication channel to share how your process continues."
+        ]
+      },
+      "retiros": {
+        "title": "Retreats",
+        "subtitle": "An experience of deep evolution",
+        "paragraphs": [
+          "A retreat is a journey of several days in a place chosen for its beauty, its nature, and its energy. It is a process of soul and cosmic exploration, where you release the conditioning that limits your potential and discover new dimensions of your being.",
+          "Over the days we combine ceremonial journeys, integration spaces, rest, and complementary practices, along with visits to places of interest at the destination. Each retreat has its own day-by-day program.",
+          "Some are open to new travelers and others are geared to people with previous ceremonial experience; each one states who it is for. Groups are small, and may be mixed, women-only, or men-only.",
+          "We work with the medicine from a ceremonial approach, with individualized doses and personal guidance. Before taking part you complete a confidential health and intentions form and an informed consent.",
+          "The price includes lodging, meals according to the program, the medicine and ceremonies, guidance and integration, and the activities and transfers specified. It does not include flights, travel insurance, personal expenses, or activities outside the program.",
+          "The retreat must be paid in full at least one month before it begins, and you can pay it in one or several installments from the moment you sign up.",
+          "Integration is part of the journey: afterwards you receive guidance and a communication channel to support your process."
+        ]
+      }
     },
     "testimonials": {
       "title": "Testimonials"
