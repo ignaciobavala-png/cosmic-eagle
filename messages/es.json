@@ -435,7 +435,8 @@
           "El retiro debe estar pagado en su totalidad al menos un mes antes de su inicio, y puedes pagarlo en una o varias cuotas desde que te inscribes.",
           "La integración es parte del viaje: después recibes orientaciones y un canal de comunicación para acompañar tu proceso."
         ]
-      }
+      },
+      "more": "Ver más"
     },
     "testimonials": {
       "title": "Testimonios"

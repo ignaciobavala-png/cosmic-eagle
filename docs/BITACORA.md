@@ -3546,3 +3546,31 @@ para el sistema es **subir el comprobante**. Mail nuevo `ComprobanteRecibido` a
 "Confirmar pago" del CRM ahora también ve el comprobante del saldo después de la
 seña. Detalle en `docs/NOTIFICACIONES.md` §3. Verificado: `tsc`, lint, render del
 mail. Sin probar end-to-end.
+
+
+## 02/12 — /viajes: experiencias pasadas, descripción por tipo y selector arriba
+
+Pedidos de la organización y ajustes de Ignacio en vivo, sobre `localhost`:
+
+- **Las experiencias que ya pasaron se muestran** (que las nuevas no queden
+  solas). La consulta trae también `completed` y lo vencido; van después de
+  las vigentes, de la más reciente a la más vieja. "Ya pasó" es
+  `effectiveTripStatus` (una Sesión termina el día que se hace). Se apagan sin
+  cartel nuevo: portada en blanco y negro, **velo negro** encima (no
+  `opacity`: dejaba pasar el dorado de la cartelera y se veía marrón), sin el
+  levante del hover y botón en contorno. Sólo queda la píldora «Finalizado».
+- **Descripción por tipo** (texto literal de la organización en
+  `Viajes.intro.*`, reemplaza `Viajes.about.body`). Con un filtro va entera, en
+  columnas que se pueden partir (con `break-inside-avoid` no se balanceaban y
+  quedaba un hueco). Con «Todas» va sólo el arranque de cada una, lado a lado,
+  con «Ver más» (copy nuestro) que elige el filtro: las dos enteras obligaban
+  a scrollear. El inglés es traducción nuestra, sin revisar.
+- **Título, selector y descripción van juntos arriba** (`ExperienceIntro`): el
+  título dice la categoría y el selector salió de la franja dorada. El filtro
+  vive en `?tipo=`; `ExperienceFilter` lo lee con `useSearchParams`, que Next
+  sincroniza con `replaceState`.
+- Verificado en el browser en desktop (con la sesión de Ignacio); **mobile sin
+  medir** (la ventana no se dejó achicar).
+- **Propuesto, sin hacer:** que las pasadas arranquen siempre en una fila nueva
+  (en Retiros se leía como línea de tiempo invertida). Y las tarjetas con
+  descripción corta dejan hueco sobre el botón.

@@ -1,9 +1,10 @@
 "use client";
 
 import { effectiveTripStatus } from "@/lib/trip-status";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { CtaLink, CTA_TONES } from "./CtaLink";
+import { CtaLink } from "./CtaLink";
+import { FILTER_KEY, useExperienceFilter } from "./ExperienceIntro";
 import type { TripCardData } from "./TripCard";
 import { TripCover } from "./TripCover";
 
@@ -48,79 +49,20 @@ const STATUS_KEY: Record<string, string> = {
   completed: "completed",
 };
 
-type FilterValue = "todas" | "ceremonia" | "retiro";
-
-const FILTERS: FilterValue[] = ["todas", "ceremonia", "retiro"];
-
-// El filtro guarda el valor del enum (es lo que va a `?tipo=`), pero las claves
-// de `Viajes.filter` y `Viajes.empty` están por su nombre de cara a la gente.
-// Sin este mapa la página mostraba la clave cruda, "VIAJES.FILTER.CEREMONIA"
-// (correcciones del 03/10, §2.3).
-const FILTER_KEY: Record<FilterValue, "todas" | "sesiones" | "retiros"> = {
-  todas: "todas",
-  ceremonia: "sesiones",
-  retiro: "retiros",
-};
-
-const CHIP =
-  "inline-flex items-center rounded-full border-[1.5px] px-5 py-2 text-label-sm uppercase transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms]";
-
-export function ExperienceFilter({
-  trips,
-  initialFilter = "todas",
-}: {
-  trips: TripCardData[];
-  /** Viene de `?tipo=` para que los hijos del desplegable caigan filtrados. */
-  initialFilter?: FilterValue;
-}) {
+export function ExperienceFilter({ trips }: { trips: TripCardData[] }) {
   const t = useTranslations("Viajes");
-  const [filter, setFilter] = useState<FilterValue>(initialFilter);
+  // El selector está arriba, en `ExperienceIntro` (02/12); acá sólo se lee.
+  const filter = useExperienceFilter();
 
   const visible = useMemo(
     () => (filter === "todas" ? trips : trips.filter((t) => t.type === filter)),
     [trips, filter]
   );
 
-  function choose(value: FilterValue) {
-    setFilter(value);
-    // El filtro queda en la URL sin navegar, mismo criterio que `?categoria=`
-    // en `ContentLibrary`: compartir o refrescar el link cae en el mismo
-    // filtro.
-    const url = new URL(window.location.href);
-    if (value === "todas") url.searchParams.delete("tipo");
-    else url.searchParams.set("tipo", value);
-    window.history.replaceState(null, "", url.toString());
-  }
-
   const emptyLabel = t(`empty.${FILTER_KEY[filter]}`);
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div
-        role="group"
-        aria-label={t("filter.groupLabel")}
-        className="mb-10 flex flex-wrap justify-center gap-2"
-      >
-        {FILTERS.map((option) => {
-          const active = filter === option;
-          return (
-            <button
-              key={option}
-              type="button"
-              onClick={() => choose(option)}
-              aria-pressed={active}
-              className={`${CHIP} ${
-                active
-                  ? "border-[#05125a] bg-[#05125a] text-[#fff6eb]"
-                  : `hover:scale-[1.04] ${CTA_TONES.dark}`
-              }`}
-            >
-              {t(`filter.${FILTER_KEY[option]}`)}
-            </button>
-          );
-        })}
-      </div>
-
       {visible.length === 0 ? (
         <p className="mx-auto max-w-md text-center text-body-md text-[#05125a]">
           {emptyLabel}
@@ -156,7 +98,7 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
   // **Una experiencia que ya pasó se apaga, no se rotula** (pedido de la
   // organización, 02/12: mostrar las anteriores para que las nuevas no queden
   // solas, "sin mucha cartelería"). La portada pasa a blanco y negro, la
-  // tarjeta se atenúa y no se levanta al pasar el mouse, y el botón baja de
+  // tarjeta lleva un velo negro y no se levanta al pasar el mouse, y el botón baja de
   // dorado lleno a contorno: sigue llevando al detalle, que ya dice que
   // finalizó y no deja postular. La única palabra es la píldora de
   // "Finalizado" que ya existía.
@@ -167,12 +109,23 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
   // biblioteca, y el tipo en azul sobre el dorado, como el botón.
   return (
     <article
-      className={`group flex h-full flex-col overflow-hidden rounded-[16px] bg-[#fff6eb] transition-[transform,box-shadow,opacity] duration-300 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-[16px] bg-[#fff6eb] transition-[transform,box-shadow] duration-300 ${
         past
-          ? "opacity-70 shadow-[0_4px_14px_rgba(0,0,0,0.1)] hover:opacity-90"
+          ? "shadow-[0_4px_14px_rgba(0,0,0,0.1)]"
           : "shadow-[0_8px_24px_rgba(0,0,0,0.15)] hover:-translate-y-2 hover:shadow-[0_12px_40px_rgba(0,0,0,0.25)]"
       }`}
     >
+      {/* El apagado es un velo NEGRO encima de la tarjeta, no `opacity`
+          (pedido de Ignacio, 02/12): con opacidad se transparentaba el dorado
+          de la cartelera y la tarjeta quedaba marroncita. Al pasar el mouse
+          se aclara un poco. `pointer-events-none` para que el botón siga
+          funcionando debajo. */}
+      {past && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-black/35 transition-colors duration-300 group-hover:bg-black/20"
+        />
+      )}
       <TripCover
         tripId={trip.id}
         imageUrl={trip.image_url}

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MediaStatement } from "@/components/ui/MediaStatement";
-import { TitleRule } from "@/components/ui/TitleRule";
 import { CreamSection, GOLD } from "@/components/ui/CreamSection";
 import { ExperienceFilter } from "@/components/ui/ExperienceFilter";
 import { ExperienceGate } from "@/components/ui/ExperienceGate";
@@ -60,7 +59,8 @@ export async function generateMetadata({
  * Sigue filtrando `draft` en la consulta: la policy `trips_select_public` deja
  * leer todos los trips a `anon`, incluidos los borradores.
  *
- * **`?tipo=`** preselecciona el filtro de `ExperienceFilter` (mismo criterio
+ * **`?tipo=`** es el filtro (lo leen `ExperienceIntro` y `ExperienceFilter` con
+ * `useSearchParams`, mismo criterio
  * que `?categoria=` en `/contenidos`): es lo que necesitan los hijos
  * "Sesiones"/"Viajes" del desplegable de `Header`, que hasta el rediseño del
  * 24/09 apuntaban a los anchors `#sesiones`/`#viajes` que esta página ya no
@@ -68,13 +68,10 @@ export async function generateMetadata({
  */
 export default async function ViajesPage({
   params,
-  searchParams,
 }: PageProps<"/[locale]/viajes">) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Viajes");
-  const { tipo } = await searchParams;
-  const initialFilter = tipo === "ceremonia" || tipo === "retiro" ? tipo : "todas";
   const content = await getSiteContent(locale);
 
   const supabase = await createClient();
@@ -129,22 +126,9 @@ export default async function ViajesPage({
           id="experiencias"
           className="mx-auto w-full max-w-narrative px-gutter pb-4 pt-12 md:pb-8 md:pt-20"
         >
-          <div className="mx-auto max-w-2xl">
-            {/* El filete del título, como en el resto de las secciones
-                (pedido del 08/10). Va centrado y del color del título. */}
-            <div className="mx-auto w-fit">
-              <h1 className="text-center font-display text-h2 text-primary-container">
-                {t("hero.title")}
-              </h1>
-              <TitleRule tone="gold" align="center" className="mt-3" />
-            </div>
-          </div>
-          {/* La descripción sigue al filtro (pedido de la organización,
-              02/12): Sesiones, Retiros, o los dos en columnas con «Todas».
-              Reemplaza al párrafo único de `Viajes.about.body`. */}
-          <div className="mt-10">
-            <ExperienceIntro />
-          </div>
+          {/* Título, selector y descripción van juntos y siguen al filtro
+              (pedidos del 02/12): ver `ExperienceIntro`. */}
+          <ExperienceIntro />
         </section>
 
         {/* La cartelera es la sección principal (documento §4): va pegada a la
@@ -166,7 +150,7 @@ export default async function ViajesPage({
           background={GOLD}
         >
           <ExperienceGate>
-            <ExperienceFilter trips={trips} initialFilter={initialFilter} />
+            <ExperienceFilter trips={trips} />
           </ExperienceGate>
 
           <TestimonialsBand
