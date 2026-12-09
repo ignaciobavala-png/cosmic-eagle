@@ -3640,3 +3640,17 @@ sólo lo que no necesita respuesta de ellas:
   existen en `/admin/pagos` pero están inactivos** (Paypal con 29 caracteres de
   instrucciones, Wise sin moneda). Ninguna experiencia abierta tiene link de
   pago (Encuadrado), y las dos Sesiones de diciembre no tienen portada.
+- **Agregar al calendario** (punto 12, «ya lo habíamos pedido»). Con el cupo
+  reservado (`deposit_paid`, `paid` o `waived`), en tres lugares: el mail de
+  cupo reservado/pago (`PagoRegistrado`, textos editables en `/admin/correos`:
+  `calendario`, `calendario_google`, `calendario_ics`), la tarjeta de cada
+  reserva aprobada en `/cuenta` y la pantalla de la solicitud
+  (`AddToCalendar`). Dos links: Google Calendar (URL con los datos) y un `.ics`
+  que sirve `/api/calendario/[id]` (público como la página de la experiencia,
+  sin borradores, `?lang=en`). `src/lib/calendar.ts`: un **Retiro** va de día
+  completo (sus horas son check-in/out, 15:00 y 10:00); una **Sesión** con su
+  horario, **sin zona horaria** (hora tal cual cargada; sin hora de fin, dos
+  horas). Sin dirección exacta (es del bloque que no se publica). UID estable
+  por experiencia. Verificado: `.ics` de una Sesión y del Retiro de Egipto
+  contra la base real, 404 con id inválido, preview del mail ES/EN, build.
+  **Sin probar importándolo en un calendario real ni en el celular.**

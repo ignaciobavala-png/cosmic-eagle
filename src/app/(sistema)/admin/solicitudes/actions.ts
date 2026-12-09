@@ -12,6 +12,7 @@ import { SolicitudAprobada } from "@/emails/SolicitudAprobada";
 import { SolicitudRechazada } from "@/emails/SolicitudRechazada";
 import { SolicitudConversemos } from "@/emails/SolicitudConversemos";
 import { PagoRegistrado } from "@/emails/PagoRegistrado";
+import { googleCalendarUrl, icsUrl } from "@/lib/calendar";
 import { formatDateRangeCompact } from "@/lib/format";
 import { localized } from "@/lib/localized";
 import type { Enums } from "@/lib/supabase/types";
@@ -126,7 +127,7 @@ export async function markPayment(
   const { data: application } = await supabase
     .from("applications")
     .select(
-      "full_name, email, locale, status, payment_status, trip_id, previous_ceremonies, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount)"
+      "full_name, email, locale, status, payment_status, trip_id, previous_ceremonies, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount, type, start_time, end_time, city, country)"
     )
     .eq("id", id)
     .single();
@@ -388,7 +389,18 @@ async function notifyPaid({
   email: string;
   locale?: "es" | "en";
   tripId: string;
-  trip: { title: string; title_en?: string | null; start_date: string; end_date: string; currency: string } | null;
+  trip: {
+    title: string;
+    title_en?: string | null;
+    start_date: string;
+    end_date: string;
+    currency: string;
+    type?: string | null;
+    start_time?: string | null;
+    end_time?: string | null;
+    city?: string | null;
+    country?: string | null;
+  } | null;
   sinCargo: boolean;
   esSena: boolean;
   saldoCompletado: boolean;
@@ -441,6 +453,27 @@ async function notifyPaid({
       url: necesitaSalud
         ? `${siteUrl}/viajes/${tripId}/salud`
         : `${siteUrl}/viajes/${tripId}`,
+      // "Agregar al calendario" (punto 12 del feedback, 09/12): este es el
+      // mail que confirma el cupo, así que es donde va.
+      calendario: trip
+        ? {
+            google: googleCalendarUrl(
+              {
+                id: tripId,
+                title: titulo ?? trip.title,
+                type: trip.type ?? null,
+                start_date: trip.start_date,
+                end_date: trip.end_date,
+                start_time: trip.start_time ?? null,
+                end_time: trip.end_time ?? null,
+                city: trip.city ?? null,
+                country: trip.country ?? null,
+              },
+              locale
+            ),
+            ics: icsUrl(tripId, locale),
+          }
+        : null,
     }),
   });
 

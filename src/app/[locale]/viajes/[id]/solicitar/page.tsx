@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { AddToCalendar } from "@/components/ui/AddToCalendar";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/redirect";
 import { Header } from "@/components/Header";
@@ -195,7 +196,7 @@ export default async function SolicitarPage({
   const { data: tripRow } = await supabase
     .from("trips")
     .select(
-      "id, title, title_en, location, start_date, end_date, status, price, currency, deposit_amount, payment_url, start_time, end_time, address, map_url, arrival_notes, arrival_notes_en, packing_list, packing_list_en"
+      "id, title, title_en, location, start_date, end_date, status, price, currency, deposit_amount, payment_url, start_time, end_time, address, map_url, arrival_notes, arrival_notes_en, packing_list, packing_list_en, type, city, country"
     )
     .eq("id", id)
     .single();
@@ -347,6 +348,24 @@ export default async function SolicitarPage({
                       ))}
                     </ol>
                   )}
+                  {existing.status === "approved" &&
+                    ["deposit_paid", "paid", "waived"].includes(existing.payment_status ?? "") && (
+                      <AddToCalendar
+                        className="mt-5 text-white/75"
+                        locale={formatLocale}
+                        trip={{
+                          id: trip.id,
+                          title: trip.title,
+                          type: trip.type,
+                          start_date: trip.start_date,
+                          end_date: trip.end_date,
+                          start_time: trip.start_time,
+                          end_time: trip.end_time,
+                          city: trip.city,
+                          country: trip.country,
+                        }}
+                      />
+                    )}
                 </div>
               )}
               <h2 className={`mb-2 ${panelTitle}`}>{step.title}</h2>

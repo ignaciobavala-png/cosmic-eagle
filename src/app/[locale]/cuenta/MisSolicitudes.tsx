@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { AddToCalendar } from "@/components/ui/AddToCalendar";
 import { finalPrice } from "@/lib/discounts";
 import { getTranslations } from "next-intl/server";
 import { formatAmount, type FormatLocale } from "@/lib/format";
@@ -35,8 +36,16 @@ type Application = {
     price: number;
     currency: string;
     deposit_amount: number | null;
+    type?: string | null;
+    start_time?: string | null;
+    end_time?: string | null;
+    city?: string | null;
+    country?: string | null;
   } | null;
 };
+
+/** Con el cupo reservado se ofrece agendarlo (punto 12 del feedback, 09/12). */
+const CUPO_RESERVADO = ["deposit_paid", "paid", "waived"];
 
 /**
  * Qué le falta a esta solicitud. El flujo no termina en "aprobada": después
@@ -175,6 +184,23 @@ export async function MisSolicitudes({
                     {a.trip.end_date !== a.trip.start_date &&
                       ` — ${formatDate(a.trip.end_date, locale)}`}
                   </p>
+                )}
+                {a.trip && CUPO_RESERVADO.includes(a.payment_status) && (
+                  <AddToCalendar
+                    className="mt-3 text-white/75"
+                    locale={locale}
+                    trip={{
+                      id: a.trip_id,
+                      title: a.trip.title,
+                      type: a.trip.type ?? null,
+                      start_date: a.trip.start_date,
+                      end_date: a.trip.end_date,
+                      start_time: a.trip.start_time ?? null,
+                      end_time: a.trip.end_time ?? null,
+                      city: a.trip.city ?? null,
+                      country: a.trip.country ?? null,
+                    }}
+                  />
                 )}
               </div>
             ))}

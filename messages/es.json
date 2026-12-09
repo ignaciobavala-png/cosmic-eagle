@@ -611,5 +611,10 @@
       "codeUnavailable": "Ese código de descuento ya no está disponible. Revísalo o déjalo vacío.",
       "failed": "No se pudo enviar la solicitud: {message}"
     }
+  },
+  "Calendar": {
+    "title": "Agéndalo en tu calendario:",
+    "google": "Google Calendar",
+    "other": "Apple / Outlook / otro"
   }
 }

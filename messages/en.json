@@ -611,5 +611,10 @@
       "codeUnavailable": "That discount code is no longer available. Check it or leave it empty.",
       "failed": "The application could not be sent: {message}"
     }
+  },
+  "Calendar": {
+    "title": "Add it to your calendar:",
+    "google": "Google Calendar",
+    "other": "Apple / Outlook / other"
   }
 }

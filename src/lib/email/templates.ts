@@ -407,6 +407,25 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
         label: "Botón · detalles",
         default: "Ver los detalles de la experiencia",
       },
+      {
+        key: "calendario",
+        label: "Agregar al calendario",
+        hint: "Va antes de los dos links (Google Calendar y Apple / Outlook).",
+        default: "Agéndalo en tu calendario:",
+        defaultEn: "Add it to your calendar:",
+      },
+      {
+        key: "calendario_google",
+        label: "Link · Google Calendar",
+        default: "Google Calendar",
+        defaultEn: "Google Calendar",
+      },
+      {
+        key: "calendario_ics",
+        label: "Link · Apple / Outlook",
+        default: "Apple / Outlook / otro calendario",
+        defaultEn: "Apple / Outlook / other calendar",
+      },
     ],
   },
   {

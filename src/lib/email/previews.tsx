@@ -80,6 +80,7 @@ export const PREVIEWS: Record<
         montoPagado: 175,
         saldo: 175,
         necesitaSalud: true,
+        calendario: { google: "https://calendar.google.com/calendar/render?action=TEMPLATE", ics: "https://cosmiceaglejourney.com/api/calendario/ejemplo" },
       }),
   },
   pagado: {
@@ -96,6 +97,7 @@ export const PREVIEWS: Record<
         montoPagado: 350,
         saldo: 0,
         necesitaSalud: true,
+        calendario: { google: "https://calendar.google.com/calendar/render?action=TEMPLATE", ics: "https://cosmiceaglejourney.com/api/calendario/ejemplo" },
       }),
   },
   completo: {
@@ -112,6 +114,7 @@ export const PREVIEWS: Record<
         montoPagado: 175,
         saldo: 0,
         necesitaSalud: false,
+        calendario: { google: "https://calendar.google.com/calendar/render?action=TEMPLATE", ics: "https://cosmiceaglejourney.com/api/calendario/ejemplo" },
       }),
   },
   saldo: {

@@ -1,5 +1,6 @@
 import { copyFor, rich, fill, type CopyOverrides } from "@/lib/email/templates";
-import { BaseLayout, CtaButton, Paragraph, Title } from "./BaseLayout";
+import { BaseLayout, CtaButton, Paragraph, Title, c, font } from "./BaseLayout";
+import { Link, Text } from "react-email";
 import { formatAmount } from "@/lib/format";
 
 /**
@@ -31,6 +32,7 @@ export function PagoRegistrado({
   saldo,
   necesitaSalud,
   url,
+  calendario,
   moneda = "USD",
   copy,
   locale = "es",
@@ -49,6 +51,11 @@ export function PagoRegistrado({
   /** Si todavia falta el formulario de salud, el CTA lleva ahi. */
   necesitaSalud: boolean;
   url: string;
+  /**
+   * "Agregar al calendario" (punto 12 del feedback, 09/12). Sólo cuando hay
+   * cupo: este mail es justamente el que lo confirma. Sin él, no sale.
+   */
+  calendario?: { google: string; ics: string } | null;
   /** Moneda de la experiencia: CLP, USD o EUR. */
   moneda?: string;
   copy?: CopyOverrides;
@@ -114,6 +121,19 @@ export function PagoRegistrado({
 
           <CtaButton href={url}>{fill(k.button_detalles, vars)}</CtaButton>
         </>
+      )}
+
+      {calendario && (
+        <Text style={{ margin: "0 0 18px", fontSize: "15px", lineHeight: "24px", fontFamily: font.body, color: c.text }}>
+          {fill(k.calendario, vars)}{" "}
+          <Link href={calendario.google} style={{ color: c.link, textDecoration: "underline" }}>
+            {fill(k.calendario_google, vars)}
+          </Link>
+          {" · "}
+          <Link href={calendario.ics} style={{ color: c.link, textDecoration: "underline" }}>
+            {fill(k.calendario_ics, vars)}
+          </Link>
+        </Text>
       )}
     </BaseLayout>
   );

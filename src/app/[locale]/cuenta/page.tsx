@@ -143,7 +143,7 @@ export default async function CuentaPage({
       tripIds.length > 0
         ? await supabase
             .from("trips")
-            .select("id, title, title_en, location, start_date, end_date, price, currency, deposit_amount")
+            .select("id, title, title_en, location, start_date, end_date, price, currency, deposit_amount, type, start_time, end_time, city, country")
             .in("id", tripIds)
         : { data: [] };
 
