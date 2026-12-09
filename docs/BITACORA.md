@@ -3622,4 +3622,21 @@ sólo lo que no necesita respuesta de ellas:
   el panel. Se pasaron a AAC 80 kbps (5,8 y 6,9 MB) en
   `~/Escritorio/things/cosmic-eagle-material/audios-2026-12-09/`, junto a los
   originales. Van a «Preparación para el viaje cósmico» e «Integración después
-  del viaje», que **no tenían audio**: no se reemplaza nada. **Todavía sin subir.**
+  del viaje», que **no tenían audio**: no se reemplaza nada. **Subidos el mismo
+  día** con la secret key (`sb_secret_…`, ahora en `.env.local` como
+  `SUPABASE_SERVICE_ROLE_KEY`) a `site-assets/articles/audio/` y asignados a
+  `audio_url`; la URL pública responde 200 `audio/mp4`. Sin mirar el
+  reproductor en la página (pide sesión).
+- **Pendiente: las claves «legacy» de Supabase se retiran a comienzos de
+  2027** (aviso del dashboard). Antes de eso hay que pasar
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Vercel y local) a la `sb_publishable_…` y
+  la service role de Vercel a una `sb_secret_…`. Sólo variables de entorno.
+- **Medios de pago, texto neutro** (punto 6): en los dos activos (euros y
+  Mercado Pago) «escribinos a… y subí el comprobante acá abajo» → «escríbenos
+  a… y sube el comprobante aquí abajo», directo en `payment_methods.instructions`.
+  El mail dice `Booking@` con mayúscula: es texto de ellas, se avisó y no se tocó.
+  `email_templates` no tiene filas: los mails salen con los textos del código.
+- **Punto 5 (Global66, PayPal, Encuadrado)**: Global 66, Paypal y Wise **ya
+  existen en `/admin/pagos` pero están inactivos** (Paypal con 29 caracteres de
+  instrucciones, Wise sin moneda). Ninguna experiencia abierta tiene link de
+  pago (Encuadrado), y las dos Sesiones de diciembre no tienen portada.
