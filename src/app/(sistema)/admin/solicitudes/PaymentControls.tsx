@@ -7,14 +7,14 @@ import type { Enums } from "@/lib/supabase/types";
 
 const LABEL: Record<Enums<"payment_status">, string> = {
   pending: "Sin pagar",
-  deposit_paid: "Seña pagada",
+  deposit_paid: "Reserva pagada",
   paid: "Pagado",
   waived: "Sin cargo",
 };
 
 const ACCION: Record<Enums<"payment_status">, string> = {
   pending: "Marcar como sin pagar",
-  deposit_paid: "Registrar la seña",
+  deposit_paid: "Registrar la reserva",
   paid: "Marcar como pagado",
   waived: "Marcar como sin cargo",
 };
@@ -145,7 +145,7 @@ export function PaymentControls({
           />
           <span className="text-xs text-on-surface-variant">
             {depositAmount
-              ? `Seña ${fmt(depositAmount)} · total ${fmt(price)}`
+              ? `Reserva ${fmt(depositAmount)} · total ${fmt(price)}`
               : `Total ${fmt(price)}`}
             {discount > 0 ? ` (con ${fmt(discount)} de descuento)` : ""}
             {saldo > 0

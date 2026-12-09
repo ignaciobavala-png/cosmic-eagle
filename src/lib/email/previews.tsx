@@ -67,7 +67,7 @@ export const PREVIEWS: Record<
     el: (copy, locale = "es") => SolicitudRechazada({ copy, locale, nombre: base.nombre, viaje: VIAJE, url: ENLACE }),
   },
   sena: {
-    titulo: "[3A] Cupo reservado con seña",
+    titulo: "[3A] Cupo reservado, queda saldo",
     template: "pago",
     el: (copy, locale = "es") =>
       PagoRegistrado({

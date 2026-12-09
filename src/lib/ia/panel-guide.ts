@@ -29,7 +29,7 @@ const SECCIONES: Seccion[] = [
       "Al abrir una solicitud se ve el filtro corto, y más adelante el formulario de salud y el consentimiento.",
       "Estela la aprueba, la rechaza o pide conversar antes. Quien revisa no puede ser la misma persona que se anotó.",
       "Al aprobar, la persona recibe el correo de aprobación y queda habilitada en la biblioteca.",
-      "El pago lo confirma Estela a mano mirando el comprobante que sube la persona; el estado pasa de pendiente a seña pagada y a pagado.",
+      "El pago lo confirma Estela a mano mirando el comprobante que sube la persona; el estado pasa de pendiente a reserva pagada y a pagado (la organización le dice «reserva», no «seña»).",
     ],
   },
   {
@@ -90,6 +90,8 @@ const SECCIONES: Seccion[] = [
       "Botón Nuevo contenido. Cada uno tiene categoría, nivel de acceso (público, miembros o programa), imagen y audio opcional.",
       "El cuerpo es texto plano con reglas simples (títulos, listas, citas); no se pega HTML en el cuerpo.",
       "Cada contenido se puede compartir con un link.",
+      "Aparecen agrupados por categoría y en orden alfabético (aquí y en el sitio); no hay orden manual.",
+      "El audio también se puede poner desde el asistente: adjuntándolo con el clip (📎) y diciendo en qué artículo va. Tope: 8 MB por audio.",
     ],
   },
   {

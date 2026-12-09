@@ -210,3 +210,24 @@ export function formatArticleDate(
     }
   );
 }
+
+/**
+ * El orden de la biblioteca, en el panel y en el sitio (pedido de la
+ * organización, 09/12/2026): agrupados por categoría —en el orden de
+ * `ARTICLE_CATEGORY_LIST`— y adentro de cada una, alfabético por título.
+ * Reemplaza el orden manual de `sort_order` (las flechas del panel, 14/10),
+ * que mezclaba las categorías. La columna queda en la base, sin uso.
+ */
+export function compareArticles(
+  a: { category: string | null; title: string | null },
+  b: { category: string | null; title: string | null },
+): number {
+  const rank = (c: string | null) => {
+    const i = ARTICLE_CATEGORY_LIST.findIndex((x) => x.value === c);
+    return i < 0 ? ARTICLE_CATEGORY_LIST.length : i;
+  };
+  return (
+    rank(a.category) - rank(b.category) ||
+    (a.title ?? "").localeCompare(b.title ?? "", "es", { sensitivity: "base" })
+  );
+}

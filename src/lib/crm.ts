@@ -95,7 +95,7 @@ export const PENDING_ACTION_LABELS: Record<PendingAction, string> = {
 /** Cómo va el pago de lo aprobado, para leerlo sin abrir la solicitud. */
 export const PAYMENT_SUMMARY_LABELS = {
   pending: "Pago pendiente",
-  deposit_paid: "Seña pagada",
+  deposit_paid: "Reserva pagada",
   paid: "Pagado",
   waived: "Sin cargo",
 } as const satisfies Record<Enums<"payment_status">, string>;

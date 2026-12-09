@@ -124,7 +124,7 @@ const TRIP_LABELS = {
   end_date: "Fin",
   capacity: "Cupo",
   price: "Precio (USD)",
-  deposit_amount: "Seña (USD)",
+  deposit_amount: "Reserva (USD)",
   category: "Categoría",
   status: "Estado",
   includes: "Qué incluye",
@@ -222,7 +222,7 @@ export function buildEditTools(ctx: Ctx) {
   return {
     editar_viaje: tool({
       description:
-        "Cambia datos de un retiro o sesión que YA EXISTE: nombre, descripción, ciudad, país, fechas, cupo, precio, seña, categoría, qué incluye, cómo llegar, qué llevar, dirección y ESTADO. Con estado='open' lo PUBLICA (abre inscripciones y se ve en el sitio); 'closed' cierra inscripciones; 'completed' lo marca realizado; 'draft' lo vuelve borrador. Mandá SOLO los campos que cambian. Pide aprobación y muestra el antes → después. No borra, no toca portada, galería, programa ni habitaciones (eso es del panel). Conseguí el id con listar_viajes. Los datos que la persona no dio, preguntalos.",
+        "Cambia datos de un retiro o sesión que YA EXISTE: nombre, descripción, ciudad, país, fechas, cupo, precio, reserva, categoría, qué incluye, cómo llegar, qué llevar, dirección y ESTADO. Con estado='open' lo PUBLICA (abre inscripciones y se ve en el sitio); 'closed' cierra inscripciones; 'completed' lo marca realizado; 'draft' lo vuelve borrador. Mandá SOLO los campos que cambian. Pide aprobación y muestra el antes → después. No borra, no toca portada, galería, programa ni habitaciones (eso es del panel). Conseguí el id con listar_viajes. Los datos que la persona no dio, preguntalos.",
       inputSchema: z.object({
         id: z.string().uuid().describe("Id de listar_viajes"),
         titulo: z.string().min(2).max(120).optional(),
@@ -233,7 +233,7 @@ export function buildEditTools(ctx: Ctx) {
         fecha_fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         cupo: z.number().int().min(1).max(500).optional(),
         precio_usd: z.number().min(0).optional(),
-        sena_usd: z.number().positive().nullable().optional().describe("null = sacar la seña (se paga completo)"),
+        sena_usd: z.number().positive().nullable().optional().describe("null = sacar la reserva (se paga completo)"),
         categoria: z.enum(TRIP_CATEGORIES.map((c) => c.value) as [string, ...string[]]).optional(),
         estado: z.enum(TRIP_STATUS).optional().describe("open = publicar/abrir inscripciones"),
         incluye: z.string().max(4000).optional(),
@@ -277,7 +277,7 @@ export function buildEditTools(ctx: Ctx) {
         };
         if (end < start) return fail("La fecha de fin no puede ser anterior a la de inicio.");
         if (deposit !== null && deposit !== undefined && !(deposit > 0 && deposit < price)) {
-          return fail("La seña tiene que ser mayor que cero y menor que el precio total.");
+          return fail("La reserva tiene que ser mayor que cero y menor que el precio total.");
         }
         if (typeof nuevos.capacity === "number") {
           const { count } = await supabase

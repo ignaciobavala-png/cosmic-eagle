@@ -25,9 +25,9 @@ export function ComprobanteRecibido({
   nombre: string;
   email: string;
   viaje: string;
-  /** La etiqueta del estado de pago ANTES de verificar: "Sin pagar", "Seña pagada". */
+  /** La etiqueta del estado de pago ANTES de verificar: "Sin pagar", "Reserva pagada". */
   estadoPago: string;
-  /** "Total USD 900 · seña USD 450 · registrado USD 0", ya formateado. */
+  /** "Total USD 900 · reserva USD 450 · registrado USD 0", ya formateado. */
   montos: string;
   nota: string | null;
   url: string;

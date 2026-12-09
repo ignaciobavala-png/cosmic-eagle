@@ -102,7 +102,7 @@ export function PaymentProofUpload({
         <input
           id="note"
           name="note"
-          placeholder="Transferí la primera mitad"
+          placeholder="Pagué la primera mitad"
           className={fieldInput}
         />
       </div>

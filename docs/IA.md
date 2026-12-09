@@ -326,3 +326,33 @@ El sitio está en dos idiomas y `localized()` cae al español cuando la columna
 - **Pendiente:** artículos, testimonios y FAQs siguen sólo en español (el
   asistente avisa que el inglés no se tocó); es copy largo de la organización y
   se decide aparte.
+
+## Adjuntos con el clip y traducciones de viajes (09/12/2026)
+
+- **Clip (📎) en el chat** (`ChatInterface`, en `/admin/ia` y en la burbuja). El
+  archivo se sube **desde el browser** directo a Storage, como en el panel:
+  audio a `site-assets/articles/audio/`, imagen a `trip-images/ia/` (recortada a
+  16:9 al centro y comprimida con `compressImage`, igual que el form de
+  experiencias). Al modelo le llega sólo una línea
+  `[Adjunto: «nombre» · audio|imagen · tamaño · ruta: …]` (`src/lib/ia/adjuntos.ts`);
+  el globo la dibuja como chip. **DeepSeek nunca recibe el archivo.**
+- **Herramientas** (`src/lib/ia/file-tools.ts`), con aprobación:
+  `poner_audio_articulo` y `poner_portada_experiencia`. La ruta se valida contra
+  un patrón fijo (bucket + carpeta + uuid + extensión) y se comprueba que el
+  objeto exista; la tarjeta lee el estado actual de la base. El archivo
+  anterior se borra recién al aprobar. Si rechazan, el adjunto queda huérfano
+  (mismo costo que el panel).
+- **Topes**: `site-assets` acepta hasta **8 MB** y `trip-images` 5 MB. El clip
+  avisa antes de subir. Un audio de 320 kbps de 10 minutos pesa ~25 MB: hay que
+  pasarlo a AAC (80 kbps estéreo ≈ 0,6 MB por minuto). Subir el tope exige una
+  migración sobre `storage.buckets`.
+- **`ver_textos_viaje`** (lectura): título, descripción, qué incluye, cómo
+  llegar y qué llevar de un viaje, en español e inglés lado a lado. Antes el
+  asistente no podía leer el inglés cargado, y cuando Sofía le pidió "corregí la
+  versión en inglés" le contestó pidiéndole el texto exacto
+  (`docs/entregas/2026-12-09-feedback-mobile/IA-traduccion-sofia.md`). Ahora la
+  regla TRADUCCIÓN del prompt le dice que lea, compare y proponga sólo los
+  campos `_en` con `editar_viaje`.
+- **Sin probar de punta a punta**: en local no hay `DEEPSEEK_API_KEY`, así que el
+  asistente responde 503. `tsc` y lint limpios. Falta probarlo en producción
+  con los dos audios de Preparación e Integración.

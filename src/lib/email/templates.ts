@@ -128,7 +128,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       V.viaje,
       V.fechas,
       { name: "total", label: "Precio total", sample: "USD 350" },
-      { name: "sena", label: "Seña (sólo si el viaje la admite)", sample: "USD 175" },
+      { name: "sena", label: "Reserva (sólo si el viaje la admite)", sample: "USD 175" },
     ],
     fields: [
       { key: "subject", label: "Asunto", default: "Tu solicitud para {viaje} fue aprobada" },
@@ -147,11 +147,11 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       },
       {
         key: "price_deposit",
-        label: "Precio, con seña",
-        hint: "Cuando el viaje se puede reservar con seña.",
+        label: "Precio, con reserva",
+        hint: "Cuando el viaje admite pagar una reserva.",
         multiline: true,
         default:
-          "Ya puedes reservar formalmente tu lugar. Puedes hacerlo con una seña de **{sena}**, o pagar el total de **{total}**.",
+          "Ya puedes reservar formalmente tu lugar. Puedes hacerlo con una reserva de **{sena}**, o pagar el total de **{total}**.",
       },
       {
         key: "price_full",
@@ -288,20 +288,20 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
     fields: [
       {
         key: "subject_sena",
-        label: "Asunto · con seña",
-        hint: "Variante [3A]: pagó la seña y queda saldo.",
+        label: "Asunto · con reserva",
+        hint: "Variante [3A]: pagó la reserva y queda saldo.",
         default: "Tu cupo en {viaje} está reservado",
       },
       {
         key: "preview_sena",
-        label: "Vista previa · con seña",
+        label: "Vista previa · con reserva",
         default: "Tu cupo en {viaje} está reservado",
       },
-      { key: "title_sena", label: "Título · con seña", default: "Tu cupo está reservado" },
+      { key: "title_sena", label: "Título · con reserva", default: "Tu cupo está reservado" },
       {
         key: "subject_completo",
         label: "Asunto · saldo completado",
-        hint: "Variante [3C]: venía de la seña y completó el saldo.",
+        hint: "Variante [3C]: venía de la reserva y completó el saldo.",
         default: "Tu pago para {viaje} está completo",
       },
       {
@@ -328,7 +328,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       { key: "title_pagado", label: "Título · pago confirmado", default: "Tu pago fue confirmado" },
       {
         key: "sena_alegria",
-        label: "Apertura · con seña",
+        label: "Apertura · con reserva",
         multiline: true,
         default: "Qué alegría saber que nos acompañarás en **{viaje}** ({fechas}).",
       },
@@ -348,7 +348,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       },
       {
         key: "body_sena",
-        label: "Cuerpo · con seña",
+        label: "Cuerpo · con reserva",
         multiline: true,
         default: "Recibimos tu pago de **{monto}** y tu cupo ya está reservado.",
       },
@@ -362,15 +362,15 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       {
         key: "saldo_pendiente",
         label: "Aviso del saldo",
-        hint: "Sólo en la variante con seña, si queda saldo.",
+        hint: "Sólo en la variante con reserva, si queda saldo.",
         multiline: true,
         default:
           "El saldo pendiente (**{saldo}**) puedes completarlo desde tu cuenta hasta 10 días antes del viaje. Si necesitas conversar sobre los plazos, escríbenos.",
       },
       {
         key: "salud_sena",
-        label: "Formulario de salud · con seña",
-        hint: "Cuando falta el formulario de salud y pagó con seña.",
+        label: "Formulario de salud · con reserva",
+        hint: "Cuando falta el formulario de salud y pagó con reserva.",
         multiline: true,
         default:
           "Incluimos un formulario de experiencia e intenciones que te pedimos completar para conocerte mejor y preparar tu experiencia con el cuidado que merece.",
@@ -378,7 +378,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       {
         key: "salud_normal",
         label: "Formulario de salud · pago normal",
-        hint: "Cuando falta el formulario de salud y no es seña.",
+        hint: "Cuando falta el formulario de salud y no es reserva.",
         multiline: true,
         default:
           "Queda un paso importante: el formulario de salud completo. Es más largo que el primero y es lo que nos permite preparar la ceremonia y cuidar tu proceso, así que tómate el tiempo de responderlo con calma.",
@@ -390,7 +390,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       },
       {
         key: "gracias_sena",
-        label: "Gracias · con seña",
+        label: "Gracias · con reserva",
         multiline: true,
         default: "¡Gracias por tu confianza! Nos alegra mucho compartir este viaje contigo.",
       },

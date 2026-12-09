@@ -112,8 +112,8 @@ function nextStep(
     return {
       title: "Cupo reservado",
       body: formulario
-        ? `Recibimos tu seña y tu lugar está guardado. Abajo está el saldo y cómo completarlo, cuando quieras. Mientras tanto puedes seguir con ${formulario.body}.`
-        : "Recibimos tu seña y tu lugar está guardado. Abajo está el saldo y los medios para completarlo cuando quieras.",
+        ? `Recibimos tu reserva y tu lugar está guardado. Abajo está el saldo y cómo completarlo, cuando quieras. Mientras tanto puedes seguir con ${formulario.body}.`
+        : "Recibimos tu reserva y tu lugar está guardado. Abajo está el saldo y los medios para completarlo cuando quieras.",
       cta: formulario?.cta,
     };
   }
@@ -340,7 +340,7 @@ export default async function SolicitarPage({
                           {e.label}
                           {e.state === "current" && (
                             <span className="text-xs text-primary-container">
-                              · estamos acá
+                              · estamos aquí
                             </span>
                           )}
                         </li>
@@ -401,11 +401,11 @@ export default async function SolicitarPage({
                   ) : trip.deposit_amount ? (
                     // Las dos opciones, como las pide el correo [2] de Sofía.
                     <p>
-                      Puedes reservar tu cupo con una seña de{" "}
+                      Puedes asegurar tu cupo pagando una reserva de{" "}
                       <span className={`font-medium ${panelStrong}`}>
                         {formatAmount(trip.deposit_amount, formatLocale, trip.currency)}
                       </span>{" "}
-                      o pagar el total de{" "}
+                      o el total de{" "}
                       <span className={`font-medium ${panelStrong}`}>
                         {formatAmount(precio, formatLocale, trip.currency)}
                       </span>
@@ -418,7 +418,7 @@ export default async function SolicitarPage({
                       <span className={`font-medium ${panelStrong}`}>
                         {formatAmount(precio, formatLocale, trip.currency)}
                       </span>
-                      . Si acordaste una seña o un monto distinto con nosotros,
+                      . Si acordaste una reserva o un monto distinto con nosotros,
                       vale lo que acordaron.
                     </p>
                   )}
@@ -463,8 +463,8 @@ export default async function SolicitarPage({
                       webhooks. Asi que el comprobante se pide igual, y quien
                       confirma sigue siendo Estela. */}
                   <p className="mt-3 text-small text-white/70">
-                    Cuando termines, subinos el comprobante acá abajo así lo
-                    confirmamos.
+                    Cuando termines, sube el comprobante aquí abajo para que lo
+                    confirmemos.
                   </p>
                 </div>
               )}
@@ -475,7 +475,7 @@ export default async function SolicitarPage({
                 trip.payment_url ? null : (
                   <p className={panelBody}>
                     Te vamos a escribir con los datos para hacer el pago. Cuando
-                    lo hagas, puedes enviarnos el comprobante desde acá.
+                    lo hagas, puedes enviarnos el comprobante desde aquí.
                   </p>
                 )
               ) : (

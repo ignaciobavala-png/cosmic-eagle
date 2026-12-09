@@ -24,7 +24,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 const PAYMENT_LABEL: Record<string, string> = {
   pending: "Sin pagar",
-  deposit_paid: "Seña pagada",
+  deposit_paid: "Reserva pagada",
   paid: "Pagado",
   waived: "Sin cargo",
 };

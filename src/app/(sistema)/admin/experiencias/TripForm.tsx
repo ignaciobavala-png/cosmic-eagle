@@ -388,7 +388,7 @@ export function TripForm({
             ))}
           </select>
           <p className="text-xs text-on-surface-variant">
-            Vale para el precio y la seña de esta experiencia.
+            Vale para el precio y la reserva de esta experiencia.
           </p>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -407,7 +407,7 @@ export function TripForm({
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="deposit_amount" className={labelClass}>
-            Seña para reservar
+            Monto de la reserva
           </label>
           <input
             id="deposit_amount"
@@ -422,7 +422,7 @@ export function TripForm({
               pagan enteras. Si se carga, la persona ve las dos opciones. */}
           <p className="text-xs text-on-surface-variant">
             Dejalo vacío si este viaje se paga completo. Si ponés un monto, la
-            persona elige entre reservar con esa seña o pagar el total.
+            persona elige entre pagar esa reserva o el total.
           </p>
         </div>
       </div>

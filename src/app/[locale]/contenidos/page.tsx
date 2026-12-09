@@ -12,6 +12,7 @@ import { localized } from "@/lib/localized";
 import { getSiteContent, isEnabled } from "@/lib/site-content";
 import {
   ARTICLE_CATEGORY_LIST,
+  compareArticles,
   parseArticleBody,
 } from "@/lib/article";
 import { canRead } from "@/lib/content-access";
@@ -66,9 +67,7 @@ export default async function ContenidosPage({
       .from("articles_public")
       .select(
         "slug, title, title_en, excerpt, excerpt_en, category, access_level"
-      )
-      .order("sort_order", { ascending: true })
-      .order("published_at", { ascending: false, nullsFirst: false }),
+      ),
     viewerContentLevel(supabase),
   ]);
 
@@ -90,7 +89,9 @@ export default async function ContenidosPage({
       .map((row) => [row.slug, localized(locale, row.body, row.body_en)])
   );
 
-  const articles: LibraryArticle[] = (metas ?? []).map((meta) => {
+  // Sin `.order()` en la consulta: el orden lo pone `compareArticles` sobre el
+  // título ya localizado — por categoría y alfabético (feedback del 09/12).
+  const articles: LibraryArticle[] = (metas ?? []).map((meta): LibraryArticle => {
     const slug = meta.slug!;
     const locked = !canRead(meta.access_level ?? "miembros", viewerLevel);
     const body = locked ? null : (bodyBySlug.get(slug) ?? null);
@@ -104,7 +105,7 @@ export default async function ContenidosPage({
       blocks: body ? parseArticleBody(body) : null,
       audio_url: body ? (audioBySlug.get(slug) ?? null) : null,
     };
-  });
+  }).sort(compareArticles);
 
   const categories = ARTICLE_CATEGORY_LIST.map((category) => ({
     value: category.value,

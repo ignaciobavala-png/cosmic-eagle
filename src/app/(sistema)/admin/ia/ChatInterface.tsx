@@ -3,7 +3,19 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithApprovalResponses, type UIMessage } from "ai";
-import { Loader2, Mic, RotateCcw, Send, Square } from "lucide-react";
+import { FileAudio, ImageIcon, Loader2, Mic, Paperclip, RotateCcw, Send, Square, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { compressImage } from "@/lib/compress-image";
+import { TRIP_COVER_ASPECT, TRIP_COVER_MAX_PX } from "@/lib/trip-cover";
+import {
+  ADJUNTO_AUDIO,
+  ADJUNTO_IMAGEN,
+  LINEA_ADJUNTO_RE,
+  MAX_AUDIO_BYTES,
+  MAX_IMAGEN_BYTES,
+  lineaAdjunto,
+  type AdjuntoTipo,
+} from "@/lib/ia/adjuntos";
 import { ApprovalCard, CopyButton, HistoryMenu, Prose, ToolLine, esHerramientaDeEscritura } from "./ChatParts";
 
 /**
@@ -99,6 +111,88 @@ function useDictation(onText: (text: string) => void) {
   return { supported, listening, voiceError, toggle };
 }
 
+type Adjunto = {
+  id: string;
+  nombre: string;
+  tipo: AdjuntoTipo;
+  bytes: number;
+  ruta: string | null;
+  estado: "subiendo" | "listo" | "error";
+  error?: string;
+};
+
+/**
+ * El clip (09/12/2026). El archivo se sube DESDE EL BROWSER directo a Storage,
+ * como en el panel (por el servidor chocaría con el tope de ~4,5MB de Vercel),
+ * y al modelo sólo le llega una línea `[Adjunto: …]` con el nombre y la ruta.
+ * Las imágenes son portadas: se recortan a 16:9 al centro y se comprimen igual
+ * que en el form de experiencias. Ver `src/lib/ia/file-tools.ts`.
+ */
+function useAdjuntos() {
+  const [adjuntos, setAdjuntos] = useState<Adjunto[]>([]);
+
+  async function agregar(files: FileList | null) {
+    for (const original of Array.from(files ?? [])) {
+      const id = crypto.randomUUID();
+      const tipo: AdjuntoTipo | null = original.type.startsWith("audio/") || /\.(m4a|mp3|aac)$/i.test(original.name)
+        ? "audio"
+        : original.type.startsWith("image/") && original.type !== "image/svg+xml"
+          ? "imagen"
+          : null;
+      const base = { id, nombre: original.name, bytes: original.size, ruta: null };
+      if (!tipo) {
+        setAdjuntos((l) => [...l, { ...base, tipo: "audio", estado: "error", error: "Solo audio o imagen." }]);
+        continue;
+      }
+      setAdjuntos((l) => [...l, { ...base, tipo, estado: "subiendo" }]);
+      const update = (patch: Partial<Adjunto>) => setAdjuntos((l) => l.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+
+      const file = tipo === "imagen" ? await compressImage(original, TRIP_COVER_MAX_PX, TRIP_COVER_ASPECT) : original;
+      const max = tipo === "audio" ? MAX_AUDIO_BYTES : MAX_IMAGEN_BYTES;
+      if (file.size > max) {
+        update({
+          estado: "error",
+          bytes: file.size,
+          error: `Pesa más de ${max / 1024 / 1024} MB.${tipo === "audio" ? " Hay que comprimirlo (pedíselo a Ignacio)." : ""}`,
+        });
+        continue;
+      }
+
+      const donde = tipo === "audio" ? ADJUNTO_AUDIO : ADJUNTO_IMAGEN;
+      const ext =
+        tipo === "imagen"
+          ? (file.type.split("/")[1] ?? "webp").replace("jpeg", "jpg")
+          : (original.name.split(".").pop()?.toLowerCase() ?? "m4a");
+      const path = `${donde.folder}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await createClient()
+        .storage.from(donde.bucket)
+        .upload(path, file, { contentType: file.type || (tipo === "audio" ? "audio/mp4" : "image/webp") });
+      if (error) update({ estado: "error", error: "No se pudo subir. Probá de nuevo." });
+      else update({ estado: "listo", bytes: file.size, ruta: `${donde.bucket}/${path}` });
+    }
+  }
+
+  return {
+    adjuntos,
+    agregar,
+    quitar: (id: string) => setAdjuntos((l) => l.filter((a) => a.id !== id)),
+    limpiar: () => setAdjuntos([]),
+    subiendo: adjuntos.some((a) => a.estado === "subiendo"),
+    listos: adjuntos.filter((a) => a.estado === "listo" && a.ruta),
+  };
+}
+
+/** Un adjunto ya enviado, dentro del globo del mensaje. */
+function ChipAdjunto({ nombre, tipo }: { nombre: string; tipo: string }) {
+  const Icon = tipo === "imagen" ? ImageIcon : FileAudio;
+  return (
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-outline-variant/60 px-2.5 py-1 text-xs">
+      <Icon size={12} aria-hidden className="shrink-0" />
+      <span className="truncate">{nombre}</span>
+    </span>
+  );
+}
+
 function MessageView({
   message,
   onApproval,
@@ -125,11 +219,25 @@ function MessageView({
         <div className="space-y-2">
           {message.parts.map((part, i) => {
             if (part.type === "text") {
-              return isUser ? (
-                <p key={i} className="whitespace-pre-wrap">
-                  {part.text}
-                </p>
-              ) : (
+              if (isUser) {
+                // Las líneas `[Adjunto: …]` se dibujan como chip, no como texto.
+                const lineas = part.text.split("\n");
+                const chips = lineas.map((l) => LINEA_ADJUNTO_RE.exec(l.trim())).filter((m) => m !== null);
+                const texto = lineas.filter((l) => !LINEA_ADJUNTO_RE.test(l.trim())).join("\n").trim();
+                return (
+                  <div key={i} className="space-y-2">
+                    {texto && <p className="whitespace-pre-wrap">{texto}</p>}
+                    {chips.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {chips.map((m, j) => (
+                          <ChipAdjunto key={j} nombre={m[1]} tipo={m[2]} />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+              return (
                 <Prose key={i} text={part.text} />
               );
             }
@@ -234,6 +342,8 @@ export function ChatInterface({
   })();
 
   const dictation = useDictation(setInput);
+  const adj = useAdjuntos();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const busy = status === "submitted" || status === "streaming";
 
@@ -258,11 +368,15 @@ export function ChatInterface({
   }, [messages, status]);
 
   function send(text: string) {
-    const value = text.trim();
-    if (!value || busy) return;
+    const lineas = adj.listos.map((a) =>
+      lineaAdjunto({ nombre: a.nombre, tipo: a.tipo, bytes: a.bytes, ruta: a.ruta! })
+    );
+    const value = [text.trim(), ...lineas].filter(Boolean).join("\n");
+    if (!value || busy || adj.subiendo) return;
     if (error) clearError();
     sendMessage({ text: value });
     setInput("");
+    adj.limpiar();
   }
 
   return (
@@ -336,13 +450,67 @@ export function ChatInterface({
         <div ref={bottomRef} />
       </div>
 
+      {adj.adjuntos.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5 border-t border-outline-variant/40 px-3 pt-3" aria-label="Archivos adjuntos">
+          {adj.adjuntos.map((a) => (
+            <li
+              key={a.id}
+              className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
+                a.estado === "error" ? "border-error/60 text-error" : "border-outline-variant/60 text-on-surface-variant"
+              }`}
+            >
+              {a.estado === "subiendo" ? (
+                <Loader2 size={12} className="shrink-0 animate-spin" aria-hidden />
+              ) : a.tipo === "imagen" ? (
+                <ImageIcon size={12} className="shrink-0" aria-hidden />
+              ) : (
+                <FileAudio size={12} className="shrink-0" aria-hidden />
+              )}
+              <span className="truncate max-w-[14rem]">{a.nombre}</span>
+              <span className="shrink-0">
+                {a.estado === "subiendo" ? "subiendo…" : a.estado === "error" ? `· ${a.error}` : ""}
+              </span>
+              {a.estado !== "subiendo" && (
+                <button
+                  type="button"
+                  onClick={() => adj.quitar(a.id)}
+                  aria-label={`Quitar ${a.nombre}`}
+                  className="shrink-0 hover:text-on-surface"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           send(input);
         }}
-        className="flex items-end gap-2 border-t border-outline-variant/40 p-3"
+        className={`flex items-end gap-2 p-3 ${adj.adjuntos.length ? "" : "border-t border-outline-variant/40"}`}
       >
+        <input
+          ref={fileRef}
+          type="file"
+          accept="audio/*,.m4a,.mp3,image/jpeg,image/png,image/webp,image/avif"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            void adj.agregar(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          aria-label="Adjuntar un audio o una imagen"
+          title="Adjuntar: un audio para un artículo o una foto de portada para una experiencia"
+          className="rounded-lg border border-outline-variant/60 p-2.5 text-on-surface-variant hover:text-on-surface transition-colors"
+        >
+          <Paperclip size={16} />
+        </button>
         <label htmlFor={variant === "bubble" ? "ia-input-bubble" : "ia-input"} className="sr-only">
           Mensaje para el asistente
         </label>
@@ -389,7 +557,7 @@ export function ChatInterface({
         ) : (
           <button
             type="submit"
-            disabled={!input.trim()}
+            disabled={(!input.trim() && adj.listos.length === 0) || adj.subiendo}
             aria-label="Enviar"
             className="rounded-lg bg-primary-container p-2.5 text-on-primary disabled:opacity-40 hover:bg-primary-fixed transition-colors"
           >

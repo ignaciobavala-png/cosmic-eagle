@@ -170,7 +170,7 @@ export function buildWriteTools(ctx: Ctx) {
         fecha_fin: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD; en una sesión de un día, igual al inicio"),
         cupo: z.number().int().min(1).max(500),
         precio_usd: z.number().min(0).describe("Precio total en dólares"),
-        sena_usd: z.number().positive().optional().describe("Seña en dólares; menor que el precio. Vacío = se paga completo"),
+        sena_usd: z.number().positive().optional().describe("Reserva (monto para asegurar el cupo) en dólares; menor que el precio. Vacío = se paga completo"),
         categoria: z.enum(TRIP_CATEGORIES.map((c) => c.value) as [string, ...string[]]).optional().describe("mixto (por defecto), mujeres, hombres, avanzados"),
         descripcion: z.string().max(4000).optional().describe("Texto de la persona, tal cual; no lo inventes"),
         titulo_en: z

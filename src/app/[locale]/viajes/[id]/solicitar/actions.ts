@@ -343,7 +343,7 @@ async function notifyOrgPaymentProof({
   const montos = trip
     ? [
         `Total ${formatAmount(finalPrice(trip.price, app.discount_amount), "es", moneda)}`,
-        trip.deposit_amount ? `seña ${formatAmount(trip.deposit_amount, "es", moneda)}` : null,
+        trip.deposit_amount ? `reserva ${formatAmount(trip.deposit_amount, "es", moneda)}` : null,
         `registrado hasta ahora ${formatAmount(app.amount_paid ?? 0, "es", moneda)}`,
       ]
         .filter(Boolean)

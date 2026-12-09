@@ -10,7 +10,6 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHero } from "@/components/ui/PageHero";
 import { CreamSection } from "@/components/ui/CreamSection";
 import { CtaLink } from "@/components/ui/CtaLink";
-import { Reveal, RevealItem } from "@/components/ui/Reveal";
 import { TitleRule } from "@/components/ui/TitleRule";
 import { tripPlaceholderImage } from "@/lib/constants";
 import {
@@ -283,29 +282,26 @@ export default async function ViajePage({ params }: Props) {
         <CreamSection
           id="detalle"
           full={false}
-          reveal={{ amount: 0.18, once: false, stagger: 0 }}
         >
           <div className="mx-auto max-w-3xl">
-            {/* La etiqueta del tipo y el titulo estaban en un mismo
-                `RevealItem`. Se parten en dos con los MISMOS parametros —o sea
-                que entran igual que antes— para que el `w-fit` pueda envolver
-                al titulo con su filete y nada mas: si envolviera tambien a la
-                etiqueta, el ancho lo mandaria la mas larga de las dos. */}
-            <RevealItem y={0} duration={1}>
+            {/* Sin scroll reveal desde el 09/12 (feedback de la organización):
+                en mobile el contenido aparecía tarde y la pantalla quedaba
+                vacía a mitad de scroll. Todo está visible desde que carga. */}
+            <div>
               <p className="mb-4 text-label-sm font-bold uppercase text-on-primary-container">
                 {tipo}
               </p>
-            </RevealItem>
+            </div>
             <div className="w-fit">
-              <RevealItem y={0} duration={1}>
+              <div>
                 <h2 className="font-display text-headline-md font-bold text-[#05125a] md:text-headline-lg">
                   {t("detail.title")}
                 </h2>
-              </RevealItem>
+              </div>
               <TitleRule tone="blue" grow className="mt-3 mb-7" />
             </div>
 
-            <RevealItem y={14} duration={0.8} delay={0.15}>
+            <div>
               {trip.description ? (
                 <div className="space-y-5 text-body-md leading-relaxed text-[#05125a] text-left">
                   {trip.description
@@ -320,11 +316,11 @@ export default async function ViajePage({ params }: Props) {
                   {t("detail.empty")}
                 </p>
               )}
-            </RevealItem>
+            </div>
 
             {/* Fotos del lugar (retiros). Con una sola se ve grande; con más, grilla. */}
             {gallery.length > 0 && (
-              <RevealItem y={14} duration={0.8} delay={0.2}>
+              <div>
                 <ul
                   className={`mt-10 grid gap-3 ${gallery.length === 1 ? "grid-cols-1" : "grid-cols-2 md:grid-cols-3"}`}
                 >
@@ -343,13 +339,13 @@ export default async function ViajePage({ params }: Props) {
                     </li>
                   ))}
                 </ul>
-              </RevealItem>
+              </div>
             )}
 
             {/* Las fichas de datos sobre crema: tarjeta blanca con filete
                 dorado. El `glass-card` de antes era vidrio dorado sobre fondo
                 oscuro y sobre crema no se ve. */}
-            <RevealItem y={14} duration={0.8} delay={0.3}>
+            <div>
               <dl className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {details.map(({ icon: Icon, label, value, rooms: roomList }) => (
                   <div
@@ -387,14 +383,14 @@ export default async function ViajePage({ params }: Props) {
                   </div>
                 ))}
               </dl>
-            </RevealItem>
+            </div>
 
             {/* El "Programa": en una Sesión es la grilla hora + actividad del
                 flyer; en un Viaje va agrupado por jornada (Día 1, Día 2...), con
                 la fecha derivada de la fecha de inicio. Sin actividades
                 cargadas no se muestra nada. */}
             {schedule.length > 0 && (
-              <RevealItem y={14} duration={0.8} delay={0.4}>
+              <div>
                 <section className="mt-14">
                   <div className="w-fit">
                     <h3 className="font-display text-headline-md font-bold text-[#05125a]">
@@ -436,14 +432,14 @@ export default async function ViajePage({ params }: Props) {
                     ))}
                   </div>
                 </section>
-              </RevealItem>
+              </div>
             )}
 
             {/* "Qué incluye" es propio del Viaje: en una Sesión de un día no hay
                 alojamiento ni traslados que enumerar, y por eso el formulario
                 del panel ni siquiera muestra el campo. */}
             {trip.includes && (
-              <RevealItem y={14} duration={0.8} delay={0.5}>
+              <div>
                 <section className="mt-14">
                   <div className="w-fit">
                     <h3 className="font-display text-headline-md font-bold text-[#05125a]">
@@ -455,7 +451,7 @@ export default async function ViajePage({ params }: Props) {
                     {trip.includes}
                   </p>
                 </section>
-              </RevealItem>
+              </div>
             )}
           </div>
         </CreamSection>
@@ -463,26 +459,22 @@ export default async function ViajePage({ params }: Props) {
         {/* El cierre reemplaza al panel lateral pegajoso del diseño anterior: en
             el sistema nuevo cada página remata en una banda a todo el ancho. El
             CTA no se pierde — está también arriba, en el hero. */}
-        <Reveal
-          as="section"
-          amount={0.25}
-          once={false}
-          stagger={0}
+        <section
           className="w-full bg-[linear-gradient(160deg,#05125a_0%,#0a1f6e_100%)] px-margin-mobile py-20 md:px-margin-desktop md:py-24"
         >
           <div className="mx-auto max-w-2xl text-center">
             {isOpen ? (
               <>
                 <div className="mx-auto w-fit">
-                  <RevealItem y={0} duration={1}>
+                  <div>
                     <h2 className="font-display text-headline-md font-bold text-primary-container md:text-headline-lg">
                       {t("postulate.title")}
                     </h2>
-                  </RevealItem>
+                  </div>
                   <TitleRule align="center" grow className="mt-3 mb-7" />
                 </div>
 
-                <RevealItem y={14} duration={0.8} delay={0.3}>
+                <div>
                   <p className="mx-auto mt-6 max-w-lg text-body-md leading-relaxed text-white/75">
                     {t("postulate.body")}
                   </p>
@@ -525,10 +517,10 @@ export default async function ViajePage({ params }: Props) {
                       })}
                     </p>
                   )}
-                </RevealItem>
+                </div>
               </>
             ) : (
-              <RevealItem y={0} duration={1}>
+              <div>
                 <h2 className="font-display text-headline-md font-bold text-primary-container md:text-headline-lg">
                   {trip.status === "completed"
                     ? t("closed.completed")
@@ -540,13 +532,13 @@ export default async function ViajePage({ params }: Props) {
                 <div className="mt-8 flex justify-center">
                   <CtaLink href="/viajes">{t("closed.cta")}</CtaLink>
                 </div>
-              </RevealItem>
+              </div>
             )}
 
             {/* Aporte + condiciones, como el pie del flyer. El cobro no pasa por
                 la web: esto informa, no reserva. */}
             {(trip.terms || cancelacion) && (
-              <RevealItem y={14} duration={0.8} delay={0.45}>
+              <div>
                 <div className="mt-12 border-t border-primary-container/25 pt-8 text-left">
                   {trip.terms && (
                     <p className="whitespace-pre-line text-small leading-relaxed text-white/70">
@@ -564,10 +556,10 @@ export default async function ViajePage({ params }: Props) {
                     </>
                   )}
                 </div>
-              </RevealItem>
+              </div>
             )}
           </div>
-        </Reveal>
+        </section>
       </main>
       <Footer />
     </>

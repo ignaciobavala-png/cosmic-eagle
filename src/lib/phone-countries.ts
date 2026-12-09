@@ -61,7 +61,7 @@ export const PHONE_COUNTRIES: PhoneCountry[] = [...RAW_PHONE_COUNTRIES].sort(
   (a, b) => a.name.localeCompare(b.name, "es"),
 );
 
-export const DEFAULT_PHONE_COUNTRY = "AR";
+export const DEFAULT_PHONE_COUNTRY = "CL";
 
 export function dialCodeFor(iso2: string): string | null {
   return PHONE_COUNTRIES.find((c) => c.iso2 === iso2)?.dial ?? null;

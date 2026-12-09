@@ -85,7 +85,7 @@ export function parseTripForm(formData: FormData) {
   if (depositValue !== null && !(depositValue > 0 && depositValue < priceValue)) {
     return {
       error:
-        "La seña tiene que ser mayor que cero y menor que el precio total. Dejala vacía si el viaje se paga completo.",
+        "La reserva tiene que ser mayor que cero y menor que el precio total. Déjala vacía si el viaje se paga completo.",
       data: null,
     } as const;
   }

@@ -22,6 +22,42 @@ export function buildExtraReadTools(ctx: Ctx) {
   const { supabase } = ctx;
 
   return {
+    ver_textos_viaje: tool({
+      description:
+        "Lee los textos COMPLETOS de un retiro o sesión, en español Y en inglés, lado a lado: nombre, descripción, qué incluye, cómo llegar y qué llevar. Usala SIEMPRE antes de corregir, revisar o traducir la versión en inglés (o en español) de un viaje: con esto ves lo que está cargado hoy y no hace falta pedirle el texto a la persona. Conseguí el id con listar_viajes.",
+      inputSchema: z.object({ id: z.string().uuid().describe("Id de listar_viajes") }),
+      execute: (args) =>
+        leer(ctx, "ver_textos_viaje", args, async () => {
+          const { data, error } = await supabase
+            .from("trips")
+            .select(
+              "id, title, title_en, description, description_en, includes, includes_en, arrival_notes, arrival_notes_en, packing_list, packing_list_en"
+            )
+            .eq("id", args.id)
+            .maybeSingle();
+          if (error) return { error: error.message };
+          if (!data) return { error: "No encontré ese viaje." };
+          // Texto público de la organización (se ve en /viajes/[id] y /en/...):
+          // no hay datos personales, así que sale entero.
+          const par = (es: string | null, en: string | null) => ({ es: es ?? "", en: en ?? "" });
+          return {
+            rows: [
+              {
+                id: data.id,
+                nombre: par(data.title, data.title_en),
+                descripcion: par(data.description, data.description_en),
+                incluye: par(data.includes, data.includes_en),
+                notas_llegada: par(data.arrival_notes, data.arrival_notes_en),
+                que_llevar: par(data.packing_list, data.packing_list_en),
+              },
+            ],
+            extra: {
+              nota: "Los campos vacíos no están cargados. Para corregir el inglés, editar_viaje acepta solo los campos _en (sin tocar el español).",
+            },
+          };
+        }),
+    }),
+
     listar_articulos: tool({
       description:
         "Lista los contenidos de la biblioteca (artículos): título, categoría, nivel de acceso (público, miembros, programa), estado (borrador o publicado), fecha de publicación y un extracto. NO trae el cuerpo del texto. Sirve para '¿qué artículos hay de salud?', '¿qué está en borrador?' o para saber si un contenido ya existe antes de crear otro.",

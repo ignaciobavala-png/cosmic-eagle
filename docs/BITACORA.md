@@ -3574,3 +3574,52 @@ Pedidos de la organización y ajustes de Ignacio en vivo, sobre `localhost`:
 - **Propuesto, sin hacer:** que las pasadas arranquen siempre en una fila nueva
   (en Retiros se leía como línea de tiempo invertida). Y las tarjetas con
   descripción corta dejan hueco sobre el botón.
+
+
+## 09/12 — Feedback mobile de la organización: grupo A
+
+Llegó el feedback de la versión móvil (15 puntos, revisado con Margarita),
+copiado en `docs/entregas/2026-12-09-feedback-mobile/FEEDBACK.md`. Se hizo
+sólo lo que no necesita respuesta de ellas:
+
+- **Prefijo +56 por defecto** (`DEFAULT_PHONE_COUNTRY = "CL"`). Afecta también
+  a `splitPhone`: un teléfono guardado sin código reconocible cae en Chile.
+- **Español neutro** en `/solicitar`: «estamos aquí» (la lista de pasos, que
+  también se ve en el paso del consentimiento), «sube el comprobante aquí
+  abajo», «desde aquí» y el placeholder «Pagué la primera mitad».
+- **«escribinos a… y subí el comprobante acá abajo» no está en el código**: es
+  el campo `instructions` de los medios de pago en la base. Se corrige desde
+  `/admin/pagos` (ES), sin deploy.
+- **Seña → reserva en todo lo visible**: pantalla de estado («Recibimos tu
+  reserva»), el párrafo de las dos opciones, el texto por defecto del mail [2],
+  las etiquetas de `/admin/correos`, el panel («Reserva pagada», «Registrar la
+  reserva»), el form de experiencias y el asistente de IA. En la base sigue
+  siendo `deposit_paid` / `deposit_amount` y las keys `*_sena` de las
+  plantillas **no se renombran** (lo editado quedaría huérfano). Si alguien
+  editó un mail desde `/admin/correos` con «seña», esa versión le gana al
+  default: revisar ahí.
+- **Biblioteca por categoría y alfabética** (`compareArticles` en
+  `src/lib/article.ts`), en `/contenidos` y en `/admin/contenidos`, que ahora
+  muestra un encabezado por categoría. **Se sacaron las flechas de orden
+  manual** del 14/10 (`MoveArticleButtons`, `moveArticle`): con orden
+  alfabético no hacían nada. `sort_order` queda en la base, sin uso en la
+  biblioteca (el asistente de IA todavía ordena por ahí).
+- Verificado: `tsc` y lint limpios. **Sin mirar en el browser.**
+- **Detalle de experiencia sin scroll reveal** (`/viajes/[id]`, la misma página
+  para Viajes y Sesiones): a la organización no le gustaba que en mobile el
+  contenido apareciera tarde y la pantalla quedara vacía a mitad de scroll
+  (además iba con `once: false`, así que se volvía a esconder al salir). Se
+  sacaron el `reveal` de la `CreamSection`, el `Reveal` de la banda de cierre y
+  todos los `RevealItem`: todo está visible desde que carga. `tsc` y lint
+  limpios, sin mirar en el browser.
+- **Asistente: clip para adjuntar audio y portada, y traducciones** (detalle en
+  `docs/IA.md`, sección del 09/12). Pedido de Ignacio: que la org pueda subir
+  los audios desde la IA. Y Sofía le pidió corregir el inglés del retiro de
+  Egipto y le respondió pidiéndole el texto: no tenía cómo leer el inglés
+  cargado. Nueva `ver_textos_viaje` + regla en el prompt.
+- **Los dos audios** de la org (Preparación e Integración, 22 y 27 MB en MP3 a
+  320 kbps) **no entran en `site-assets`, que tiene tope de 8 MB** — tampoco por
+  el panel. Se pasaron a AAC 80 kbps (5,8 y 6,9 MB) en
+  `~/Escritorio/things/cosmic-eagle-material/audios-2026-12-09/`, junto a los
+  originales. Van a «Preparación para el viaje cósmico» e «Integración después
+  del viaje», que **no tenían audio**: no se reemplaza nada. **Todavía sin subir.**
