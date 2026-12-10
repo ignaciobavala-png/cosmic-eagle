@@ -1,13 +1,17 @@
-import { Body, Container, Head, Html, Link, Preview, Text } from "react-email";
+import { Body, Container, Head, Html, Img, Link, Preview, Text } from "react-email";
 
 /**
  * El marco de TODOS los correos de la app.
  *
  * **Sin diseño, a propósito** (pedido de la organización, 01/12/2026): "mails
  * institucionales, sin diseño, volver a la base súper simple". Texto negro sobre
- * blanco, la tipografía del sistema, sin logo, sin tarjetas, sin botones de
- * color y sin degradés. Un mail así se lee igual en cualquier cliente (Outlook,
- * Gmail, modo oscuro) y no depende de que se carguen imágenes.
+ * blanco, la tipografía del sistema, sin tarjetas, sin botones de color y sin
+ * degradés. Un mail así se lee igual en cualquier cliente (Outlook, Gmail, modo
+ * oscuro).
+ *
+ * **La única imagen es el logo del águila** (pedido de la organización,
+ * 10/12/2026). Si el cliente bloquea imágenes queda el `alt` y el mail se lee
+ * igual: el logo no lleva información.
  *
  * Los textos se editan desde /admin/correos; esto es sólo el marco.
  */
@@ -26,6 +30,16 @@ export const font = {
 } as const;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmiceaglejourney.com";
+
+/**
+ * URL absoluta y **fija a producción**, no `SITE_URL`: un correo mandado desde
+ * dev o desde un preview de Vercel tiene que mostrar el logo igual, y el cliente
+ * de correo no llega a `localhost`. Es `public/logo.png` (914×267, oro sobre
+ * transparente, se lee sobre el blanco del mail). Fuera del matcher del proxy.
+ */
+const LOGO_URL = "https://cosmiceaglejourney.com/logo.png";
+const LOGO_WIDTH = 180;
+const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 267) / 914);
 
 export function BaseLayout({
   preview,
@@ -55,6 +69,13 @@ export function BaseLayout({
         }}
       >
         <Container style={{ maxWidth: "560px", margin: "0", textAlign: "left" }}>
+          <Img
+            src={LOGO_URL}
+            width={LOGO_WIDTH}
+            height={LOGO_HEIGHT}
+            alt="Cosmic Eagle"
+            style={{ display: "block", border: 0, margin: "0 0 28px" }}
+          />
           {children}
           <Signature locale={locale} />
           <Text

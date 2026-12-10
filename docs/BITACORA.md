@@ -3654,3 +3654,14 @@ sólo lo que no necesita respuesta de ellas:
   por experiencia. Verificado: `.ics` de una Sesión y del Retiro de Egipto
   contra la base real, 404 con id inválido, preview del mail ES/EN, build.
   **Sin probar importándolo en un calendario real ni en el celular.**
+
+### 2026-12-10 — Logo del águila en los correos
+
+- Pedido de la organización: los mails que manda la página llevan el logo
+  oficial. Va en `BaseLayout` (todos los correos de la app, arriba de todo, 180px
+  de ancho), es `public/logo.png` servido por URL **fija a producción**
+  (`https://cosmiceaglejourney.com/logo.png`), no `NEXT_PUBLIC_SITE_URL`: un
+  correo mandado desde dev o un preview tiene que mostrarlo igual. Es la única
+  imagen del marco "sin diseño" del 01/12; con imágenes bloqueadas queda el
+  `alt`. También en `supabase/templates/recovery.html`, que **hay que volver a
+  pegar a mano** en el dashboard de Supabase. Verificado en el preview del mail.
