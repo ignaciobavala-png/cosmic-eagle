@@ -79,7 +79,8 @@ Los disparados por botón salen de un server action; los que dispara el calendar
 los manda el cron de `/api/cron/emails` (13:00 UTC), con `scheduled_email_log`
 como registro de "no remandar". **Los correos salen de verdad desde el 30/09**:
 dominio `cosmiceaglejourney.com` verificado en Resend (el apex, no `envios.`),
-remitente `hola@cosmiceaglejourney.com`. Sin `RESEND_API_KEY`, `sendEmail`
+remitente `booking@cosmiceaglejourney.com` desde el 10/12 (era `hola@`, que
+no es una casilla; `RESEND_FROM` en Vercel), con el logo arriba de todo. Sin `RESEND_API_KEY`, `sendEmail`
 loguea y devuelve `not_configured` sin fallar y sin dejar fila.
 
 **Panel de admin** (`/admin`, protegido por `profiles.is_admin`): dashboard, CRUD
@@ -422,15 +423,13 @@ veces en el mismo archivo y el cambio se cuela donde no va.
 
 1. **Dominio y correo: hechos el 30/09** (bitácora), incluido el SMTP de
    Supabase por Resend y la plantilla de reset con `token_hash`: recuperar la
-   contraseña ya manda mail. Quedan: probar guardar la contraseña nueva, confirmar que existe
-   `booking@cosmiceaglejourney.com` y una inscripción de punta a punta antes de
+   contraseña ya manda mail. Quedan: probar guardar la contraseña nueva y una inscripción de punta a punta antes de
    sacar la pantalla. La `RESEND_API_KEY` de Vercel tiene acceso completo y se
    decidió no rotarla (30/09). Mientras esté la pantalla de
    mantenimiento se prueba en `cosmic-eagle.vercel.app`.
 2. **Traspaso de cuentas: hecho el 29/09** — Supabase y Resend ya son de
-   ellas (el `project ref` y las llaves no cambian en una transferencia). Queda
-   confirmar que `booking@cosmiceaglejourney.com` existe: es el `reply_to` de
-   todo y Resend no tiene bandeja de entrada.
+   ellas (el `project ref` y las llaves no cambian en una transferencia). `booking@cosmiceaglejourney.com`
+   existe y la leen ellas (confirmado el 10/12): es remitente y `reply_to`.
 3. **Las 5 preguntas de pagos** sin responder (`docs/consulta-sofia-pagos.txt`):
    cuotas, plazo, qué pasa si no paga, la tarjeta, el riel del saldo.
 4. **Los cuatro corchetes de las páginas legales** — el país define si aplica la

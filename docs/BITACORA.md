@@ -3665,3 +3665,14 @@ sólo lo que no necesita respuesta de ellas:
   imagen del marco "sin diseño" del 01/12; con imágenes bloqueadas queda el
   `alt`. También en `supabase/templates/recovery.html`, que **hay que volver a
   pegar a mano** en el dashboard de Supabase. Verificado en el preview del mail.
+- **Lo que querían era el círculo de la bandeja de entrada**, no el logo
+  adentro del mail. Ese avatar no viaja en el mail: Gmail muestra la foto de
+  perfil de la cuenta de Google que manda (o BIMI, descartado por el
+  certificado pago). `hola@` no es una casilla —nadie tiene contraseña—, así que
+  `RESEND_FROM` pasó a `Cosmic Eagle <booking@cosmiceaglejourney.com>` en
+  Vercel producción + redeploy. `booking@` existe y la leen ellas (queda
+  cerrado el pendiente de confirmarla). La foto de perfil la cargan ellas en
+  Gmail: el águila sola, oro sobre `#05125A`, 512px, en
+  `cosmic-eagle-material/avatar-correo/`. El logo adentro del mail queda.
+  Pendiente: el remitente de los correos de auth (Supabase → SMTP Settings)
+  sigue en `hola@`.

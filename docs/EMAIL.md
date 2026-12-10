@@ -246,7 +246,9 @@ deploy vive donde está el que mantiene.
    vars de Vercel. Lo que **nunca** se hace es crear un proyecto nuevo y migrar a
    mano: ahí se pierden los datos y el historial de migraciones.
 
-**Falta confirmar que `booking@cosmiceaglejourney.com` existe**: es el
-`reply_to` por defecto de todos los correos (`src/lib/email/resend.ts`). Si esa
-casilla no existe, cada respuesta a un correo automático se pierde y nadie se
-entera — Resend no tiene bandeja de entrada.
+**`booking@cosmiceaglejourney.com` existe** (casilla de Workspace que lee la
+organización, confirmado el 10/12): es el remitente (`RESEND_FROM`) y el
+`reply_to` por defecto de todos los correos (`src/lib/email/resend.ts`). El
+remitente era `hola@`, que **no es una casilla** (Resend manda desde cualquier
+dirección del dominio): se cambió para que el círculo de la bandeja de entrada
+muestre la foto de perfil de la cuenta de Google de `booking@`.

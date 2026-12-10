@@ -112,7 +112,7 @@ Hay dos tipos que se confunden:
 
 - **Los de la cuenta** (recuperar contraseña): los manda el sistema de acceso.
 - **Los del recorrido**: los manda la plataforma. Salen de
-  `hola@cosmiceaglejourney.com`; **las respuestas llegan a `booking@`**.
+  `booking@cosmiceaglejourney.com` y las respuestas llegan ahí mismo.
 
 Firma de todos: *"Con cariño, Equipo Cosmic Eagle. Un viaje hacia el Humano
 Luminoso."* Ningún correo promete **plazos de respuesta**.
