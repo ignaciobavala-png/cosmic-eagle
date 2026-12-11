@@ -3676,3 +3676,28 @@ sólo lo que no necesita respuesta de ellas:
   `cosmic-eagle-material/avatar-correo/`. El logo adentro del mail queda.
   Pendiente: el remitente de los correos de auth (Supabase → SMTP Settings)
   sigue en `hola@`.
+
+### 2026-12-11 — Párrafos sin scroll reveal (pedido de la organización, punto 4)
+
+Pedido literal: «Eliminar todas las animaciones de texto, esas en que el texto
+se va cargando de a poco al hacer scroll. Todos los textos fijos y cargando de
+una.» **Alcance aclarado por Ignacio** (después de una primera pasada que sacó
+de más): se refiere a los **párrafos y bloques de texto comunes** que entraban
+con fundido. Se quedan animados el relato de la home (`ScrollStory`, «la de
+entrada»), la frase grande del manifiesto, `WordSequence` y todo lo decorativo
+(zoom del hero, login, flechita, fundido de testimonios).
+
+- **`Reveal`, `RevealItem` y `RevealLine` ya no animan**: misma firma (no se
+  tocaron las ~40 llamadas), pintan el contenido tal cual y dejaron de ser
+  client components. Los props de movimiento se aceptan y se ignoran.
+  `TitleRule grow` sin efecto (el filete crecía colgado del `Reveal` padre).
+- **El motor animado sigue, con otro nombre**: `MotionReveal` / `MotionItem` /
+  `MotionLine` (`src/components/ui/MotionReveal.tsx`, copia exacta del
+  anterior). Lo usan sólo el `#manifiesto` de la home y `WordSequence`.
+- **`StickyStory` («Quiénes somos» de /nosotros)** quedó fija (párrafos que se
+  encendían de a uno con el scroll; en mobile ya estaba apagado). **Consultado
+  a Ignacio, pendiente de confirmar.**
+- Verificado con `next start` en Chromium, 1440 y 390: el manifiesto y las
+  palabras arrancan en opacidad 0 y llegan a 1 al entrar en pantalla; el relato
+  apaga el blanco y enciende el botón con el scroll; 0 párrafos ocultos en
+  «Nuestro propósito» y en /nosotros; 0 errores de consola.

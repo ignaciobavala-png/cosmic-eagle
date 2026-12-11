@@ -1,5 +1,3 @@
-import { RevealLine } from "./Reveal";
-
 /**
  * El filete debajo del título de una sección.
  *
@@ -20,9 +18,9 @@ import { RevealLine } from "./Reveal";
  *   con el degradé simétrico el filete empieza en transparente y se despega de
  *   la primera letra del título, que es justo lo que tiene que subrayar.
  *
- * `grow` conserva la distinción que ya estaba y que la spec marca como
- * intencional: en la home y en /nosotros el filete CRECE con el scroll
- * (`RevealLine`), y en /viajes y "Salud y Seguridad" es una barra estática.
+ * `grow` hacía crecer el filete con el scroll en la home y en /nosotros.
+ * Desde el 11/12 (sin animaciones de texto, pedido de la organización) se
+ * acepta y se ignora: el filete está siempre dibujado.
  */
 const TONE = {
   /** `#f9d78f`, el oro claro. El filete de casi todas las franjas crema. */
@@ -58,21 +56,16 @@ const TONE = {
 export function TitleRule({
   tone = "gold",
   align = "left",
-  grow = false,
   className = "",
 }: {
   tone?: keyof typeof TONE;
   align?: "left" | "center";
-  /** `true` lo hace crecer con el scroll; `false` es una barra estática. */
+  /** Sin efecto desde el 11/12: el filete ya no crece con el scroll. */
   grow?: boolean;
   /** Sólo los márgenes del sitio donde va. El resto lo pone el componente. */
   className?: string;
 }) {
   const classes = `h-px w-full ${TONE[tone][align]} ${className}`;
 
-  return grow ? (
-    <RevealLine className={classes} />
-  ) : (
-    <div aria-hidden="true" className={classes} />
-  );
+  return <div aria-hidden="true" className={classes} />;
 }

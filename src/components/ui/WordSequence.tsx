@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Reveal, RevealItem, RevealLine } from "./Reveal";
+import { MotionReveal, MotionItem, MotionLine } from "./MotionReveal";
 
 /**
  * Secuencia de palabras encadenadas (`Liberar · Recordar · Reconectar ·
@@ -75,7 +75,7 @@ export function WordSequence({ words }: { words: readonly string[] }) {
   }, []);
 
   return (
-    <Reveal
+    <MotionReveal
       amount={0.4}
       once={false}
       stagger={narrow ? 0.33 : 0.183}
@@ -85,7 +85,7 @@ export function WordSequence({ words }: { words: readonly string[] }) {
       {words.flatMap((word, i) => [
         ...(i > 0
           ? [
-              <RevealLine
+              <MotionLine
                 key={`link-${word}`}
                 axis={narrow ? "y" : "x"}
                 duration={narrow ? 1.1 : 0.9}
@@ -97,7 +97,7 @@ export function WordSequence({ words }: { words: readonly string[] }) {
               />,
             ]
           : []),
-        <RevealItem
+        <MotionItem
           key={word}
           as="span"
           y={i % 2 === 0 ? 36 : -36}
@@ -107,8 +107,8 @@ export function WordSequence({ words }: { words: readonly string[] }) {
           className="font-display text-[clamp(1.5rem,4.2vw,2.875rem)] font-bold text-[#05125a]"
         >
           {word}
-        </RevealItem>,
+        </MotionItem>,
       ])}
-    </Reveal>
+    </MotionReveal>
   );
 }

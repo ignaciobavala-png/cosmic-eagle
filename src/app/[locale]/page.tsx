@@ -5,6 +5,7 @@ import { ScrollStory } from "@/components/ui/ScrollStory";
 import { MediaStatement } from "@/components/ui/MediaStatement";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { Reveal, RevealItem, RevealLine } from "@/components/ui/Reveal";
+import { MotionReveal, MotionItem } from "@/components/ui/MotionReveal";
 import { TitleRule } from "@/components/ui/TitleRule";
 import { FaqList } from "@/components/ui/FaqList";
 import { getHomeFaqs } from "@/lib/home-faqs";
@@ -63,7 +64,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         {/* Frase manifiesto: pantalla completa, tipografía grande, sin imagen.
             El degradé termina en el mismo tono con el que arranca el relato para
             que el pasaje entre las dos pantallas sea continuo. */}
-        <Reveal
+        <MotionReveal
           as="section"
           id="manifiesto"
           amount={0.3}
@@ -131,18 +132,18 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 Sofia marcó como el h1 de la página al definir el sistema de
                 escala. Mismo tamaño que tenía en duro, ahora nombrado. */}
             <h1 className="font-display text-h1 text-center text-primary">
-              <RevealItem as="span" className="inline-block" y={40} duration={1.6}>
+              <MotionItem as="span" className="inline-block" y={40} duration={1.6}>
                 {content("home.frase.left")}
-              </RevealItem>
+              </MotionItem>
               <br />
-              <RevealItem as="span" className="inline-block" y={40} duration={1.6}>
+              <MotionItem as="span" className="inline-block" y={40} duration={1.6}>
                 <em className="italic text-primary-container">
                   {content("home.frase.right")}
                 </em>
-              </RevealItem>
+              </MotionItem>
             </h1>
           </div>
-        </Reveal>
+        </MotionReveal>
 
         {/* Tres momentos (Sofía, 06/10): los párrafos, sólo las frases clave
             en su lugar, y los párrafos de vuelta juntos con el botón. Las

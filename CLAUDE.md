@@ -226,6 +226,10 @@ azul, oro champagne, glassmorphism. Todos los tokens en `@theme` dentro de
   más un campo de estrellas fijo en `body::before`. `html` lleva
   `background-color` a propósito, para que el degradé no se dimensione contra el
   viewport.
+- **Los párrafos no tienen scroll reveal** (regla de la organización, 11/12):
+  cargan fijos. `Reveal` y compañía quedan como envoltorios estáticos. Lo que
+  conserva animación (el relato y la frase de entrada de la home,
+  `WordSequence`) usa `MotionReveal`; no envolver un párrafo con eso.
 - **Entre una sección y otra el corte es recto, nunca un degradé** (regla de
   la organización, 08/10): `PageHero` ya no tiene `fadeTo` ni máscara al pie.
 - Los degradés azules van **rectos**, de `#05125A` a `#0079B3` (navbar y footer),
@@ -482,7 +486,14 @@ veces en el mismo archivo y el cambio se cuela donde no va.
 - El destino de "Contacta soporte" y de los links apagados del footer.
 - Copy de la clienta sin lugar en `docs/COPY_HUERFANO.md`.
 
-**Deuda anotada**: `Collapsible` dice que renderiza siempre para el SEO pero
+**Deuda anotada**: del 11/12 (párrafos fijos): `Reveal`/`RevealItem`/`RevealLine` y
+`TitleRule grow` aceptan props de movimiento que ya no hacen nada (~40 llamadas
+con `y`, `delay`, `stagger` muertos, y comentarios en las páginas que todavía
+describen la animación); limpiarlos es mecánico pero toca muchas páginas.
+«Quiénes somos» (`StickyStory`) quedó fija **sin confirmar** si vuelve a animar
+como el relato (el motor viejo está en git, commit `6cdb10e`). La respuesta de
+costos/WhatsApp/IA a Estela tiene los presupuestos de desarrollo sin completar
+(`cosmic-eagle-material/respuesta-org-2026-12-11.md`). Además: `Collapsible` dice que renderiza siempre para el SEO pero
 monta recién al abrir; quedan componentes sin uso de los rediseños anteriores
 (`PortalsSection`, `AboutSection`, `EbookSection`, `TripsSection`, `QuoteBand`,
 `HumanitySection`, `GoldDivider`, `FeatureBlock`, `DocumentCard`, `CallBand`,
