@@ -136,18 +136,11 @@ test("recorrido por el sitio, sección por sección", async ({ page }) => {
       "Las dos líneas entran una después de la otra al llegar a la sección. Es la primera pieza de texto del sitio."
     );
 
-    await irA(page, "#relato", 0.55);
+    await irA(page, "#relato", 0.5);
     await capturar(
       page,
-      "El relato, a mitad de camino",
-      "El bloque se queda fijo y el texto se va apagando párrafo por párrafo mientras se baja, dejando encendidas cuatro palabras."
-    );
-
-    await irA(page, "#relato", 0.95);
-    await capturar(
-      page,
-      "Las palabras clave",
-      "Al final del recorrido las palabras se despegan del párrafo y viajan al centro. Ahí queda el botón que lleva a Experiencias (la cartelera se sacó de la home el 23/09)."
+      "El relato",
+      "Los párrafos con las frases clave en oro y el botón que lleva a Experiencias. Fijo desde el 16/12: ya no se anima con el scroll."
     );
 
     await irA(page, "#atmosferica", 0.2);
