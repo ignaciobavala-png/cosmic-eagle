@@ -10,6 +10,8 @@ import { FormulariosPendientes } from "@/emails/FormulariosPendientes";
 import { RecordatorioEvento } from "@/emails/RecordatorioEvento";
 import { REMINDER_KIND, reminderDue, type ReminderRow, type ReminderSlot } from "./reminders";
 import { DatosFinales } from "@/emails/DatosFinales";
+import { EncuestaExperiencia } from "@/emails/EncuestaExperiencia";
+import { randomBytes } from "node:crypto";
 import { formatTripHours } from "@/lib/trip-fields";
 import { formatDateRangeCompact } from "@/lib/format";
 import { localized } from "@/lib/localized";
@@ -35,14 +37,14 @@ import type { Enums } from "@/lib/supabase/types";
  * una sola fila, y no existe forma de "loguear" a un proceso sin prestarle las
  * credenciales de una persona. Ver `src/lib/supabase/admin.ts`.
  *
- * ## Los cuatro correos que faltan
+ * ## Los correos que faltan
  *
- * `preparation`, `final_details`, `integration` y `feedback` ya son valores del
- * enum y tienen su plazo en `schedule-config.ts`, pero **no se mandan**: los
- * cuatro necesitan contenido que todavia no existe (la ruta `/preparacion`, los
- * campos de logistica de `trips` —direccion, hora, que llevar—, el material de
- * integracion y el formulario de feedback). Agregarlos es escribir una regla
- * mas en `dueEmails()` y su template; el motor no se toca.
+ * `preparation` e `integration` ya son valores del enum y tienen su plazo en
+ * `schedule-config.ts`, pero **no se mandan**: necesitan contenido que todavia
+ * no existe (la ruta `/preparacion` y el material de integracion). Agregarlos
+ * es escribir una regla mas en `dueEmails()` y su template; el motor no se
+ * toca. `feedback` ([9]) sale desde el 16/12 con la encuesta de la
+ * organizacion; `final_details` ([7]) desde el 03/09.
  */
 
 type Kind = Enums<"scheduled_email_kind">;
@@ -129,6 +131,11 @@ type Pending = {
   to: string;
   subject: string;
   react: React.ReactNode;
+  /**
+   * [9] La invitacion a la encuesta: se escribe en `survey_invites` justo antes
+   * de mandar, porque el link del correo ya lleva el token.
+   */
+  invite?: { tripId: string; token: string; locale: "es" | "en" };
 };
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
@@ -156,10 +163,6 @@ function dueEmails(
   const start = parseDate(trip.start_date);
   const daysUntilStart = daysBetween(today, start);
 
-  // Ningun correo de esta tanda tiene sentido con el viaje ya empezado: los que
-  // van despues ([8] integracion, [9] feedback) todavia no existen.
-  if (daysUntilStart < 0) return [];
-
   const yaEnviado = new Set((app.scheduled_email_log ?? []).map((r) => r.kind));
   const nombre = app.full_name.split(" ")[0];
   // Idioma de la persona (`applications.locale`): texto, fechas, nombre del
@@ -174,6 +177,45 @@ function dueEmails(
     app.payment_status === "paid" ||
     app.payment_status === "deposit_paid" ||
     app.payment_status === "waived";
+
+  // ---------------------------------------------------------------------
+  // [9] Encuesta de experiencia (pedido de la organizacion del 16/12)
+  //
+  // La unica regla posterior al viaje. Le llega a quien tenia el cupo
+  // reservado, `FEEDBACK_DAYS` despues del ultimo dia y dentro de una ventana
+  // corta (ver `FEEDBACK_WINDOW_DAYS`).
+  // ---------------------------------------------------------------------
+  const daysSinceEnd = daysBetween(parseDate(trip.end_date), today);
+  if (daysSinceEnd > 0) {
+    if (
+      !yaEnviado.has("feedback") &&
+      pago &&
+      daysSinceEnd >= SCHEDULE.FEEDBACK_DAYS &&
+      daysSinceEnd <= SCHEDULE.FEEDBACK_DAYS + SCHEDULE.FEEDBACK_WINDOW_DAYS
+    ) {
+      const token = randomBytes(24).toString("base64url");
+      const ruta = locale === "en" ? "/en/survey" : "/encuesta";
+      due.push({
+        applicationId: app.id,
+        kind: "feedback",
+        to: app.email,
+        subject: fill(copyFor("encuesta", copies.encuesta, locale).subject, { viaje: titulo, nombre }),
+        react: EncuestaExperiencia({
+          locale,
+          copy: copies.encuesta,
+          nombre,
+          viaje: titulo,
+          url: `${SITE_URL}${ruta}/${token}`,
+        }),
+        invite: { tripId: app.trip_id, token, locale },
+      });
+    }
+    return due;
+  }
+
+  // Los correos de aca abajo son todos previos al viaje: con el viaje ya
+  // empezado no tienen sentido.
+  if (daysUntilStart < 0) return due;
 
   // ---------------------------------------------------------------------
   // Recordatorios antes del evento (10 y 2 días por defecto, configurables en
@@ -340,6 +382,10 @@ export async function runScheduledEmails(): Promise<
   }
 
   const today = todayUTC();
+  const feedbackCutoff = new Date(today);
+  feedbackCutoff.setUTCDate(
+    feedbackCutoff.getUTCDate() - SCHEDULE.FEEDBACK_DAYS - SCHEDULE.FEEDBACK_WINDOW_DAYS
+  );
 
   // Una sola consulta con los hijos que hacen falta para decidir: el formulario
   // de salud (si llego) y el registro de lo ya enviado. Traer el log aca evita
@@ -360,7 +406,9 @@ export async function runScheduledEmails(): Promise<
     // descarta la fila padre y el `.gte` de abajo no filtra nada.
     // El resto de las condiciones se resuelve en JS: son decenas de filas, y las
     // reglas mezclan fechas derivadas con hijos, que en SQL serian tres vistas.
-    .gte("trips.start_date", today.toISOString().slice(0, 10));
+    // Hasta donde mira para atras lo decide la encuesta [9], la unica regla
+    // posterior al viaje. Las previas se cortan en `dueEmails`.
+    .gte("trips.end_date", feedbackCutoff.toISOString().slice(0, 10));
 
   if (error) {
     return {
@@ -397,6 +445,27 @@ export async function runScheduledEmails(): Promise<
   for (const [index, mail] of pending.slice(0, MAX_SENDS_PER_RUN).entries()) {
     // Secuencial y espaciado: Resend corta a ~2 pedidos por segundo.
     if (index > 0) await new Promise((r) => setTimeout(r, SEND_INTERVAL_MS));
+
+    // [9] La invitacion va antes que el correo: un link que llega sin su fila
+    // daria 404. Si un envio anterior no salio (Resend sin configurar), el
+    // upsert le cambia el token y el link viejo, que nadie recibio, muere.
+    if (mail.invite) {
+      const { error: inviteError } = await supabase.from("survey_invites").upsert(
+        {
+          application_id: mail.applicationId,
+          trip_id: mail.invite.tripId,
+          token: mail.invite.token,
+          locale: mail.invite.locale,
+        },
+        { onConflict: "application_id" }
+      );
+      if (inviteError) {
+        // Sin fila en el log: se reintenta en la corrida siguiente.
+        console.error(`[cron/emails] invitacion a la encuesta: ${inviteError.message}`);
+        run.failed += 1;
+        continue;
+      }
+    }
 
     const result = await sendEmail({
       to: mail.to,

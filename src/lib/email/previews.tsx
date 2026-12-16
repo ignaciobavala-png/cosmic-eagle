@@ -10,6 +10,7 @@ import { PagoRegistrado } from "@/emails/PagoRegistrado";
 import { RecordatorioSaldo } from "@/emails/RecordatorioSaldo";
 import { FormulariosPendientes } from "@/emails/FormulariosPendientes";
 import { DatosFinales } from "@/emails/DatosFinales";
+import { EncuestaExperiencia } from "@/emails/EncuestaExperiencia";
 import { MensajeEquipo } from "@/emails/MensajeEquipo";
 import { CRM_TEMPLATE_NUEVAS_FECHAS } from "@/lib/email/crm-templates";
 import type { CopyOverrides } from "@/lib/email/templates";
@@ -157,6 +158,18 @@ export const PREVIEWS: Record<
         queLlevar: "Ropa cómoda\nUna manta\nBotella de agua\nTu intención escrita",
         llegadas: "Llegada 10:30\nSalida 21:30",
         url: ENLACE,
+      }),
+  },
+  encuesta: {
+    titulo: "[9] Encuesta de experiencia",
+    template: "encuesta",
+    el: (copy, locale = "es") =>
+      EncuestaExperiencia({
+        copy,
+        locale,
+        nombre: base.nombre,
+        viaje: VIAJE,
+        url: "https://cosmiceaglejourney.com/encuesta/ejemplo",
       }),
   },
 };

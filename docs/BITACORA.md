@@ -3701,3 +3701,94 @@ entrada»), la frase grande del manifiesto, `WordSequence` y todo lo decorativo
   palabras arrancan en opacidad 0 y llegan a 1 al entrar en pantalla; el relato
   apaga el blanco y enciende el botón con el scroll; 0 párrafos ocultos en
   «Nuestro propósito» y en /nosotros; 0 errores de consola.
+
+### 2026-12-16 — Encuesta de experiencia como correo [9]
+
+Pedido de la organización: «podemos sumar esta encuesta al fin de las
+comunicaciones, post experiencia». Llegó como `Cosmic_Eagle_Encuesta.docx`
+(copiado a `docs/entregas/2026-12-16-encuesta/`): siete preguntas, seis
+cerradas y una abierta, y el encabezado dice que es **anónima**.
+
+- **Es el [9] «Tu mirada»**, que ya tenía enum (`feedback`) y plazo
+  (`FEEDBACK_DAYS` = 8 días después del último día). Faltaba el formulario.
+- **Anónima de verdad** (migración `20261216120000_experience_survey.sql`): dos
+  tablas que no se tocan. `survey_invites` (una por solicitud, con el token del
+  link y `used_at`) y `survey_responses` (sólo `trip_id` + respuestas, sin
+  usuario ni solicitud ni token). Las une `submit_survey(token, …)`,
+  `security definer`: marca la invitación usada e inserta la respuesta. Nadie
+  tiene INSERT directo; el token evita que sea un buzón abierto (una respuesta
+  por invitación). La lectura de antes de responder es `survey_invite(token)`.
+- **Página `/encuesta/[token]`** (`/en/survey/[token]`), sin sesión, con el
+  look del embudo. Texto **literal** de la organización en `src/lib/survey.ts`;
+  el inglés es traducción nuestra (pasar a revisar). «Ninguno.» se guarda como
+  arreglo vacío y desmarca el resto; «No tenía intenciones específicas» como
+  `intentions = null`. Las preguntas 1 a 6 son obligatorias.
+- **Correo `EncuestaExperiencia`**, editable en `/admin/correos` (clave
+  `encuesta`). Texto del [9] de Sofía con una frase cambiada por la del
+  encabezado de la encuesta.
+- **Cron**: la regla [9] es la única posterior al viaje. Le llega a quien tenía
+  el cupo reservado (pagado, seña o sin cargo), entre 8 y 15 días después del
+  último día (`FEEDBACK_WINDOW_DAYS` = 7, inventado: sin ventana, al activarse
+  le habría llegado a todo el que viajó en el año). La consulta pasó a filtrar
+  por `end_date >= hoy − 15` y las reglas previas cortan en `dueEmails`. La
+  invitación se escribe (upsert) antes de mandar el correo.
+- **Panel `/admin/encuestas`** (grupo Comunicación): promedios, % que
+  recomienda, % primerizos, ranking de qué mejorar y comentarios, filtrable por
+  experiencia. Sin nombres, a propósito.
+- **Fuera**: la pregunta de autorización de testimonio que sugería Sofía no
+  está (choca con el anonimato).
+
+### 2026-12-16 — El relato de la home, fijo (pedido de la organización)
+
+Pedido: la animación de entrada de la home, «la que va marcando las palabras»,
+no va más animada. Es `ScrollStory` (`#relato`): el tramo de 350vh con el texto
+pegado en pantalla, el blanco que se apagaba dejando las frases clave y las
+frases viajando al centro antes del botón.
+
+- **Ahora siempre se dibuja lo que antes salía con `prefers-reduced-motion`**:
+  los párrafos con las frases clave en oro (serif) y el botón abajo, en una
+  sección de alto natural. Se fue el motor (medición de offsets,
+  `useSectionProgress`, `TravellingKeyword`, `useThreshold`); queda en git en
+  `94d0088`. Sigue siendo client component sólo por el botón (sesión + aviso).
+- **Cuerpo**: ya no sigue al alto de pantalla (`min(1.9vw, 3.1vh)` existía por
+  el sticky que recortaba); queda `clamp(1rem, 1.9vw, 1.375rem)`.
+- **Se va el error de hidratación** que arrastraba la home (el árbol cambiaba
+  con `useReducedMotion`).
+- **Queda animada**: la frase manifiesto de arriba (`MotionReveal`) y el
+  zoom/video del hero.
+- Verificado con `next start` en Chromium, 1440×900 y 390×844, sin reduced
+  motion: la sección mide 653/705px, 0 elementos con opacidad distinta de 1,
+  0 errores de consola. Capturas de `capturas-sitio` actualizadas (una sola
+  toma del relato en vez de dos).
+
+### 2026-12-16 — Dashboard «Retiros» y velo de los desplegables del navbar
+
+- **Dashboard** (`/admin`): «Viajes» → «Retiros» en los links de «Próximas
+  experiencias» y en el detalle de «Experiencias activas». «Próximo viaje»
+  queda: abarca los dos tipos.
+- **Desplegables del navbar**, pedido de la organización («un poco más de
+  opacidad en el sombreado, que no se transparente tanto con el fondo»). El
+  fondo de `nav-dropdown-veil` ya era opaco: transparentaba la **máscara**,
+  llena sólo en el tercio central y hasta el 38% del alto. Ahora llena entre el
+  16 y el 84% del ancho y hasta el 72% del alto (mismo borde que se disuelve),
+  velo vertical algo más denso y `backdrop-filter` de `blur(10px)
+  brightness(0.62)` a `blur(14px) brightness(0.45)`. Comparado con capturas
+  antes/después en `next start`, 1440, desplegable de Nosotros sobre el hero.
+
+### 2026-12-16 — Asistente: retoma la charla abierta y ventana más chica
+
+Ver `docs/IA.md` (sección del 16/12). El historial sí se guardaba; lo que se
+perdía era la charla abierta al salir del panel. Ahora se recuerda su id en el
+navegador y se trae de la base al volver. Ventana de 400×640 a 352×512px.
+Sin probar en el browser (faltan las credenciales del admin de prueba).
+
+### 2026-12-16 — Aviso a la organización por cada respuesta de la encuesta
+
+Pedido: «que le llegue un mail a la org, "Tal persona contestó la encuesta"».
+**Choca con la encuesta**, que la propia organización presenta como anónima.
+Decidido con Ignacio: **aviso sin nombre**. Correo interno
+`EncuestaRespondida` a `ORG_NOTIFY_EMAIL` (default booking@), desde
+`submitSurvey` con `after()` para no demorar la respuesta: experiencia, las
+cinco respuestas cerradas, qué mejorar, el comentario y botón a
+`/admin/encuestas`. Si alguna vez quieren el nombre, la encuesta deja de ser
+anónima y hay que sacar «es anónima» del texto de ellas y del correo [9].

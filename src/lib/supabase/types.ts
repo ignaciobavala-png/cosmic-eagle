@@ -1041,6 +1041,75 @@ export type Database = {
         }
         Relationships: []
       }
+      survey_invites: {
+        Row: {
+          application_id: string
+          created_at: string
+          locale: string
+          token: string
+          trip_id: string
+          used_at: string | null
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          locale?: string
+          token: string
+          trip_id: string
+          used_at?: string | null
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          locale?: string
+          token?: string
+          trip_id?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
+      survey_responses: {
+        Row: {
+          comment: string | null
+          created_at: string
+          first_time: boolean
+          id: string
+          improvements: string[]
+          intentions: number | null
+          locale: string
+          recommend: boolean
+          safety: number
+          satisfaction: number
+          trip_id: string | null
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          first_time: boolean
+          id?: string
+          improvements?: string[]
+          intentions?: number | null
+          locale?: string
+          recommend: boolean
+          safety: number
+          satisfaction: number
+          trip_id?: string | null
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          first_time?: boolean
+          id?: string
+          improvements?: string[]
+          intentions?: number | null
+          locale?: string
+          recommend?: boolean
+          safety?: number
+          satisfaction?: number
+          trip_id?: string | null
+        }
+        Relationships: []
+      }
       testimonials: {
         Row: {
           author_location: string | null
@@ -1312,6 +1381,28 @@ export type Database = {
         }[]
       }
       redeem_access_code: { Args: { p_code: string }; Returns: string }
+      survey_invite: {
+        Args: { p_token: string }
+        Returns: {
+          trip_title: string
+          trip_title_en: string | null
+          locale: string
+          answered: boolean
+        }[]
+      }
+      submit_survey: {
+        Args: {
+          p_token: string
+          p_first_time: boolean
+          p_satisfaction: number
+          p_intentions: number | null
+          p_safety: number
+          p_recommend: boolean
+          p_improvements: string[]
+          p_comment: string | null
+        }
+        Returns: string
+      }
       shared_material: {
         Args: { p_token: string }
         Returns: {

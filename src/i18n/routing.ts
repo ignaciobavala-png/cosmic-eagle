@@ -49,6 +49,7 @@ export const routing = defineRouting({
     },
     "/compartido/[token]": { es: "/compartido/[token]", en: "/shared/[token]" },
     "/material/[token]": "/material/[token]",
+    "/encuesta/[token]": { es: "/encuesta/[token]", en: "/survey/[token]" },
   },
 });
 

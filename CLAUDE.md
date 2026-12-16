@@ -74,7 +74,7 @@ recibe `copy`. Sin filas, el correo sale como siempre.
 
 **Correos.** Dos canales que se confunden fácil: los de *auth* los manda Supabase
 por SMTP, los de la *app* salen por el SDK de Resend (`docs/EMAIL.md`). Vamos
-**11 de las 15 comunicaciones** del embudo de Sofía (`docs/COMUNICACIONES.md`).
+**12 de las 15 comunicaciones** del embudo de Sofía (`docs/COMUNICACIONES.md`).
 Los disparados por botón salen de un server action; los que dispara el calendario
 los manda el cron de `/api/cron/emails` (13:00 UTC), con `scheduled_email_log`
 como registro de "no remandar". **Los correos salen de verdad desde el 30/09**:
@@ -228,8 +228,10 @@ azul, oro champagne, glassmorphism. Todos los tokens en `@theme` dentro de
   viewport.
 - **Los párrafos no tienen scroll reveal** (regla de la organización, 11/12):
   cargan fijos. `Reveal` y compañía quedan como envoltorios estáticos. Lo que
-  conserva animación (el relato y la frase de entrada de la home,
-  `WordSequence`) usa `MotionReveal`; no envolver un párrafo con eso.
+  conserva animación (la frase de entrada de la home, `WordSequence`) usa
+  `MotionReveal`; no envolver un párrafo con eso. **El relato de la home
+  (`ScrollStory`) también quedó fijo el 16/12**, a pedido de la organización
+  (el motor de scroll está en git, commit `94d0088`).
 - **Entre una sección y otra el corte es recto, nunca un degradé** (regla de
   la organización, 08/10): `PageHero` ya no tiene `fadeTo` ni máscara al pie.
 - Los degradés azules van **rectos**, de `#05125A` a `#0079B3` (navbar y footer),
@@ -336,8 +338,8 @@ Cada una costó una sesión. Están desarrolladas en `docs/BITACORA.md`.
   devuelve `false` en el servidor, el HTML sale con `opacity:0` y React avisa que
   *no va a parchear* ese atributo — el contenido queda invisible para siempre. La
   preferencia sólo cambia la **transición** (duración cero). Es la causa del bug
-  que dejó el sitio entero invisible el 03/09, y la home todavía arrastra un
-  error de hidratación por lo mismo en `ScrollStory`.
+  que dejó el sitio entero invisible el 03/09. (El error de hidratación que la
+  home arrastraba por lo mismo en `ScrollStory` se fue el 16/12, al dejarlo fijo.)
 - **Chrome headless trae `reduce` por defecto**: un test que quiere ver la
   animación necesita `reducedMotion: "no-preference"` explícito.
 - Una sección de `100svh` con `overflow-hidden` **recorta sin avisar** en
@@ -456,8 +458,9 @@ veces en el mismo archivo y el cambio se cuela donde no va.
   corregir el copy de `/cuenta/recuperar` mientras tanto. **Ojo: "Confirm email"
   del dashboard tiene que seguir desactivado** o el registro se rompe en el acto.
 
-- Las 4 comunicaciones que faltan ([6] preparación, [7] logística completa,
-  [8] integración, [9] feedback): ya tienen enum y plazo, les falta contenido.
+- Las comunicaciones que faltan ([6] preparación, [8] integración): ya tienen
+  enum y plazo, les falta contenido. [9] sale desde el 16/12 (encuesta anónima,
+  `/encuesta/[token]`, respuestas en `/admin/encuestas`).
 - `/preparacion`, que con las primitivas ya construidas es composición pura.
 - El **Manual Evolutivo** de la biblioteca (tres etapas de contenido, no tres
   niveles de acceso) y el rediseño tipo Netflix de `/contenidos` que muestra el

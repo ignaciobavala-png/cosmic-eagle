@@ -111,4 +111,14 @@ export const EN_DEFAULTS: Record<string, Record<string, string>> = {
     button: "See all the details",
     closing: "If you have any questions before you arrive, write to us. We look forward to seeing you.",
   },
+  encuesta: {
+    subject: "We would love to hear from you",
+    preview: "A short anonymous survey about {viaje}",
+    title: "We would love to hear from you",
+    p1: "Now that a few days have passed, we would love to hear your view on what you experienced at **{viaje}**.",
+    p2: "What you share helps us take better care of this space and of those who come after. This short survey is anonymous and will take no more than one or two minutes to answer.",
+    button: "Share my experience",
+    closing:
+      "If you would rather tell us in writing or talk it through, just reply to this email. That helps us a lot too.\nThank you for your honesty.",
+  },
 };

@@ -611,6 +611,46 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       },
     ],
   },
+  {
+    // El texto es el [9] de Sofía (docs/COMUNICACIONES.md), con la frase de
+    // "pocas preguntas" cambiada por la del encabezado de la encuesta de la
+    // organización (16/12): la de Sofía era para preguntas abiertas.
+    key: "encuesta",
+    code: "[9]",
+    label: "Encuesta de experiencia",
+    when: "Automático (cron diario): unos días después de terminada la experiencia, a quien tenía el cupo reservado.",
+    vars: [V.nombre, V.viaje],
+    fields: [
+      { key: "subject", label: "Asunto", default: "Nos gustaría escucharte" },
+      {
+        key: "preview",
+        label: "Vista previa en la bandeja",
+        default: "Una breve encuesta anónima sobre {viaje}",
+      },
+      { key: "title", label: "Título", default: "Nos gustaría escucharte" },
+      {
+        key: "p1",
+        label: "Párrafo 1",
+        multiline: true,
+        default: "Ahora que han pasado unos días, nos gustaría escuchar tu mirada sobre lo vivido en **{viaje}**.",
+      },
+      {
+        key: "p2",
+        label: "Párrafo 2",
+        multiline: true,
+        default:
+          "Lo que nos cuentes nos ayuda a cuidar mejor este espacio y a quienes vengan después. Esta breve encuesta es anónima y no te tomará más de uno o dos minutos en responder.",
+      },
+      { key: "button", label: "Botón", default: "Compartir mi experiencia" },
+      {
+        key: "closing",
+        label: "Cierre",
+        multiline: true,
+        default:
+          "Si prefieres contárnoslo por escrito o conversarlo, responde este correo. También nos sirve, y mucho.\nGracias por tu honestidad.",
+      },
+    ],
+  },
 ];
 
 export function getTemplateDef(key: string): TemplateDef | undefined {

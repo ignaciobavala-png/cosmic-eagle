@@ -65,6 +65,7 @@ const GROUPS: { title: string; links: NavLink[] }[] = [
       { href: "/admin/ia", label: "Asistente" },
       { href: "/admin/material", label: "Envío material" },
       { href: "/admin/correos", label: "Mailing" },
+      { href: "/admin/encuestas", label: "Encuestas" },
     ],
   },
   {

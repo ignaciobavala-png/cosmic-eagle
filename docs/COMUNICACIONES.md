@@ -278,6 +278,17 @@ Dos caminos según lo que elija la persona.
 **Es la fuente de la tabla `testimonials`**, que hoy tiene sembrados los tres de
 `home` y los otros dos juegos vacíos esperando contenido.
 
+> **16/12 — reemplazado por la encuesta de la organización**
+> (`docs/entregas/2026-12-16-encuesta/`): siete preguntas, casi todas cerradas,
+> y **anónima**. Las sugeridas de arriba quedan como referencia. El correo usa el
+> texto de Sofía con una frase cambiada ("Son pocas preguntas…" → "Esta breve
+> encuesta es anónima…", del encabezado de la encuesta). Como es anónima **no
+> pregunta por la autorización de testimonio** (la 6 de Sofía): si la quieren,
+> va por otro lado. Detalle técnico en la bitácora del 16/12.
+> Cada respuesta dispara un **aviso interno sin nombre** a la organización
+> (`EncuestaRespondida`): pidieron «Tal persona contestó», y se resolvió sin
+> nombre para no romper el anonimato.
+
 ### EN CUALQUIER MOMENTO
 
 #### [C1] Mensaje recibido
@@ -353,7 +364,7 @@ interna, que es el otro canal y no se confunde con este).
 | [6] | Comienza tu preparación | ❌ falta `/preparacion` (el motor de envíos ya está) |
 | [7] | Datos finales | ✅ `DatosFinales`, por el cron (03/09). No sale si el viaje no tiene dirección ni lista cargada |
 | [8] | Material de integración | ❌ falta el material |
-| [9] | Tu mirada | ❌ falta el formulario de feedback |
+| [9] | Tu mirada | ✅ `EncuestaExperiencia` + `/encuesta/[token]`, por el cron (16/12). Las preguntas son las de la encuesta que mandó la organización, no las sugeridas abajo |
 
 Lo que falta **no es escribir diez templates**. Son cinco piezas de sistema:
 

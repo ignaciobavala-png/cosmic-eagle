@@ -21,6 +21,7 @@ import "server-only";
  * | `FINAL_DETAILS_DAYS` | su sugerencia: 3 a 5 | sugerido |
  * | `INTEGRATION_DAYS` | su sugerencia: 1 a 2 | sugerido |
  * | `FEEDBACK_DAYS` | su sugerencia: 7 a 10 | sugerido |
+ * | `FEEDBACK_WINDOW_DAYS` | ninguna | inventado |
  */
 export const SCHEDULE = {
   /** [3B] Dias antes del viaje en que vence el saldo. */
@@ -50,8 +51,15 @@ export const SCHEDULE = {
   /** [8] Dias despues del cierre para el material de integracion. */
   INTEGRATION_DAYS: 2,
 
-  /** [9] Dias despues del cierre para pedir el feedback. */
+  /** [9] Dias despues del cierre para pedir el feedback (la encuesta). */
   FEEDBACK_DAYS: 8,
+
+  /**
+   * [9] Cuantos dias despues de `FEEDBACK_DAYS` se sigue intentando. Pasado eso
+   * no sale: sin esta ventana, el dia que se activo la regla (16/12) le habria
+   * llegado la encuesta a todo el que viajo en el ano.
+   */
+  FEEDBACK_WINDOW_DAYS: 7,
 } as const;
 
 /**
