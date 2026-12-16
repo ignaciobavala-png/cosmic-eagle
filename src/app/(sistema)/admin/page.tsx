@@ -105,7 +105,7 @@ export default async function AdminDashboardPage() {
       href: TRIP_TYPES.retiro.adminPath,
       label: "Experiencias activas",
       value: (openRetiros ?? 0) + (openCeremonias ?? 0),
-      hint: `${openRetiros ?? 0} de ${totalRetiros ?? 0} viajes · ${openCeremonias ?? 0} de ${totalCeremonias ?? 0} sesiones`,
+      hint: `${openRetiros ?? 0} de ${totalRetiros ?? 0} retiros · ${openCeremonias ?? 0} de ${totalCeremonias ?? 0} sesiones`,
       icon: Compass,
     },
     {
@@ -247,7 +247,7 @@ export default async function AdminDashboardPage() {
                 href={TRIP_TYPES.retiro.adminPath}
                 className="text-xs text-secondary hover:underline"
               >
-                Viajes
+                Retiros
               </Link>
               <Link
                 href={TRIP_TYPES.ceremonia.adminPath}
