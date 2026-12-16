@@ -356,3 +356,23 @@ El sitio está en dos idiomas y `localized()` cae al español cuando la columna
 - **Sin probar de punta a punta**: en local no hay `DEEPSEEK_API_KEY`, así que el
   asistente responde 503. `tsc` y lint limpios. Falta probarlo en producción
   con los dos audios de Preparación e Integración.
+
+## La charla abierta sobrevive a salir del panel, y ventana más chica (16/12)
+
+- **Pedido explícito de la organización**: «se borra todo apenas dejo esa
+  página». El guardado en `ai_conversations` funcionaba (en producción había
+  conversaciones suyas del 01/12 al 16/12), pero el asistente arrancaba siempre
+  en una charla nueva y vacía: lo guardado sólo se veía yendo a «Historial».
+- **Ahora** `ChatInterface` recuerda en `localStorage`
+  (`cej:ia:conversacion-actual`) **sólo el id** de la charla abierta y, al
+  montar, trae sus mensajes de la base. Los mensajes no se guardan en el
+  navegador. «Nueva conversación» y elegir otra del historial cambian el id
+  recordado. Si la persona escribe antes de que termine la carga, gana lo que
+  escribió (`touched`).
+- Límite conocido: un turno que se corta a mitad (cerrar la pestaña mientras
+  responde) no llega a `onFinish` y ese último intercambio no se guarda.
+- **Ventana** en escritorio: de 25rem × hasta 40rem a 22rem × hasta 32rem
+  (pedido de la organización: tapaba el dashboard). En celular sigue a pantalla
+  completa.
+- **Sin verificar en el browser**: no estaban las credenciales del admin de
+  prueba (`~/Escritorio/account/cosmic-eagle-acces.txt` no existe).

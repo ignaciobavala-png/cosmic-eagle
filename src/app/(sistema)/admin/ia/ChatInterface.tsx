@@ -268,6 +268,34 @@ export const SUGERENCIAS_IA = SUGERENCIAS;
  * `pagina` es la ruta donde esta la persona: el servidor la usa para explicar
  * ESA pantalla. `active` enfoca el cuadro cuando la burbuja se abre.
  */
+/**
+ * La charla abierta sobrevive a salir del panel (pedido explícito de la
+ * organización, 16/12: "se borra todo apenas dejo esa página").
+ *
+ * Las conversaciones ya se guardaban en `ai_conversations` al terminar cada
+ * turno (lo hace `/api/ia/chat`), pero el asistente arrancaba siempre en una
+ * charla nueva y vacía: lo guardado sólo aparecía yendo a «Historial». Ahora el
+ * navegador recuerda CUÁL era la charla abierta (sólo el id, en
+ * `localStorage`) y al volver la trae de la base. Los mensajes viven en la
+ * base, no en el navegador: se ven igual desde otra computadora vía Historial.
+ * «Nueva conversación» es lo único que la cambia por una vacía.
+ */
+const CURRENT_KEY = "cej:ia:conversacion-actual";
+
+function rememberConversation(id: string) {
+  try {
+    localStorage.setItem(CURRENT_KEY, id);
+  } catch {}
+}
+
+function rememberedConversation(): string | null {
+  try {
+    return localStorage.getItem(CURRENT_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function ChatInterface({
   variant = "page",
   pagina,
@@ -314,22 +342,63 @@ export function ChatInterface({
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
   });
 
+  // Se marca al primer gesto (enviar, retomar, empezar otra): la charla que se
+  // restaura al montar no pisa nada de eso.
+  const touched = useRef(false);
+
   // Retomar una conversacion guardada: se cargan sus mensajes tal cual quedaron.
   function loadConversation(id: string, saved: UIMessage[]) {
+    touched.current = true;
     stop();
     clearError();
     setInput("");
     setMessages(saved);
     setConversationId(id);
+    rememberConversation(id);
   }
 
   function newConversation() {
+    touched.current = true;
     stop();
     clearError();
     setMessages([]);
     setInput("");
-    setConversationId(crypto.randomUUID());
+    const id = crypto.randomUUID();
+    setConversationId(id);
+    rememberConversation(id);
   }
+
+  // Al montar: si había una charla abierta, se retoma desde la base. Si no
+  // existe (se borró, o nunca llegó a guardarse un turno) queda la vacía y se
+  // recuerda su id. Corre una sola vez: el resto de los cambios de charla pasa
+  // por `loadConversation` y `newConversation`.
+  useEffect(() => {
+    const saved = rememberedConversation();
+    if (!saved) {
+      rememberConversation(bodyRef.current.conversationId);
+      return;
+    }
+    let cancelled = false;
+    createClient()
+      .from("ai_conversations")
+      .select("messages")
+      .eq("id", saved)
+      .maybeSingle()
+      .then(({ data }) => {
+        // Si mientras cargaba ya se escribió o se eligió otra charla, gana eso.
+        if (cancelled || touched.current) return;
+        if (data && Array.isArray(data.messages)) {
+          setMessages(data.messages as unknown as UIMessage[]);
+          setConversationId(saved);
+        } else {
+          rememberConversation(bodyRef.current.conversationId);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // El servidor contesta con `{ error }` (tope diario, mensaje largo…): se muestra tal cual.
   const errorText = (() => {
@@ -373,6 +442,7 @@ export function ChatInterface({
     );
     const value = [text.trim(), ...lineas].filter(Boolean).join("\n");
     if (!value || busy || adj.subiendo) return;
+    touched.current = true;
     if (error) clearError();
     sendMessage({ text: value });
     setInput("");

@@ -195,7 +195,7 @@ export function AssistantBubble() {
         aria-label="Asistente"
         aria-hidden={!open}
         inert={!open}
-        className={`fixed z-[60] flex flex-col overflow-hidden bg-surface-container-low shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 motion-reduce:transition-none inset-0 sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(40rem,calc(100dvh-9.5rem))] sm:w-[25rem] sm:rounded-2xl sm:border sm:border-primary-fixed-dim/30 ${
+        className={`fixed z-[60] flex flex-col overflow-hidden bg-surface-container-low shadow-2xl shadow-black/50 transition-[opacity,transform] duration-200 motion-reduce:transition-none inset-0 sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(32rem,calc(100dvh-9.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-primary-fixed-dim/30 ${
           open ? "translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-3 opacity-0"
         }`}
       >
