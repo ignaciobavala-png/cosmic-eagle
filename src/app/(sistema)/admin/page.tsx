@@ -141,9 +141,9 @@ export default async function AdminDashboardPage() {
       href: upcomingTrips?.[0]
         ? tripAdminPath(upcomingTrips[0].type)
         : TRIP_TYPES.retiro.adminPath,
-      label: "Próximo viaje",
+      label: "Próxima experiencia",
       value: upcomingTrips?.[0] ? formatDate(upcomingTrips[0].start_date) : "—",
-      hint: upcomingTrips?.[0]?.title ?? "sin viajes programados",
+      hint: upcomingTrips?.[0]?.title ?? "sin experiencias programadas",
       icon: CalendarCheck2,
       isText: true,
     },
