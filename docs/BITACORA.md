@@ -3792,3 +3792,9 @@ Decidido con Ignacio: **aviso sin nombre**. Correo interno
 cinco respuestas cerradas, qué mejorar, el comentario y botón a
 `/admin/encuestas`. Si alguna vez quieren el nombre, la encuesta deja de ser
 anónima y hay que sacar «es anónima» del texto de ellas y del correo [9].
+- **Migración aplicada en producción** el 16/12 por MCP. Prueba de humo en una
+  transacción revertida: invitación encontrada, primera respuesta `ok`, segunda
+  `used`, comentario recortado; `anon` sin SELECT/INSERT sobre
+  `survey_responses`, sólo EXECUTE de las funciones. Advisors: los avisos nuevos
+  (funciones `security definer` ejecutables por anon, `survey_invites` sin
+  policies) son intencionales, mismo patrón que `shared_material`.
