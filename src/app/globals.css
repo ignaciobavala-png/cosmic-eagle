@@ -367,31 +367,27 @@
   z-index: -1;
   pointer-events: none;
   /* 16/12, pedido de la organización: "un poco más de opacidad en el
-     sombreado, que no se transparente tanto con el fondo". El fondo ya era
-     opaco; lo que transparentaba era la MÁSCARA, que lo dejaba lleno sólo en
-     el tercio central (34–66%) y hasta el 38% del alto. Ahora va lleno entre
-     el 16 y el 84% del ancho y hasta el 72% del alto, con el mismo borde que
-     se disuelve; y el desenfoque de atrás oscurece más (0.62 → 0.45). */
+     sombreado, que no se transparente tanto con el fondo". La transparencia
+     venía de la MÁSCARA (dos degradés lineales cruzados, llenos sólo en el
+     tercio central). Un primer intento la ensanchó y quedó una sombra
+     CUADRADA, demasiado bruta. Ahora la máscara es una ELIPSE: no tiene
+     esquinas, se disuelve pareja hacia los cuatro lados, y su centro lleno es
+     más grande que el tercio de antes. El desenfoque de atrás oscurece apenas
+     más que el original (0.62 → 0.52). */
   background-image:
     linear-gradient(
       180deg,
-      rgba(5, 18, 90, 0.12) 0%,
-      rgba(5, 18, 90, 0.42) 62%,
-      rgba(5, 18, 90, 0.6) 100%
+      rgba(5, 18, 90, 0.06) 0%,
+      rgba(5, 18, 90, 0.38) 62%,
+      rgba(5, 18, 90, 0.55) 100%
     ),
     linear-gradient(to right, #05125a 0%, #0079b3 100%);
   background-attachment: local, fixed;
   background-size: auto, 100vw 100%;
-  backdrop-filter: blur(14px) brightness(0.45);
-  -webkit-backdrop-filter: blur(14px) brightness(0.45);
-  -webkit-mask-image:
-    linear-gradient(180deg, #000 72%, transparent 100%),
-    linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  mask-image:
-    linear-gradient(180deg, #000 72%, transparent 100%),
-    linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  backdrop-filter: blur(12px) brightness(0.52);
+  -webkit-backdrop-filter: blur(12px) brightness(0.52);
+  -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 40%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 58% at 50% 40%, #000 52%, transparent 100%);
 }
 
 /* Sobre fondo claro el velo se desvanece y el dorado se queda sin contraste.

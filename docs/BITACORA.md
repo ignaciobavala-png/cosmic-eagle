@@ -3798,3 +3798,13 @@ anónima y hay que sacar «es anónima» del texto de ellas y del correo [9].
   `survey_responses`, sólo EXECUTE de las funciones. Advisors: los avisos nuevos
   (funciones `security definer` ejecutables por anon, `survey_invites` sin
   policies) son intencionales, mismo patrón que `shared_material`.
+
+### 2026-12-16 — Velo de los desplegables, segunda vuelta
+
+La primera versión (máscara rectangular ensanchada al 16–84% × 72%) quedó como
+una **sombra cuadrada, bruta** (Ignacio). Ahora la máscara es un
+`radial-gradient` elíptico (`ellipse 50% 58% at 50% 40%, #000 52%,
+transparent`): sin esquinas, se disuelve pareja hacia los cuatro lados y su
+centro lleno es mayor que el tercio original. `backdrop-filter` en
+`blur(12px) brightness(0.52)` (original 10px/0.62). Comparado en `next start`,
+1440, sobre el hero de /nosotros y sobre las bandas azules de la home.
