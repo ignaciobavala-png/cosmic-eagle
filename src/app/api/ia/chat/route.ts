@@ -2,6 +2,7 @@ import { createAgentUIStreamResponse } from "ai";
 import { createClient } from "@/lib/supabase/server";
 import { buildAgent } from "@/lib/ia/agent";
 import { cleanPagina } from "@/lib/ia/panel-guide";
+import { cargarMemorias } from "@/lib/ia/memory-tools";
 
 /**
  * Chat del agente del panel. El rol sale de LA SESION, en el servidor: nunca de
@@ -82,11 +83,15 @@ export async function POST(request: Request) {
     tool: "chat",
   });
 
+  // Lo que el equipo le pidió recordar entre conversaciones (`ai_memories`).
+  const memorias = await cargarMemorias({ supabase });
+
   const agent = buildAgent({
     supabase,
     userId: user.id,
     conversationId,
     pagina: cleanPagina(body.pagina),
+    memorias,
   });
 
   const pagina = cleanPagina(body.pagina);

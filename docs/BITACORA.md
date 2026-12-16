@@ -3808,3 +3808,11 @@ transparent`): sin esquinas, se disuelve pareja hacia los cuatro lados y su
 centro lleno es mayor que el tercio original. `backdrop-filter` en
 `blur(12px) brightness(0.52)` (original 10px/0.62). Comparado en `next start`,
 1440, sobre el hero de /nosotros y sobre las bandas azules de la home.
+
+### 2026-12-16 — El asistente recuerda entre conversaciones
+
+Pedido de la organización. Tabla `ai_memories` (notas cortas del equipo, sólo
+admins), cargadas en las instrucciones de cada charla; herramientas `recordar` y
+`olvidar` sin tarjeta de aprobación. Guarda sólo cuando se lo piden. Detalle en
+`docs/IA.md` (sección del 16/12). Migración `20261216150000_ai_memories.sql`.
+- **Migración aplicada en producción** el 16/12 por MCP: anon sin acceso, authenticated sin UPDATE, 3 policies de admin.

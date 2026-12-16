@@ -182,11 +182,30 @@ function resumenArgs(input: unknown): string {
   return parts.length ? ` (${parts.join(", ")})` : "";
 }
 
+/** La memoria no se "consulta": se guarda o se borra (16/12). [en curso, hecho, falló] */
+const ACCIONES: Record<string, [string, string, string]> = {
+  recordar: ["Guardando en la memoria", "Guardó en la memoria", "No pudo guardar en la memoria"],
+  olvidar: ["Borrando de la memoria", "Borró de la memoria", "No pudo borrar de la memoria"],
+};
+
 export function ToolLine({ part }: { part: { type: string; state?: string; input?: unknown } }) {
   const name = part.type.replace(/^tool-/, "");
   const label = HERRAMIENTAS[name] ?? name;
   const done = part.state === "output-available";
   const failed = part.state === "output-error";
+  const accion = ACCIONES[name];
+  if (accion) {
+    const nota = (part.input as { nota?: unknown } | undefined)?.nota;
+    return (
+      <p className="flex items-start gap-2 text-xs text-on-surface-variant">
+        <span aria-hidden>{failed ? "✕" : done ? "✓" : "…"}</span>
+        <span>
+          {failed ? accion[2] : done ? accion[1] : accion[0]}
+          {typeof nota === "string" && <span className="opacity-70">: «{nota}»</span>}
+        </span>
+      </p>
+    );
+  }
   return (
     <p className="flex items-start gap-2 text-xs text-on-surface-variant">
       {done || failed ? (

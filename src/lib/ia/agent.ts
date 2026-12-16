@@ -9,6 +9,7 @@ import { buildGuideTools } from "./guide-tools";
 import { buildContentTools } from "./content-tools";
 import { buildAccessApprovals, buildAccessTools } from "./access-tools";
 import { buildFileApprovals, buildFileTools } from "./file-tools";
+import { buildMemoryTools, memoriasParaPrompt, type Memoria } from "./memory-tools";
 
 /**
  * El agente del panel (/admin/ia). Se arma POR REQUEST con el cliente de la
@@ -28,7 +29,7 @@ export const MODEL_ID = "deepseek-flash";
 /** Tope de pasos por mensaje: cada paso es una llamada paga al modelo. */
 const MAX_STEPS = 8;
 
-function instructions(pagina: string | null) {
+function instructions(pagina: string | null, memorias: Memoria[]) {
   const hoy = new Date().toLocaleDateString("es-AR", {
     weekday: "long",
     day: "numeric",
@@ -67,17 +68,21 @@ Reglas:
 - Para saber QUÉ DICE un contenido o qué piensa la organización sobre un tema (doctrina, preparación, integración, nutrición, testimonios, etc.): usá \`buscar_en_contenidos\` para encontrar dónde se habla de eso y \`leer_articulo\` para leer el texto completo cuando haga falta. Citá el título del artículo en el que te basás. No resumas de memoria ni inventes lo que "dice" un artículo: si no lo leíste, leelo. Para preguntas de cómo se ve o qué hay en cada página pública, usá \`consultar_guia\` (tema «Mapa del sitio público») y \`listar_textos_sitio\`.
 - Cuando listes cosas, usá listas cortas y andá a lo que se preguntó; no vuelques todos los campos.
 
-${guiaParaPrompt(pagina)}`;
+${guiaParaPrompt(pagina)}
+
+${memoriasParaPrompt(memorias)}`;
 }
 
-export function buildAgent(ctx: Parameters<typeof buildReadTools>[0] & { pagina?: string | null }) {
+export function buildAgent(
+  ctx: Parameters<typeof buildReadTools>[0] & { pagina?: string | null; memorias?: Memoria[] }
+) {
   // Tokens del turno: se suman por paso y se anotan una vez al terminar.
   let inputTokens = 0;
   let outputTokens = 0;
 
   return new ToolLoopAgent({
     model: deepSeek(MODEL_ID),
-    instructions: instructions(ctx.pagina ?? null),
+    instructions: instructions(ctx.pagina ?? null, ctx.memorias ?? []),
     tools: {
       ...buildReadTools(ctx),
       ...buildExtraReadTools(ctx),
@@ -87,6 +92,7 @@ export function buildAgent(ctx: Parameters<typeof buildReadTools>[0] & { pagina?
       ...buildEditTools(ctx),
       ...buildAccessTools(ctx),
       ...buildFileTools(ctx),
+      ...buildMemoryTools(ctx),
     },
     toolApproval: {
       enviar_correo_equipo: "user-approval",

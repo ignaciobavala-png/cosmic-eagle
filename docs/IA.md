@@ -376,3 +376,27 @@ El sitio está en dos idiomas y `localized()` cae al español cuando la columna
   completa.
 - **Sin verificar en el browser**: no estaban las credenciales del admin de
   prueba (`~/Escritorio/account/cosmic-eagle-acces.txt` no existe).
+
+## Memoria entre conversaciones (16/12)
+
+Pedido de la organización: que el asistente recuerde entre conversaciones (no
+sólo retomar la charla). `src/lib/ia/memory-tools.ts` + tabla `ai_memories`
+(migración `20261216150000`).
+
+- **Notas del EQUIPO**, no de una persona: lo que le enseña Estela lo sabe
+  cuando le escribe Sofía. Cada nota guarda quién la dejó (`created_by`).
+  RLS: sólo admins, SELECT/INSERT/DELETE (no se editan: corregir = olvidar +
+  recordar).
+- **Se cargan en cada request** (`cargarMemorias` en `/api/ia/chat`) y van al
+  final de las instrucciones con sus reglas: guardar sólo si lo piden o después
+  de preguntar, nada sensible, nada que ya está en el sistema (las herramientas
+  ganan sobre una nota vieja).
+- **Herramientas `recordar(nota)` y `olvidar(id)`, sin tarjeta de aprobación**
+  (no tocan nada visible y una tarjeta por cada "acordate" es fricción). Se
+  anotan en `ai_agent_log` como `write`. En el chat se ven como «Guardó en la
+  memoria: «…»».
+- **Tope de 80 notas** (`MAX_MEMORIAS`): todas viajan en cada mensaje y se pagan
+  en tokens. Llena, `recordar` pide olvidar alguna.
+- Para ver qué recuerda: preguntarle «¿qué recordás?». No hay pantalla propia.
+- Si la tabla no existe (migración sin aplicar), el asistente anda igual: sin
+  notas, y `recordar` devuelve el error.
