@@ -3816,3 +3816,10 @@ admins), cargadas en las instrucciones de cada charla; herramientas `recordar` y
 `olvidar` sin tarjeta de aprobación. Guarda sólo cuando se lo piden. Detalle en
 `docs/IA.md` (sección del 16/12). Migración `20261216150000_ai_memories.sql`.
 - **Migración aplicada en producción** el 16/12 por MCP: anon sin acceso, authenticated sin UPDATE, 3 policies de admin.
+
+### 2026-12-17 — Preguntas frecuentes sin espacio entre párrafos
+
+Pedido de la organización: el aire entre un párrafo y otro de cada respuesta
+sobraba. Era el `space-y-4` de `FaqList`, no el texto (los `\n\n` de
+`home-faqs.ts` siguen partiendo los párrafos). Vale para las dos listas: la de
+la home (ES y EN) y la de `/faqs`.

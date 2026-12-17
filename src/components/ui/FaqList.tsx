@@ -40,6 +40,9 @@ const TONES = {
  * articulos —linea en blanco = parrafo— y salen como TEXTO dentro de <p>: no
  * hay sanitizador en el proyecto, asi que aceptar HTML del formulario seria un
  * XSS almacenado.
+ *
+ * Los parrafos van pegados, sin espacio entre uno y otro (pedido de la
+ * organizacion, 17/12): cada uno arranca en su renglon y nada mas.
  */
 export function FaqList({
   faqs,
@@ -69,7 +72,7 @@ export function FaqList({
                 <span className={`absolute top-0 left-1/2 h-full w-px -translate-x-1/2 ${t.cross}`} />
               </span>
             </summary>
-            <div className={`space-y-4 pb-6 text-body-md leading-relaxed ${t.answer}`}>
+            <div className={`pb-6 text-body-md leading-relaxed ${t.answer}`}>
               {faq.answer
                 .replace(/\r\n/g, "\n")
                 .split(/\n{2,}/)
