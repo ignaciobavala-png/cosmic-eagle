@@ -3883,3 +3883,12 @@ Del chat de Sofía (18/12) y un reclamo de la organización.
   se ponga blanco y negro»): fuera el `grayscale` y el velo negro; la portada
   queda en color con `saturate-[0.55] brightness-[0.88]`. Siguen la píldora
   «Finalizado», el botón de contorno y la tarjeta que no se levanta.
+
+### 2026-12-20 — El desplegable deja de ser una caja literal
+
+La caja del 18/12 se leía demasiado «cuadrada». Fuera el `border` de cuatro
+lados de `nav-dropdown-veil`: el marco se sugiere. Arriba el filete del que
+cuelga el menú (igual que antes); abajo un filete espejo, más tenue, con un
+rombo chico; a los costados dos hilos de 1px (capas de fondo) que se encienden
+en el centro y se apagan antes de las esquinas. Ninguna línea toca una
+esquina. `pb` del `ul` 10 → 16px por el rombo. Mirado en dev a 1440.

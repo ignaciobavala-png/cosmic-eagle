@@ -344,7 +344,7 @@ export function Header() {
                           medido: el panel llegaba a y=234 y el texto terminaba
                           en y=180. El hover igual sube por los ancestros, asi
                           que el `group-hover` del `li` sigue funcionando. */}
-                      <ul className="pointer-events-none relative isolate mt-1.5 w-[18rem] px-[18px] pb-[10px] pt-[14px] transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
+                      <ul className="pointer-events-none relative isolate mt-1.5 w-[18rem] px-[18px] pb-[16px] pt-[14px] transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
                         {/* El velo va como elemento propio y no como fondo del
                             `ul` porque necesita salirse de su caja (`-bottom-10`)
                             y quedar DETRAS del texto. El `isolate` del padre lo
@@ -373,6 +373,17 @@ export function Header() {
                             el atajo del desplegable. Por eso `span` y no
                             `Link` con `preventDefault`: asi tampoco se puede
                             abrir en pestaña nueva ni copiar el link. */}
+                        {/* El espejo del de arriba: cierra el menú sin
+                            dibujar la base de una caja (ver
+                            `nav-dropdown-veil`). */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(to_right,transparent,#f9d78f_38%,#f9d78f_62%,transparent)] opacity-70"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-0 left-1/2 h-[5px] w-[5px] -translate-x-1/2 translate-y-1/2 rotate-45 bg-primary-container"
+                        />
                         {link.children.map((child, i, todos) => {
                           const locked =
                             link.childrenRequireAuth && signedIn === false;
