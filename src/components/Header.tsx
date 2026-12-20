@@ -286,10 +286,10 @@ export function Header() {
                       izquierdo del panel y el menu quedaba varios tonos mas
                       oscuro que la barra de la que cuelga (medido el 10/09:
                       el navbar en (2,69,134) contra el panel en (5,30,101)).
-                      Por eso el ancho `w-[21rem]` y el `-ml-[10.5rem]` van
+                      Por eso el ancho `w-[18rem]` y el `-ml-[9rem]` van
                       juntos: si cambia uno, cambia el otro. */}
                   {link.children && (
-                    <div className="pointer-events-none invisible absolute left-1/2 top-full z-50 -ml-[10.5rem] pt-2 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <div className="pointer-events-none invisible absolute left-1/2 top-full z-50 -ml-[9rem] pt-2 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                       {/* El puente entre el link y el primer item: son 30px
                           muertos (los 8 del `pt-2` de este wrapper mas los 22
                           del `pt` de la lista) que el puntero cruza al bajar y
@@ -301,7 +301,14 @@ export function Header() {
                         aria-hidden="true"
                         className="pointer-events-auto absolute inset-x-0 top-0 h-[30px]"
                       />
-                      {/* El panel dejo de ser una caja (pedido de la clienta,
+                      {/* **Desde el 18/12 vuelve a ser una caja**, con un
+                          filete dorado fino de borde (pedido de Sofía, después
+                          de tres vueltas de velo difuminado; ver
+                          `nav-dropdown-veil` en globals.css). Lo que sigue es
+                          la historia de por qué fue velo. El margen ancho y el
+                          `pb` grande que pedía la máscara ya no hacen falta.
+
+                          El panel dejo de ser una caja (pedido de la clienta,
                           10/09: "seguimos viendo un cuadrado"). Ya no lleva
                           borde, ni radio, ni sombra, ni fondo propio: lo que lo
                           sostiene es el filete dorado del que cuelga y un velo
@@ -337,7 +344,7 @@ export function Header() {
                           medido: el panel llegaba a y=234 y el texto terminaba
                           en y=180. El hover igual sube por los ancestros, asi
                           que el `group-hover` del `li` sigue funcionando. */}
-                      <ul className="pointer-events-none relative isolate mt-1.5 w-[21rem] px-[18px] pb-[54px] pt-[22px] transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
+                      <ul className="pointer-events-none relative isolate mt-1.5 w-[18rem] px-[18px] pb-[10px] pt-[14px] transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
                         {/* El velo va como elemento propio y no como fondo del
                             `ul` porque necesita salirse de su caja (`-bottom-10`)
                             y quedar DETRAS del texto. El `isolate` del padre lo

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -131,12 +131,42 @@ export function ContentLibrary({
     if (value) url.searchParams.set("categoria", value);
     else url.searchParams.delete("categoria");
     window.history.pushState(null, "", url.toString());
-    // La vista nueva arranca donde arrancaba la anterior: sin esto, quien
-    // toca una tarjeta de abajo cae en la mitad de la lista del tema.
-    requestAnimationFrame(() => {
-      rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    // El scroll lo hace el efecto de abajo, que ve el cambio de `active`.
   }
+
+  /**
+   * **Cada cambio de tema lleva a la biblioteca, venga de donde venga**
+   * (reclamo de la organización, 20/12: «apretás Preparación e Integración en
+   * el desplegable y vuelve arriba»). Los temas del navbar son `Link` de Next,
+   * y Next sube al principio de la página al navegar: el tema cambiaba, pero
+   * debajo del hero, fuera de la vista. Mismo caso al llegar desde otra
+   * página con `?categoria=`. Va en un efecto (corre después del scroll de
+   * Next, que es de la fase de commit) y con doble `rAF` para que la grilla
+   * nueva ya esté dibujada. Sin tema y en la primera carga no se mueve: una
+   * visita común a /contenidos arranca en el hero.
+   */
+  // El tema para el que ya se bajó (`undefined` = todavía ninguno). Se anota
+  // al bajar de verdad, no al programarlo: el doble efecto de StrictMode
+  // cancela el primer `rAF` y el segundo tiene que volver a intentarlo.
+  const scrolledFor = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (scrolledFor.current === undefined && !active) {
+      scrolledFor.current = null;
+      return;
+    }
+    if (scrolledFor.current === active) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        scrolledFor.current = active;
+        rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [active]);
 
   function openText(slug: string) {
     if (!active) return;

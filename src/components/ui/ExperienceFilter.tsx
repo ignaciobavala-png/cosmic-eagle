@@ -97,11 +97,15 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
 
   // **Una experiencia que ya pasó se apaga, no se rotula** (pedido de la
   // organización, 02/12: mostrar las anteriores para que las nuevas no queden
-  // solas, "sin mucha cartelería"). La portada pasa a blanco y negro, la
-  // tarjeta lleva un velo negro y no se levanta al pasar el mouse, y el botón baja de
-  // dorado lleno a contorno: sigue llevando al detalle, que ya dice que
-  // finalizó y no deja postular. La única palabra es la píldora de
-  // "Finalizado" que ya existía.
+  // solas, "sin mucha cartelería"). La tarjeta no se levanta al pasar el
+  // mouse y el botón baja de dorado lleno a contorno: sigue llevando al
+  // detalle, que ya dice que finalizó y no deja postular. La única palabra es
+  // la píldora de "Finalizado" que ya existía.
+  //
+  // **Sin blanco y negro ni velo negro desde el 18/12** (pedido de Sofía:
+  // «buscar una alternativa a que no se ponga blanco y negro»). La portada
+  // queda en color, con la saturación a la mitad y un poco más oscura: se lee
+  // como «ya pasó» sin volverse gris, y la tarjeta crema queda limpia.
   const past = estado === "completed";
 
   // Sin letra blanca adentro de la tarjeta (pedido de la organización, 08/10):
@@ -115,22 +119,11 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
           : "shadow-[0_8px_24px_rgba(0,0,0,0.15)] hover:-translate-y-2 hover:shadow-[0_12px_40px_rgba(0,0,0,0.25)]"
       }`}
     >
-      {/* El apagado es un velo NEGRO encima de la tarjeta, no `opacity`
-          (pedido de Ignacio, 02/12): con opacidad se transparentaba el dorado
-          de la cartelera y la tarjeta quedaba marroncita. Al pasar el mouse
-          se aclara un poco. `pointer-events-none` para que el botón siga
-          funcionando debajo. */}
-      {past && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-black/35 transition-colors duration-300 group-hover:bg-black/20"
-        />
-      )}
       <TripCover
         tripId={trip.id}
         imageUrl={trip.image_url}
         variant="strip"
-        className={past ? "grayscale" : ""}
+        className={past ? "saturate-[0.55] brightness-[0.88]" : ""}
       >
         {status && (
           <span className="absolute right-3 top-3 rounded-full bg-[#05125a]/85 px-3 py-1 text-label-sm uppercase text-[#f9d78f] backdrop-blur-md">

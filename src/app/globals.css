@@ -363,31 +363,24 @@
    para desvanecer. */
 @utility nav-dropdown-veil {
   position: absolute;
-  inset: 0 0 -10px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* 16/12, pedido de la organización: "un poco más de opacidad en el
-     sombreado, que no se transparente tanto con el fondo". La transparencia
-     venía de la MÁSCARA (dos degradés lineales cruzados, llenos sólo en el
-     tercio central). Un primer intento la ensanchó y quedó una sombra
-     CUADRADA, demasiado bruta. Ahora la máscara es una ELIPSE: no tiene
-     esquinas, se disuelve pareja hacia los cuatro lados, y su centro lleno es
-     más grande que el tercio de antes. El desenfoque de atrás oscurece apenas
-     más que el original (0.62 → 0.52). */
+  /* 18/12, pedido de Sofía: «sigue viéndose malito este difuminado, probemos
+     una caja con líneas finas en el borde». Tres vueltas de velo difuminado
+     (máscara de degradés cruzados, rectangular ensanchada, elipse del 16/12)
+     y ninguna convenció: el panel vuelve a ser una CAJA, con un filete dorado
+     fino alrededor y sin máscara. Se conservan el fondo que continúa el
+     degradé del navbar (`fixed`, por eso nada de transform en los ancestros:
+     ver Header) y el desenfoque de atrás, que separa el menú de la página. */
   background-image:
-    linear-gradient(
-      180deg,
-      rgba(5, 18, 90, 0.06) 0%,
-      rgba(5, 18, 90, 0.38) 62%,
-      rgba(5, 18, 90, 0.55) 100%
-    ),
+    linear-gradient(rgba(5, 18, 90, 0.35), rgba(5, 18, 90, 0.35)),
     linear-gradient(to right, #05125a 0%, #0079b3 100%);
   background-attachment: local, fixed;
   background-size: auto, 100vw 100%;
+  border: 1px solid rgba(249, 215, 143, 0.45);
   backdrop-filter: blur(12px) brightness(0.52);
   -webkit-backdrop-filter: blur(12px) brightness(0.52);
-  -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 40%, #000 52%, transparent 100%);
-  mask-image: radial-gradient(ellipse 50% 58% at 50% 40%, #000 52%, transparent 100%);
 }
 
 /* Sobre fondo claro el velo se desvanece y el dorado se queda sin contraste.

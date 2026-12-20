@@ -3860,3 +3860,26 @@ lint.
   recordatorios y el `cuando` de Datos finales usan el rango siempre.
 - §8 Portadas por contenido: no es código (cada artículo ya tiene `cover_url`;
   31 de 34 están vacíos y caen al globo). Es cotizar 31 imágenes.
+
+### 2026-12-20 — Desplegable de Contenidos, caja del navbar y experiencias pasadas
+
+Del chat de Sofía (18/12) y un reclamo de la organización.
+
+- **«Apretás Preparación e Integración y vuelve arriba»**: los temas del
+  desplegable son `Link` de Next, que al navegar sube al principio de la
+  página; el tema cambiaba, pero debajo del hero. `ContentLibrary` ahora baja
+  a la biblioteca en un efecto sobre el tema activo (después del scroll de
+  Next, doble `rAF`), también al llegar desde otra página con `?categoria=`.
+  Una visita sin tema arranca en el hero. El tema ya bajado se anota en una
+  ref al bajar de verdad, por el doble efecto de StrictMode. Sin verificar en
+  el browser (`/contenidos` pide sesión).
+- **Desplegables del navbar: vuelven a ser una caja** («probemos una caja con
+  líneas finas en el borde»). `nav-dropdown-veil` sin máscara, `inset: 0` y
+  filete dorado al 45%; se quedan el fondo `fixed` que continúa el navbar y el
+  desenfoque. Ancho 21rem → 18rem (`-ml-[9rem]`, van juntos) y sin el `pb` de
+  54px que pedía la máscara. Medido en dev a 1440: entra «Preparación &
+  Integración» con candado en un renglón.
+- **Experiencias pasadas sin blanco y negro** («buscar una alternativa a que no
+  se ponga blanco y negro»): fuera el `grayscale` y el velo negro; la portada
+  queda en color con `saturate-[0.55] brightness-[0.88]`. Siguen la píldora
+  «Finalizado», el botón de contorno y la tarjeta que no se levanta.
