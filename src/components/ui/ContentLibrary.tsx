@@ -77,7 +77,7 @@ export function ContentLibrary({
 }: {
   categories: LibraryCategory[];
   articles: LibraryArticle[];
-  /** Video «Viajeras chilenas»: va arriba de los testimonios de texto. */
+  /** Video de testimonios: va arriba de los testimonios de texto. */
   testimonialsVideo?: string;
 }) {
   const t = useTranslations("Contenidos");
@@ -313,7 +313,8 @@ export function ContentLibrary({
 }
 
 /**
- * El video «Viajeras chilenas», arriba de los testimonios de texto (pedido de
+ * El video de testimonios (era «Viajeras chilenas»; sin título desde el
+ * 20/12), arriba de los testimonios de texto (pedido de
  * la organización, 05/11). El link que se comparte es el del tema con ancla,
  * no el .mp4 suelto: quien lo recibe cae en el video con el sitio alrededor.
  */
@@ -331,7 +332,7 @@ function TestimonialsVideo({ src }: { src: string }) {
     const touch = window.matchMedia("(pointer: coarse)").matches;
     if (touch && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: t("library.videoTitle"), url: link });
+        await navigator.share({ url: link });
         return;
       } catch (error) {
         // Cerrar el menú sin elegir no es un fallo.
@@ -361,18 +362,15 @@ function TestimonialsVideo({ src }: { src: string }) {
       id="viajeras-chilenas"
       className="mx-auto mt-10 max-w-3xl scroll-mt-[calc(var(--navbar-h)+2rem)]"
     >
-      <div className="mx-auto w-fit max-w-full text-center">
-        <h3 className="font-display text-headline-md text-[#05125a] text-balance">
-          {t("library.videoTitle")}
-        </h3>
-        <TitleRule tone="blue" align="center" className="mt-3" />
-      </div>
+      {/* Sin título desde el 20/12: la organización pidió sacar «Viajeras
+          chilenas». El ancla `#viajeras-chilenas` se queda porque ya hay
+          links compartidos que apuntan ahí. */}
       <video
         src={`${src}#t=0.1`}
         controls
         playsInline
         preload="metadata"
-        className="mt-6 aspect-video w-full rounded-2xl border border-[#f9d78f] bg-[#05125a] shadow-[0_18px_50px_-24px_rgba(5,18,90,0.6)]"
+        className="aspect-video w-full rounded-2xl border border-[#f9d78f] bg-[#05125a] shadow-[0_18px_50px_-24px_rgba(5,18,90,0.6)]"
       />
       <div className="mt-4 flex justify-center">
         <button

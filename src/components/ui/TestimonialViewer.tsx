@@ -116,9 +116,13 @@ export function TestimonialViewer({
             <motion.figure
               key={t.id}
               lang={lang}
-              initial={reduced ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? { opacity: 1 } : { opacity: 0, y: -12 }}
+              // Sólo opacidad, sin `y` (correcciones de la organización,
+              // 18/12, §6): en el iPad, Safari dejaba pintado un resto del
+              // testimonio que entraba 12px más abajo y «Leer testimonio
+              // completo» se veía dos veces, uno encima del otro.
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: reduced ? 1 : 0 }}
               transition={{ duration: reduced ? 0 : 0.45 }}
               className="w-full"
             >

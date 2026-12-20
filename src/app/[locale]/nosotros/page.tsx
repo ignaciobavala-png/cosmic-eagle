@@ -193,7 +193,7 @@ export default async function NosotrosPage({
                 caia a 4,44:1, abajo del minimo. */}
             {/* Texto reemplazado a pedido de la organización (23/09): declara
                 para qué existe Cosmic Eagle Journey, mismo copy que la home. */}
-            <div className="space-y-6 text-body-md leading-relaxed text-[#05125a] text-left [&_strong]:font-semibold [&_strong]:text-[#05125a]">
+            <div className="space-y-6 text-body-md md:text-body-lg leading-relaxed text-[#05125a] text-left [&_strong]:font-semibold [&_strong]:text-[#05125a]">
               <RevealItem y={14} duration={0.8} delay={0.15}>
               <p>
                 {t.rich("purpose.p1", {
@@ -335,7 +335,7 @@ export default async function NosotrosPage({
                 sus capacidades" y "capas más profundas de conocimiento", en
                 negrita y sin cambiar de tipografía — el mismo tratamiento que
                 los de "Nuestro propósito". */}
-            <div className="space-y-6 text-body-md leading-relaxed text-[#05125a] text-left [&_strong]:font-bold [&_strong]:text-[#05125a]">
+            <div className="space-y-6 text-body-md md:text-body-lg leading-relaxed text-[#05125a] text-left [&_strong]:font-bold [&_strong]:text-[#05125a]">
               <RevealItem y={14} duration={0.8} delay={0.15}>
               <p>
                 {t.rich("enfoque.p1", {
@@ -421,7 +421,7 @@ export default async function NosotrosPage({
               </RevealItem>
               <TitleRule align="center" grow className="mt-3 mb-6" />
             </div>
-            <div className="space-y-6 text-body-md leading-relaxed text-left">
+            <div className="space-y-6 text-body-md md:text-body-lg leading-relaxed text-left">
               <RevealItem y={14} duration={0.8} delay={0.15}>
                 <p className="whitespace-pre-line">{estela("p1")}</p>
               </RevealItem>

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CTA_TONES } from "./CtaLink";
+import { ctaClassName } from "./CtaLink";
 import { TitleRule } from "./TitleRule";
 
 /**
@@ -46,9 +46,13 @@ export function useExperienceFilter(): FilterValue {
   return tipo === "ceremonia" || tipo === "retiro" ? tipo : "todas";
 }
 
-const CHIP =
-  "inline-flex items-center rounded-full border-[1.5px] px-5 py-2 text-label-sm uppercase transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms]";
-
+/**
+ * **Un solo botón en toda la página** (reclamo de la organización, 20/12: había
+ * tres — los filtros en píldora Montserrat, el «Ver más» subrayado y el dorado
+ * de la tarjeta en Goudy). Todo sale de `ctaClassName`: el filtro elegido es
+ * el dorado lleno de la tarjeta (`goldSolid`), los otros y el «Ver más» el
+ * contorno dorado. Misma forma, misma letra, mismo tamaño.
+ */
 type Block = "sesiones" | "retiros";
 
 export function ExperienceIntro() {
@@ -92,11 +96,7 @@ export function ExperienceIntro() {
               type="button"
               onClick={() => choose(option)}
               aria-pressed={active}
-              className={`${CHIP} ${
-                active
-                  ? "border-primary-container bg-primary-container text-[#05125a]"
-                  : `hover:scale-[1.04] ${CTA_TONES.gold}`
-              }`}
+              className={ctaClassName(active ? "goldSolid" : "gold")}
             >
               {t(`filter.${FILTER_KEY[option]}`)}
             </button>
@@ -104,12 +104,16 @@ export function ExperienceIntro() {
         })}
       </div>
 
+      {/* Debajo de los botones, el alto de un párrafo de cinco renglones
+          (~130px) en tablet y escritorio, en las dos vistas (correcciones de
+          la organización, 18/12, §2 y §3). En el teléfono, la mitad: ahí lo
+          que importa es que las opciones y el texto se vean enseguida. */}
       {only ? (
-        <div className="mx-auto mt-12 max-w-narrative">
+        <div className="mx-auto mt-16 max-w-narrative md:mt-32">
           <IntroBlock block={only} />
         </div>
       ) : (
-        <div className="mx-auto mt-12 grid max-w-5xl gap-12 md:grid-cols-2 md:gap-16">
+        <div className="mx-auto mt-16 grid max-w-5xl gap-12 md:mt-32 md:grid-cols-2 md:gap-16">
           {(["sesiones", "retiros"] as const).map((block) => (
             <IntroSummary
               key={block}
@@ -152,13 +156,17 @@ function IntroSummary({
       <p className="mt-5 text-body-md leading-relaxed text-pretty text-primary">
         {first}
       </p>
-      <button
-        type="button"
-        onClick={onMore}
-        className="mt-auto self-start pt-4 text-label-sm uppercase tracking-[0.08em] text-primary-container underline decoration-primary-container/40 underline-offset-4 transition-colors hover:decoration-primary-container"
-      >
-        {more}
-      </button>
+      {/* El `mt-auto` va en un envoltorio: en el botón competiría con las
+          utilidades de `ctaClassName` (la trampa del orden de la hoja). */}
+      <div className="mt-auto self-start pt-6">
+        <button
+          type="button"
+          onClick={onMore}
+          className={ctaClassName("gold")}
+        >
+          {more}
+        </button>
+      </div>
     </div>
   );
 }
@@ -170,7 +178,9 @@ function IntroBlock({ block }: { block: Block }) {
 
   return (
     <div>
-      <p className="text-center font-display text-lead italic text-primary-fixed-dim">
+      {/* Más grande desde el 18/12 (§4): de `lead` (20px) a 24px en el
+          teléfono y 32px desde tablet. */}
+      <p className="text-center font-display text-headline-md italic text-primary-fixed-dim md:text-headline-lg">
         {t("subtitle")}
       </p>
       {/* Los párrafos corren en columnas (pedido de Ignacio, 02/12): el
@@ -180,7 +190,7 @@ function IntroBlock({ block }: { block: Block }) {
           una terminaba varios renglones antes que las otras, con un hueco a
           la vista. El margen va entre párrafos y no al pie del último, que
           desbalanceaba igual. En el teléfono es una sola columna. */}
-      <div className="mt-5 gap-10 text-body-md leading-relaxed text-pretty text-primary md:columns-2 lg:columns-3 [&>p+p]:mt-4">
+      <div className="mt-8 gap-10 text-body-md leading-relaxed text-pretty text-primary md:columns-2 lg:columns-3 [&>p+p]:mt-4">
         {paragraphs.map((paragraph, i) => (
           <p key={i}>{paragraph}</p>
         ))}

@@ -266,6 +266,10 @@ decide el recorte de una portada**), `ArticleBody`, `LegalPage`, `AuthScreen`,
 `GateModal` + `ExperienceGate`, `BackgroundMedia`, `Reveal` / `RevealItem` /
 `RevealLine`, `CtaLink` (variantes `solid`, `ghost`, `pill`, `outline`, `glass`).
 
+**Un solo botón**: `CtaLink`, y para un `<button>` las mismas clases con
+`ctaClassName(tone, size)`. Un botón con clases propias es como quedaron tres
+tipos en /viajes (20/12).
+
 `Reveal` existe para que una sección con scroll reveal siga siendo Server
 Component: acota el `"use client"` al wrapper.
 

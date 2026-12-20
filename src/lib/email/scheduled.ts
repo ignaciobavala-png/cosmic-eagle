@@ -13,7 +13,7 @@ import { DatosFinales } from "@/emails/DatosFinales";
 import { EncuestaExperiencia } from "@/emails/EncuestaExperiencia";
 import { randomBytes } from "node:crypto";
 import { formatTripHours } from "@/lib/trip-fields";
-import { formatDateRangeCompact } from "@/lib/format";
+import { formatDateRangeCompact, emailTripDates } from "@/lib/format";
 import { localized } from "@/lib/localized";
 import type { Enums } from "@/lib/supabase/types";
 
@@ -170,7 +170,10 @@ function dueEmails(
   const locale: "es" | "en" = app.locale === "en" ? "en" : "es";
   const prefix = locale === "en" ? "/en" : "";
   const titulo = localized(locale, trip.title, trip.title_en);
-  const fechas = formatDateRangeCompact(trip.start_date, trip.end_date, locale);
+  // `fechas` va entre paréntesis junto al nombre: vacía si el nombre ya trae
+  // la fecha. `cuando` (Datos finales) la dice sola, así que va siempre.
+  const rango = formatDateRangeCompact(trip.start_date, trip.end_date, locale);
+  const fechas = emailTripDates(titulo, trip.start_date, trip.end_date, locale);
   const due: Pending[] = [];
 
   const pago =
@@ -228,7 +231,9 @@ function dueEmails(
     if (!kind || !r.enabled || yaEnviado.has(kind)) continue;
     if (!reminderDue(daysUntilStart, r.days_before)) continue;
 
-    const vars = { nombre, viaje: titulo, fechas, dias: daysUntilStart };
+    // Los recordatorios usan {fechas} en una frase propia, no entre paréntesis
+    // junto al nombre: ahí va siempre el rango.
+    const vars = { nombre, viaje: titulo, fechas: rango, dias: daysUntilStart };
     // El texto sale en el idioma de la persona; si en inglés no está cargado,
     // cae al castellano (mejor un recordatorio en otro idioma que ninguno).
     const en = locale === "en" && r.subject_en?.trim() && r.body_en?.trim();
@@ -275,7 +280,7 @@ function dueEmails(
         copy: copies.datos,
         nombre,
         viaje: titulo,
-        cuando: hora ? `${fechas}, de ${hora}` : fechas,
+        cuando: hora ? `${rango}, de ${hora}` : rango,
         donde: trip.address,
         queLlevar: trip.packing_list,
         llegadas: trip.arrival_notes,

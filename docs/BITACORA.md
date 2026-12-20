@@ -3823,3 +3823,40 @@ Pedido de la organización: el aire entre un párrafo y otro de cada respuesta
 sobraba. Era el `space-y-4` de `FaqList`, no el texto (los `\n\n` de
 `home-faqs.ts` siguen partiendo los párrafos). Vale para las dos listas: la de
 la home (ES y EN) y la de `/faqs`.
+
+### 2026-12-20 — Correcciones de la organización del 18/12 + botones de /viajes
+
+Documento en `docs/entregas/2026-12-18-correcciones-org/` (8 puntos, con
+capturas del iPad). **Nada verificado en el browser**: `/viajes`, el detalle y
+`/contenidos` piden sesión y `.env.local` no tiene `E2E_ADMIN_*`. Pasaron tsc y
+lint.
+
+- **Tres tipos de botón en /viajes** (reclamo aparte de la org). La regla del
+  15/09 («un solo botón») vivía en `CtaLink`, pero los filtros (24/09) y el
+  «Ver más» (02/12) se armaron con clases propias y nunca la heredaron. Ahora
+  `ctaClassName(tone, size)` sale de `CtaLink` y la usan los `<button>`: filtro
+  elegido `goldSolid`, el resto y «Ver más» contorno `gold`. **Un botón nuevo
+  con forma propia es el mismo error otra vez.**
+- **«Viajeras chilenas» fuera** (pedido de la org): sin título ni filete sobre
+  el video de Testimonios, sin `videoTitle` en los mensajes, y el slot de
+  multimedia se llama «Video de testimonios». El ancla `#viajeras-chilenas` se
+  queda: hay links compartidos.
+- §1 Propósito, Enfoque (y Estela) a `md:text-body-lg`, como el relato blanco.
+- §2–3 Debajo de los filtros, `md:mt-32` (~ un párrafo de cinco renglones) en
+  las dos vistas. **Interpretado**: §2 también se puede leer como el espacio
+  entre el subtítulo en cursiva y las columnas; ese quedó en 32px (era 20).
+- §4 Subtítulo en cursiva de `lead` a `headline-md` / `md:headline-lg`.
+- §5 **Condiciones con viñetas suben a «Qué incluye»**: `parseTextGroups`
+  (`src/lib/text-groups.ts`) parte el texto en grupos (renglón sin viñeta =
+  título) y cada grupo va en una tarjeta crema. Sin viñetas, las Condiciones
+  siguen abajo del formulario (las de pago de las Sesiones). La línea corta de
+  `includes` de Egipto quedó redundante: que la borren del panel.
+- §6 «Leer testimonio completo» duplicado en el iPad: el código lo dibuja una
+  vez; el fantasma estaba 12px abajo, lo que se movía al entrar. Hipótesis:
+  resto de pintado de Safari. La transición de `TestimonialViewer` quedó sólo
+  en opacidad. **Confirmar en el iPad.**
+- §7 Fecha duplicada en los correos: `emailTripDates` deja `{fechas}` vacío si
+  el nombre ya trae el año de inicio, y `fill` se lleva el paréntesis. Los
+  recordatorios y el `cuando` de Datos finales usan el rango siempre.
+- §8 Portadas por contenido: no es código (cada artículo ya tiene `cover_url`;
+  31 de 34 están vacíos y caen al globo). Es cotizar 31 imágenes.

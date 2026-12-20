@@ -84,6 +84,14 @@ const CTA_SIZES: Record<CtaSize, string> = {
   sm: "border pt-[9px] pb-[7px] px-5",
 };
 
+/**
+ * Las clases del botón, para dibujarlo con un `<button>` (un filtro, un «Ver
+ * más» que no navega) idéntico al link: misma forma, misma letra, mismo hover.
+ */
+export function ctaClassName(tone: CtaTone = "gold", size: CtaSize = "md") {
+  return `inline-flex items-center justify-center gap-2 rounded-full font-display text-label-sm uppercase tracking-[0.038em] transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms] hover:scale-[1.04] ${CTA_SIZES[size]} ${CTA_TONES[tone]}`;
+}
+
 export function CtaLink({
   href,
   children,
@@ -100,7 +108,7 @@ export function CtaLink({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-display text-label-sm uppercase tracking-[0.038em] transition-[color,background-color,border-color,box-shadow,transform] duration-[250ms] hover:scale-[1.04] ${CTA_SIZES[size]} ${CTA_TONES[tone]} ${className}`}
+      className={`${ctaClassName(tone, size)} ${className}`}
     >
       {children}
     </Link>

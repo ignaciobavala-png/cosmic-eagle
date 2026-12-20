@@ -29,6 +29,7 @@ import { getSiteContent } from "@/lib/site-content";
 import { todayUTC } from "@/lib/trip-dates";
 import { parseRoomOptions, type RoomOption } from "@/lib/trip-rooms";
 import { ScreeningForm } from "./solicitar/ScreeningForm";
+import { parseTextGroups } from "@/lib/text-groups";
 import { getSuggestedDiscountCode } from "@/lib/discounts";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -166,6 +167,10 @@ export default async function ViajePage({ params }: Props) {
   // Una sola politica para todas las experiencias (decision del 03/09): vive en
   // /admin/multimedia y no en `trips`. Vacia = la seccion no se dibuja.
   const cancelacion = content("condiciones.cancelacion").trim();
+  // Condiciones con viñetas → grupos que suben a «Qué incluye»; de texto
+  // corrido → se quedan abajo, junto al formulario.
+  const termGroups = parseTextGroups(trip.terms);
+  const termsText = termGroups ? null : trip.terms;
 
   const rooms = parseRoomOptions(trip.room_options);
   const gallery = trip.gallery ?? [];
@@ -437,8 +442,16 @@ export default async function ViajePage({ params }: Props) {
 
             {/* "Qué incluye" es propio del Viaje: en una Sesión de un día no hay
                 alojamiento ni traslados que enumerar, y por eso el formulario
-                del panel ni siquiera muestra el campo. */}
-            {trip.includes && (
+                del panel ni siquiera muestra el campo.
+
+                **Las Condiciones cargadas como listas suben acá** (correcciones
+                de la organización, 18/12, §5): en Egipto cargaron en ese campo
+                «Incluye / No incluye / Antes de inscribirte / Llegada y salida»
+                con viñetas, y quedaba abajo del formulario, en un bloque
+                corrido. Cada grupo va en su tarjeta, «Incluye» y «No incluye»
+                lado a lado. Unas Condiciones de texto corrido (las de pago de
+                las Sesiones) siguen abajo, junto al formulario. */}
+            {(trip.includes || termGroups) && (
               <div>
                 <section className="mt-14">
                   <div className="w-fit">
@@ -447,9 +460,40 @@ export default async function ViajePage({ params }: Props) {
                     </h3>
                     <TitleRule tone="blue" className="mt-3 mb-7" />
                   </div>
-                  <p className="whitespace-pre-line text-body-md leading-relaxed text-[#05125a]">
-                    {trip.includes}
-                  </p>
+                  {trip.includes && (
+                    <p className="whitespace-pre-line text-body-md leading-relaxed text-[#05125a]">
+                      {trip.includes}
+                    </p>
+                  )}
+                  {termGroups && (
+                    <div
+                      className={`grid gap-5 md:grid-cols-2 ${trip.includes ? "mt-7" : ""}`}
+                    >
+                      {termGroups.map((group, i) => (
+                        <div
+                          key={`${group.title}-${i}`}
+                          className="rounded-2xl border border-[#f9d78f] bg-[#fff6eb] px-5 py-5 sm:px-6"
+                        >
+                          {group.title && (
+                            <h4 className="mb-3 text-label-sm uppercase tracking-[0.12em] text-on-primary-container">
+                              {group.title}
+                            </h4>
+                          )}
+                          <ul className="space-y-2 text-body-md leading-snug text-[#05125a]">
+                            {group.items.map((item, j) => (
+                              <li key={j} className="flex gap-3">
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#b3964b]"
+                                />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               </div>
             )}
@@ -537,12 +581,12 @@ export default async function ViajePage({ params }: Props) {
 
             {/* Aporte + condiciones, como el pie del flyer. El cobro no pasa por
                 la web: esto informa, no reserva. */}
-            {(trip.terms || cancelacion) && (
+            {(termsText || cancelacion) && (
               <div>
                 <div className="mt-12 border-t border-primary-container/25 pt-8 text-left">
-                  {trip.terms && (
+                  {termsText && (
                     <p className="whitespace-pre-line text-small leading-relaxed text-white/70">
-                      {trip.terms}
+                      {termsText}
                     </p>
                   )}
                   {cancelacion && (

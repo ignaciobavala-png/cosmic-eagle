@@ -21,6 +21,23 @@ function parseDate(iso: string) {
 }
 
 /**
+ * Las fechas para el `{fechas}` de un correo: vacías si el nombre de la
+ * experiencia ya las trae. La organización escribe la fecha en el nombre desde
+ * el 08/10, y el correo salía «Egipto · 6 al 13 de abril de 2027 (6 - 13 abr
+ * 2027)» (correcciones del 18/12, §7). Se toma como «ya la trae» que el nombre
+ * diga el año en que empieza; la plantilla borra el paréntesis vacío.
+ */
+export function emailTripDates(
+  title: string | null | undefined,
+  startDate: string,
+  endDate: string,
+  locale: FormatLocale = "es"
+) {
+  if (title?.includes(startDate.slice(0, 4))) return "";
+  return formatDateRangeCompact(startDate, endDate, locale);
+}
+
+/**
  * Rango compacto para las tarjetas de viaje: "15 - 20 oct 2024".
  * Si el rango cruza de mes o de año, repite la parte que cambia.
  */

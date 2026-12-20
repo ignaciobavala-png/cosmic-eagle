@@ -12,7 +12,7 @@ import { ComprobanteRecibido } from "@/emails/ComprobanteRecibido";
 import { PAYMENT_SUMMARY_LABELS } from "@/lib/crm";
 import { finalPrice } from "@/lib/discounts";
 import { formatAmount } from "@/lib/format";
-import { formatDateRangeCompact } from "@/lib/format";
+import { emailTripDates } from "@/lib/format";
 import { localized } from "@/lib/localized";
 import { todayUTC } from "@/lib/trip-dates";
 import { dialCodeFor } from "@/lib/phone-countries";
@@ -204,7 +204,7 @@ async function notifyReceived({
       // Fernanda Gómez" suena a carta del banco.
       nombre: nombre.split(" ")[0],
       viaje: title ?? (locale === "en" ? "your trip" : "tu viaje"),
-      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date, locale) : "",
+      fechas: trip ? emailTripDates(title, trip.start_date, trip.end_date, locale) : "",
       url: `${siteUrl}${prefix}/viajes/${tripId}/solicitar`,
     }),
   });

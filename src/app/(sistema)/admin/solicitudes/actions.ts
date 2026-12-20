@@ -13,7 +13,7 @@ import { SolicitudRechazada } from "@/emails/SolicitudRechazada";
 import { SolicitudConversemos } from "@/emails/SolicitudConversemos";
 import { PagoRegistrado } from "@/emails/PagoRegistrado";
 import { googleCalendarUrl, icsUrl } from "@/lib/calendar";
-import { formatDateRangeCompact } from "@/lib/format";
+import { emailTripDates } from "@/lib/format";
 import { localized } from "@/lib/localized";
 import type { Enums } from "@/lib/supabase/types";
 
@@ -248,7 +248,7 @@ async function notifyApproved({
       // Fernanda Gómez" suena a carta del banco.
       nombre: nombre.split(" ")[0],
       viaje: tuViaje,
-      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date, locale) : "",
+      fechas: trip ? emailTripDates(tuViaje, trip.start_date, trip.end_date, locale) : "",
       // A la pantalla de estado y no a la página del viaje: es donde están las
       // instrucciones de pago y el formulario del comprobante.
       url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
@@ -443,7 +443,7 @@ async function notifyPaid({
       moneda: trip?.currency,
       nombre: nombre.split(" ")[0],
       viaje: tuViaje,
-      fechas: trip ? formatDateRangeCompact(trip.start_date, trip.end_date, locale) : "",
+      fechas: trip ? emailTripDates(tuViaje, trip.start_date, trip.end_date, locale) : "",
       sinCargo,
       esSena,
       saldoCompletado,

@@ -429,7 +429,7 @@ export const SITE_GROUPS = [
       topicSlot("testimonios", "Testimonios", IMAGES.nosotrosProposito),
       {
         key: "contenidos.testimonios.video",
-        label: "Video «Viajeras chilenas»",
+        label: "Video de testimonios",
         help: "El video que va arriba de los testimonios de texto, dentro del tema Testimonios de la biblioteca. Pesa hasta 8 MB: si es más largo, comprimilo antes de subirlo.",
         type: "image",
         fallback:
