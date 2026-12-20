@@ -3892,3 +3892,18 @@ cuelga el menú (igual que antes); abajo un filete espejo, más tenue, con un
 rombo chico; a los costados dos hilos de 1px (capas de fondo) que se encienden
 en el centro y se apagan antes de las esquinas. Ninguna línea toca una
 esquina. `pb` del `ul` 10 → 16px por el rombo. Mirado en dev a 1440.
+
+Segunda vuelta, el mismo día: «sigue siendo un rectángulo». Lo que se leía
+como caja era el fondo, no el borde. El panel ahora tiene **las esquinas en
+bisel** (`clip-path` de 14px, que recorta también el `backdrop-filter`): el
+velo se pinta de dorado al 42% y el fondo va en un `::before` 1px adentro con
+el mismo bisel, así el filete sigue el contorno. Fuera los hilos laterales y
+el filete de abajo; quedan el filete y el rombo de arriba y un rombo chico
+abajo, al centro.
+
+Tercera vuelta: ninguna de las dos quedó. Se armaron ocho opciones en un HTML
+(`~/Escritorio/desplegable-opciones.html`) y se eligió **D · esquinas
+ornamentales**: el panel sin borde y cuatro escuadras de 1px (brazos de 22px,
+dorado al 90% hasta la mitad y apagándose hacia afuera), en un `::after` de
+`nav-dropdown-veil`. Fuera el bisel, el filete con rombo de arriba y el rombo
+de abajo; el `ul` pasa a `px-[22px] py-[14px]`. Mirado en dev a 1440, 2x.

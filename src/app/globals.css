@@ -366,31 +366,48 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* 18/12, pedido de Sofía: «sigue viéndose malito este difuminado, probemos
-     una caja con líneas finas en el borde». Tres vueltas de velo difuminado
-     (máscara de degradés cruzados, rectangular ensanchada, elipse del 16/12)
-     y ninguna convenció: el panel vuelve a ser una CAJA, con un filete dorado
-     fino alrededor y sin máscara. Se conservan el fondo que continúa el
-     degradé del navbar (`fixed`, por eso nada de transform en los ancestros:
-     ver Header) y el desenfoque de atrás, que separa el menú de la página. */
-  /* 20/12, Ignacio: «algo más fino que una caja cuadrada, no tan literal».
-     Fuera el `border` de cuatro lados: el marco se SUGIERE. Arriba sigue el
-     filete del que cuelga el menú (en el Header); abajo, uno espejo con su
-     rombo; a los costados, dos hilos que se encienden en el centro y se
-     apagan antes de llegar a las esquinas. Ninguna línea toca una esquina:
-     eso es lo que hacía leer «caja». Los hilos van como capas de fondo
-     (1px de ancho, sin repetir) para no sumar elementos. */
+  /* 20/12, Ignacio, después de la caja con filete (18/12), los hilos sin
+     esquinas y el bisel: «esquinas ornamentales, fino». El panel no tiene
+     borde: lo marcan cuatro ESCUADRAS de 1px en las esquinas, como el marco
+     de un grabado, y cada brazo se apaga desde la esquina hacia afuera (un
+     corte seco de línea se lee como caja rota, no como ornamento). Opciones
+     comparadas en ~/Escritorio/desplegable-opciones.html.
+
+     El fondo sigue continuando el degradé del navbar (`fixed`, por eso nada
+     de transform en los ancestros: ver Header) con el desenfoque de atrás. */
   background-image:
-    linear-gradient(to bottom, transparent 12%, rgba(249, 215, 143, 0.4) 50%, transparent 88%),
-    linear-gradient(to bottom, transparent 12%, rgba(249, 215, 143, 0.4) 50%, transparent 88%),
     linear-gradient(rgba(5, 18, 90, 0.35), rgba(5, 18, 90, 0.35)),
     linear-gradient(to right, #05125a 0%, #0079b3 100%);
-  background-attachment: local, local, local, fixed;
-  background-size: 1px 100%, 1px 100%, auto, 100vw 100%;
-  background-position: left top, right top, 0 0, 0 0;
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
+  background-attachment: local, fixed;
+  background-size: auto, 100vw 100%;
   backdrop-filter: blur(12px) brightness(0.52);
   -webkit-backdrop-filter: blur(12px) brightness(0.52);
+
+  /* Las escuadras: ocho brazos (dos por esquina) como capas de fondo de un
+     pseudo-elemento, 1px de grueso y `--brazo` de largo. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    --oro: rgba(249, 215, 143, 0.9);
+    --brazo: 22px;
+    background-image:
+      linear-gradient(to right, var(--oro) 45%, transparent),
+      linear-gradient(to bottom, var(--oro) 45%, transparent),
+      linear-gradient(to left, var(--oro) 45%, transparent),
+      linear-gradient(to bottom, var(--oro) 45%, transparent),
+      linear-gradient(to right, var(--oro) 45%, transparent),
+      linear-gradient(to top, var(--oro) 45%, transparent),
+      linear-gradient(to left, var(--oro) 45%, transparent),
+      linear-gradient(to top, var(--oro) 45%, transparent);
+    background-size:
+      var(--brazo) 1px, 1px var(--brazo), var(--brazo) 1px, 1px var(--brazo),
+      var(--brazo) 1px, 1px var(--brazo), var(--brazo) 1px, 1px var(--brazo);
+    background-position:
+      left top, left top, right top, right top,
+      left bottom, left bottom, right bottom, right bottom;
+    background-repeat: no-repeat;
+  }
 }
 
 /* Sobre fondo claro el velo se desvanece y el dorado se queda sin contraste.
