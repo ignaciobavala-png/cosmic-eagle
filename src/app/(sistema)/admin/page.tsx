@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  BookOpen,
   CalendarCheck2,
   ClipboardList,
   Compass,
@@ -12,7 +13,15 @@ import { loadContacts } from "@/lib/crm-data";
 import { TRIP_TYPES, tripAdminPath, tripTypeLabel } from "@/lib/trip-type";
 import { todayUTC } from "@/lib/trip-dates";
 import { LAUNCH_KEY } from "@/lib/maintenance";
+import { ctaClassName } from "@/components/ui/CtaLink";
 import { LaunchCard } from "./LaunchCard";
+
+/**
+ * La guía de la entrega (23/12), cargada en "Envío material". Se busca por id y
+ * no por link: si le cambian el nombre al link, el botón lo sigue; si dejan de
+ * compartirla o la borran, el botón no aparece.
+ */
+const GUIDE_MATERIAL_ID = "8fa77e62-743e-48d1-aa3e-6576f32e76b8";
 
 const STATUS_LABEL: Record<string, string> = {
   pending_review: "Pendiente",
@@ -45,6 +54,7 @@ export default async function AdminDashboardPage() {
     { data: upcomingTrips },
     { data: recentApplications },
     { data: launchRow },
+    { data: guide },
   ] = await Promise.all([
     supabase
       .from("trips")
@@ -93,6 +103,11 @@ export default async function AdminDashboardPage() {
       .order("created_at", { ascending: false })
       .limit(5),
     supabase.from("site_content").select("value").eq("key", LAUNCH_KEY).maybeSingle(),
+    supabase
+      .from("materiales")
+      .select("share_token")
+      .eq("id", GUIDE_MATERIAL_ID)
+      .maybeSingle(),
   ]);
 
   const needsAction = contacts.filter((c) => c.action !== null).length;
@@ -151,7 +166,20 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-primary-fixed-dim mb-8">Dashboard</h1>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-3xl text-primary-fixed-dim">Dashboard</h1>
+        {guide?.share_token && (
+          <a
+            href={`/material/${guide.share_token}`}
+            target="_blank"
+            rel="noreferrer"
+            className={ctaClassName("gold", "sm")}
+          >
+            <BookOpen size={16} aria-hidden />
+            Guía y documentos
+          </a>
+        )}
+      </div>
 
       <LaunchCard
         launched={launchRow?.value === "true"}

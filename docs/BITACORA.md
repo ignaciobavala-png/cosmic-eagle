@@ -3923,3 +3923,10 @@ achicar lo más posible ese cuadrado».
 - El panel arranca en el canto de la barra (se metía 6px adentro). Los ítems con
   candado suben de 60% a 80% de opacidad.
 - Medido en dev a 1440 y 1024, ES y EN. **Falta mirarlo en el iPad.**
+
+Más tarde, la **entrega para la organización** (guía del panel, accesos, formatos
+de diseño, chatbot) quedó en un solo HTML con índice, cargado en "Envío material"
+y compartido por link. El Dashboard tiene el botón **«Guía y documentos»**, que
+lo abre en otra pestaña: busca el material por id (`GUIDE_MATERIAL_ID` en
+`admin/page.tsx`) y desaparece si dejan de compartirlo. Para actualizar la guía
+se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
