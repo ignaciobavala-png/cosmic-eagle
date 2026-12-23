@@ -41,6 +41,16 @@ type AccountProfile = {
   isAdmin: boolean;
 } | null;
 
+/** Le dice al panel del desplegable dónde está respecto de la barra, para que
+ *  su degradé continúe el de ella (ver `nav-dropdown-veil` en globals.css). */
+function alignPanel(li: HTMLElement) {
+  const bar = li.closest("header");
+  const panel = li.querySelector("ul");
+  if (!bar || !panel) return;
+  li.style.setProperty("--nav-w", `${bar.clientWidth}px`);
+  li.style.setProperty("--panel-x", `${panel.getBoundingClientRect().left}px`);
+}
+
 export function Header() {
   const t = useTranslations("Header");
   const { drawerOpen, toggleDrawer, setDrawerOpen } = useUIStore();
@@ -200,6 +210,8 @@ export function Header() {
                 <li
                   key={link.href}
                   className="relative group"
+                  onPointerEnter={(e) => alignPanel(e.currentTarget)}
+                  onFocus={(e) => alignPanel(e.currentTarget)}
                   onKeyDown={(e) => {
                     if (e.key === "Escape") {
                       (e.target as HTMLElement).blur();
@@ -275,79 +287,32 @@ export function Header() {
                       y no pegado al borde izquierdo, que hacia que el panel
                       colgara de una esquina y se leyera como una caja suelta.
 
-                      **El centrado va con margen negativo y NO con
-                      `-translate-x-1/2`, y la entrada con `margin-top` y no con
-                      `translate-y`**: un `transform` en cualquier ancestro
-                      convierte a ese ancestro en el bloque contenedor de un
-                      `background-attachment: fixed`, y el velo del panel
-                      depende justamente de que ese fondo se resuelva contra la
-                      PANTALLA para empalmar con el degrade del navbar. Con el
-                      transform puesto, el degrade arrancaba en el borde
-                      izquierdo del panel y el menu quedaba varios tonos mas
-                      oscuro que la barra de la que cuelga (medido el 10/09:
-                      el navbar en (2,69,134) contra el panel en (5,30,101)).
-                      Por eso el ancho `w-[18rem]` y el `-ml-[9rem]` van
-                      juntos: si cambia uno, cambia el otro. */}
+                      El ancho lo pone el contenido (`w-max`): «achicar lo mas
+                      posible ese cuadrado» (Sofia, 22/12). */}
                   {link.children && (
-                    <div className="pointer-events-none invisible absolute left-1/2 top-full z-50 -ml-[9rem] pt-2 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                      {/* El puente entre el link y el primer item: son 30px
-                          muertos (los 8 del `pt-2` de este wrapper mas los 22
-                          del `pt` de la lista) que el puntero cruza al bajar y
-                          que, sin algo que sostenga el hover, cierran el menu a
-                          mitad de camino. Va del ancho entero para tolerar la
-                          bajada en diagonal, y no se come el click del primer
-                          item porque termina justo donde el arranca. */}
+                    <div className="pointer-events-none invisible absolute left-1/2 top-full z-50 w-max -translate-x-1/2 pt-3.5 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      {/* El puente entre el link y el primer item: los 14px del
+                          `pt-3.5` de este wrapper (lo que falta para el canto de
+                          la barra) mas los 8 del `py` de la lista,
+                          que el puntero cruza al bajar y que, sin algo que
+                          sostenga el hover, cierran el menu a mitad de camino.
+                          Termina justo donde arranca el primer item, asi no se
+                          come su click. */}
                       <span
                         aria-hidden="true"
-                        className="pointer-events-auto absolute inset-x-0 top-0 h-[30px]"
+                        className="pointer-events-auto absolute inset-x-0 top-0 h-[22px]"
                       />
-                      {/* **Desde el 18/12 vuelve a ser una caja**, con un
-                          filete dorado fino de borde (pedido de Sofía, después
-                          de tres vueltas de velo difuminado; ver
-                          `nav-dropdown-veil` en globals.css). Lo que sigue es
-                          la historia de por qué fue velo. El margen ancho y el
-                          `pb` grande que pedía la máscara ya no hacen falta.
+                      {/* El panel lleva SOLO titulos (reunion del 04/09). La
+                          historia de su forma —velo, caja, bisel, escuadras—
+                          esta en docs/BITACORA.md.
 
-                          El panel dejo de ser una caja (pedido de la clienta,
-                          10/09: "seguimos viendo un cuadrado"). Ya no lleva
-                          borde, ni radio, ni sombra, ni fondo propio: lo que lo
-                          sostiene es el filete dorado del que cuelga y un velo
-                          que se desvanece por los cuatro lados
-                          (`nav-dropdown-veil`, ver globals.css, que explica por
-                          que el fondo continua el degrade del navbar y por que
-                          la mascara es imprescindible).
-
-                          De ahi el ancho de 21rem para dos palabras: el ancho
-                          de mas NO sobra, es el margen que se usa para
-                          disolver los cantos. Angostarlo devuelve la arista.
-
-                          Lo que se conserva del mockup de Julia: el azul de la
-                          paleta, el filete dorado coronando el panel con el
-                          rombo de 4 puntas centrado bajo el link, el titulo en
-                          Domine dorado y los items separados por una linea
-                          tenue — que ahora se apaga en las puntas en vez de
-                          cruzar de lado a lado.
-
-                          Desde la reunion del 04/09 el panel lleva SOLO
-                          titulos: la descripcion de cada item salio a pedido de
-                          la clienta.
-
-                          El panel entra ademas subiendo 6px. El desplazamiento
-                          va aca adentro y no en el wrapper, que tiene que
-                          quedarse pegado al link (ver arriba). */}
-                      {/* `pointer-events-none` en la lista y `auto` en cada
-                          item: el `pb-[54px]` y el `px-[18px]` son el margen
-                          que usa la mascara para disolver los cantos (ver
-                          abajo), NO zona de menu. Capturando el puntero, esa
-                          franja invisible de 54px mantenia el desplegable
-                          abierto con el mouse bien lejos del ultimo item —
-                          medido: el panel llegaba a y=234 y el texto terminaba
-                          en y=180. El hover igual sube por los ancestros, asi
-                          que el `group-hover` del `li` sigue funcionando. */}
-                      <ul className="pointer-events-none relative isolate mt-1.5 w-[18rem] px-[22px] py-[14px] transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
+                          La entrada (6px hacia arriba) va aca adentro y no en
+                          el wrapper, que tiene que quedarse pegado al link.
+                          `pointer-events-none` en la lista y `auto` en cada
+                          item: el margen del panel no es zona de menu. */}
+                      <ul className="pointer-events-none relative isolate mt-1.5 px-4 py-2 transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
                         {/* El velo va como elemento propio y no como fondo del
-                            `ul` porque necesita salirse de su caja (`-bottom-10`)
-                            y quedar DETRAS del texto. El `isolate` del padre lo
+                            `ul` para quedar DETRAS del texto. El `isolate` del padre lo
                             encierra: sin el, un z negativo se escapa del panel y
                             lo tapa el fondo de la pagina. */}
                         <span aria-hidden="true" className="nav-dropdown-veil" />
@@ -377,7 +342,7 @@ export function Header() {
                                 aria-haspopup="dialog"
                                 title={tg("hint")}
                                 onClick={() => openGate(child.href)}
-                                className="nav-dropdown-item flex w-full cursor-pointer items-center justify-center gap-2 px-1 py-[13px] text-center font-display text-base font-bold tracking-[0.03em] text-primary-container/60 transition-colors hover:text-primary-container"
+                                className="flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-1 py-2 text-center font-display text-base font-bold tracking-[0.03em] text-primary-container/80 transition-colors hover:text-primary-container"
                               >
                                 {t(child.labelKey)}
                                 <Lock size={12} aria-hidden="true" className="shrink-0" />
@@ -388,7 +353,7 @@ export function Header() {
                                 onClick={(e) => {
                                   if (e.detail > 0) e.currentTarget.blur();
                                 }}
-                                className="nav-dropdown-item block px-1 py-[13px] text-center font-display text-base font-bold tracking-[0.03em] text-primary-container transition-colors hover:text-primary"
+                                className="block whitespace-nowrap px-1 py-2 text-center font-display text-base font-bold tracking-[0.03em] text-primary-container transition-colors hover:text-primary"
                               >
                                 {t(child.labelKey)}
                               </Link>
@@ -396,7 +361,7 @@ export function Header() {
                             {i < todos.length - 1 && (
                               <span
                                 aria-hidden="true"
-                                className="absolute inset-x-[26%] bottom-0 h-px bg-[linear-gradient(to_right,transparent,rgba(249,215,143,0.35),transparent)]"
+                                className="absolute inset-x-[15%] bottom-0 h-px bg-[linear-gradient(to_right,transparent,rgba(249,215,143,0.35),transparent)]"
                               />
                             )}
                           </li>

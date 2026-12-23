@@ -3907,3 +3907,19 @@ ornamentales**: el panel sin borde y cuatro escuadras de 1px (brazos de 22px,
 dorado al 90% hasta la mitad y apagándose hacia afuera), en un `::after` de
 `nav-dropdown-veil`. Fuera el bisel, el filete con rombo de arriba y el rombo
 de abajo; el `ul` pasa a `px-[22px] py-[14px]`. Mirado en dev a 1440, 2x.
+
+### 2026-12-23 — El desplegable empata con la barra y se achica
+
+Del chat de Sofía (22/12): «empatar el color de cuadro con el de arriba y
+achicar lo más posible ese cuadrado».
+
+- **Color**: fuera el velo oscuro del 35%, la sombra del texto y el
+  `backdrop-filter`. Queda el degradé de la barra a secas. El empalme ya no
+  depende de `background-attachment: fixed` (iOS/iPadOS no lo respeta): el
+  `Header` escribe `--nav-w` y `--panel-x` al abrir (`alignPanel`). De paso,
+  los ancestros vuelven a poder llevar `transform`.
+- **Tamaño**: el ancho lo pone el contenido (`w-max`) en vez de 18rem fijos, y
+  los renglones pasan de `py-[13px]` a `py-2`. Las escuadras, de 22 a 14px.
+- El panel arranca en el canto de la barra (se metía 6px adentro). Los ítems con
+  candado suben de 60% a 80% de opacidad.
+- Medido en dev a 1440 y 1024, ES y EN. **Falta mirarlo en el iPad.**

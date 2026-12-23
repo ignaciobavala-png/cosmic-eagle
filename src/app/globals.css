@@ -335,53 +335,28 @@
   animation: nos-symbol-spin 30s linear infinite;
 }
 
-/* Velo del desplegable del navbar.
+/* Panel del desplegable del navbar.
    -----------------------------------------------------------------------------
-   Es lo que le saca al menu la forma de caja sin perder la lectura. Tres cosas
-   que no son decorativas:
+   El fondo es EL MISMO degrade del navbar, sin nada encima: «empatar el color
+   del cuadro con el de arriba» (Sofia, 22/12). El velo oscuro del 35% que
+   llevaba era lo que lo separaba de la barra.
 
-   1. El fondo es EL MISMO degrade del navbar (`to right, #05125a -> #0079b3`)
-      con `background-attachment: fixed`. Al estar anclado a la PANTALLA y no al
-      panel, el color con el que arranca el menu es exactamente el que tiene la
-      barra justo encima, en cualquier ancho de viewport. Con un azul propio el
-      panel colgaba de la zona celeste y arrancaba en el extremo opuesto del
-      degrade: ese salto era el "choque" que marco la clienta (10/09).
-   2. Encima va un oscurecido vertical, para que el texto siga leyendose cuando
-      el panel ya se despego de la barra. Ese oscurecido es el AZUL OSCURO de la
-      paleta (#05125a) y no un negro azulado: con negro el panel se iba a un
-      tono que no existe en la barra y volvia a chocar con el celeste
-      (pedido del 10/09). Por lo mismo el `brightness` subio de 0.5 a 0.62 —
-      cuanto menos se oscurece, mas se parece al navbar; el piso lo pone el
-      contraste del dorado, que se mide sobre la franja crema.
-   3. El `backdrop-filter` pinta SIEMPRE su rectangulo completo, asi que sin la
-      mascara vuelve a aparecer la caja aunque el fondo este en degrade. La
-      mascara lo disuelve por los cuatro lados. Ojo: los tramos opacos tienen
-      que terminar antes del canto (aca 34%-66% a lo ancho), o el degrade se
-      corta a mitad de camino y reaparece la arista recta.
+   Para que empalme, el degrade mide lo que mide la barra (`--nav-w`) y se corre
+   lo que el panel esta corrido (`--panel-x`); las dos las escribe el `Header`
+   al abrir. Antes lo hacia `background-attachment: fixed`, que iOS/iPadOS no
+   respeta: ahi el panel arrancaba en el extremo oscuro del degrade.
 
-   Por eso el panel es mas ancho que su texto: el ancho de mas es el que se usa
-   para desvanecer. */
+   Sin borde: lo marcan cuatro ESCUADRAS de 1px (20/12, elegidas entre ocho
+   opciones), y cada brazo se apaga desde la esquina hacia afuera. */
 @utility nav-dropdown-veil {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* 20/12, Ignacio, después de la caja con filete (18/12), los hilos sin
-     esquinas y el bisel: «esquinas ornamentales, fino». El panel no tiene
-     borde: lo marcan cuatro ESCUADRAS de 1px en las esquinas, como el marco
-     de un grabado, y cada brazo se apaga desde la esquina hacia afuera (un
-     corte seco de línea se lee como caja rota, no como ornamento). Opciones
-     comparadas en ~/Escritorio/desplegable-opciones.html.
-
-     El fondo sigue continuando el degradé del navbar (`fixed`, por eso nada
-     de transform en los ancestros: ver Header) con el desenfoque de atrás. */
-  background-image:
-    linear-gradient(rgba(5, 18, 90, 0.35), rgba(5, 18, 90, 0.35)),
-    linear-gradient(to right, #05125a 0%, #0079b3 100%);
-  background-attachment: local, fixed;
-  background-size: auto, 100vw 100%;
-  backdrop-filter: blur(12px) brightness(0.52);
-  -webkit-backdrop-filter: blur(12px) brightness(0.52);
+  background-image: linear-gradient(to right, #05125a 0%, #0079b3 100%);
+  background-size: var(--nav-w, 100vw) 100%;
+  background-position: calc(-1 * var(--panel-x, 50vw)) 0;
+  background-repeat: no-repeat;
 
   /* Las escuadras: ocho brazos (dos por esquina) como capas de fondo de un
      pseudo-elemento, 1px de grueso y `--brazo` de largo. */
@@ -390,7 +365,7 @@
     position: absolute;
     inset: 0;
     --oro: rgba(249, 215, 143, 0.9);
-    --brazo: 22px;
+    --brazo: 14px;
     background-image:
       linear-gradient(to right, var(--oro) 45%, transparent),
       linear-gradient(to bottom, var(--oro) 45%, transparent),
@@ -408,14 +383,6 @@
       left bottom, left bottom, right bottom, right bottom;
     background-repeat: no-repeat;
   }
-}
-
-/* Sobre fondo claro el velo se desvanece y el dorado se queda sin contraste.
-   La sombra no se ve sobre el azul y sostiene la lectura sobre la crema. */
-@utility nav-dropdown-item {
-  text-shadow:
-    0 1px 14px rgba(3, 10, 40, 0.85),
-    0 0 26px rgba(3, 10, 40, 0.6);
 }
 
 /* Las reglas sin `@layer` le ganan a las utilidades de Tailwind, que si estan
