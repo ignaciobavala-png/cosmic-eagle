@@ -117,6 +117,8 @@ a `/viajes`. Y desde el 08/10 **la tarjeta de la cartelera no muestra la fecha**
 la organización la escribe en el nombre. `start_date` se sigue cargando y usando.
 `/contenidos` entra por un **índice de cinco tarjetas de tema** (08/10), no por
 píldoras; el tema vive en `?categoria=` (`pushState` + `useSearchParams`).
+Con tema en la URL la página **abre ya en la biblioteca** (`LibraryScroll`, 23/12), y la
+biblioteca llega por `Suspense`: lo que se agregue ahí no debe frenar la portada.
 
 **Acceso y rutas (18/11).** `/viajes` y `/contenidos` (y subrutas, también bajo `/en`)
 exigen sesión **desde `src/proxy.ts`** (307 a `/cuenta?next=`; lista en

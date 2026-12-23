@@ -25,6 +25,7 @@ export function PageHero({
   priority = true,
   height = "banner",
   overlay = true,
+  onNavy = false,
   titleClassName = "text-primary",
   titleRule,
   raised = false,
@@ -59,6 +60,14 @@ export function PageHero({
    * indicador de navegacion, no texto sobre la imagen.
    */
   overlay?: boolean;
+  /**
+   * Funde la imagen sobre el azul pleno del navbar, sin los velos oscuros (la
+   * organizacion, 23/12, para /contenidos: «del mismo azul que el navbar, no
+   * tan oscuro»). El filtro lleva a negro el fondo de la foto y `screen` lo
+   * vuelve el azul de abajo: quedan solo las luces. Pide una imagen de fondo
+   * oscuro; una foto clara saldria lavada.
+   */
+  onNavy?: boolean;
   /**
    * `banner` es el hero historico (82% del alto, con el pie desvanecido sobre
    * el fondo de la pagina). `compact` es el mismo banner a poco menos de media
@@ -132,15 +141,28 @@ export function PageHero({
           divisoria, nunca un degradé. Se fueron la máscara que desvanecía el
           pie a transparente y el pasaje a crema (`fadeTo`), y con ellos la
           prop `hardEdge`, que era la excepción y ahora es la regla. */}
-      <div className="absolute inset-0">
-        <BackgroundMedia src={image} alt={imageAlt} priority={priority} />
+      <div className={`absolute inset-0 isolate ${onNavy ? "bg-[#05125a]" : ""}`}>
+        <BackgroundMedia
+          src={image}
+          alt={imageAlt}
+          priority={priority}
+          className={
+            onNavy
+              ? "object-cover mix-blend-screen filter-[brightness(0.6)_contrast(2)_brightness(1.5)]"
+              : undefined
+          }
+        />
         {/* Tinte azul + oscurecido al pie, para asentar el titulo.
             El oscurecido de arriba se saco cuando el navbar paso a ser una
             banda opaca (asset del 20/08): ya no se apoya sobre la imagen, asi
             que esa franja no daba legibilidad a nada y dejaba un corte oscuro
             justo abajo del azul del navbar. */}
-        <div className="absolute inset-0 bg-[#05102a]/35" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#05060a]/45" />
+        {!onNavy && (
+          <>
+            <div className="absolute inset-0 bg-[#05102a]/35" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#05060a]/45" />
+          </>
+        )}
       </div>
 
       <div className={`relative z-10 flex h-full flex-col items-center justify-center px-margin-mobile md:px-margin-desktop text-center ${raised ? "pb-[36svh] md:pb-[30svh]" : ""}`}>

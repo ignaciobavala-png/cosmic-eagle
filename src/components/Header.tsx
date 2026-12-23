@@ -41,6 +41,29 @@ type AccountProfile = {
   isAdmin: boolean;
 } | null;
 
+/**
+ * Un tema de Contenidos o un tipo de Experiencias, estando YA en esa página:
+ * cambia el filtro en la URL y va a la sección, sin pedirle la página entera
+ * al servidor (la leen con `useSearchParams`). Devuelve false si hay que
+ * navegar de verdad: otra página, sin filtro, o un click para abrir aparte.
+ */
+function filterInPlace(
+  e: React.MouseEvent,
+  pathname: string,
+  href: string
+): boolean {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  const next = new URL(href, window.location.origin);
+  if (!next.search || next.pathname !== pathname) return false;
+  const section = document.getElementById(next.hash.slice(1) || "biblioteca");
+  if (!section) return false;
+
+  // El path se deja como está: en inglés la URL visible es otra (`/en/content`).
+  window.history.pushState(null, "", window.location.pathname + next.search);
+  section.scrollIntoView({ behavior: "instant", block: "start" });
+  return true;
+}
+
 export function Header() {
   const t = useTranslations("Header");
   const { drawerOpen, toggleDrawer, setDrawerOpen } = useUIStore();
@@ -329,6 +352,9 @@ export function Header() {
                                 href={child.href}
                                 onClick={(e) => {
                                   if (e.detail > 0) e.currentTarget.blur();
+                                  if (filterInPlace(e, pathname, child.href)) {
+                                    e.preventDefault();
+                                  }
                                 }}
                                 className="block whitespace-nowrap px-1 py-2 text-left font-display text-base font-bold tracking-[0.03em] text-primary-container transition-colors hover:text-primary"
                               >

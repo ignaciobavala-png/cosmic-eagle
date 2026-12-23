@@ -3964,3 +3964,14 @@ se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
   tipo; y toda la tarjeta va en la letra del título (Sorts Mill Goudy). En el detalle: portada de una pantalla, sin las píldoras de tipo y
   cupo, y la descripción sobre dorado (`GOLD`) en vez de crema.
 - **Sin mirar en el navegador**: `/viajes`, el detalle y el panel piden sesión.
+- **`/viajes` con Sesiones o Retiros**: aire extra abajo del texto
+  (`has-data-intro-full`), sin mover el de arriba.
+- **`/contenidos`**: sin «Ver la biblioteca» al pie de la portada, y la franja de los
+  temas mide una pantalla. **Tardaba en abrir**: hacía las consultas en fila y no
+  mostraba nada hasta el final. Ahora van en paralelo, el inglés se pide sólo en
+  `/en`, la biblioteca llega por `Suspense` y `loading.tsx` responde al click.
+- **Un tema del navbar abre directo en la biblioteca**, sin pasar por la portada
+  (`LibraryScroll`, salto seco). Estando ya en la página, el desplegable cambia el
+  filtro sin volver al servidor (`filterInPlace` en `Header`), también en `/viajes`.
+- **Portada de `/contenidos` en el azul del navbar** (`onNavy` en `PageHero`): la foto se
+  funde sobre `#05125a` y se van los velos oscuros. Las otras portadas no cambian.

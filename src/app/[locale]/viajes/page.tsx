@@ -133,9 +133,13 @@ export default async function ViajesPage({
           id="experiencias"
           // Una pantalla exacta y el azul pleno del navbar (Sofía, 23/12). Si
           // el texto no entra —en el teléfono— crece y no recorta.
-          className="flex min-h-[calc(100svh-var(--navbar-h))] w-full flex-col justify-center bg-[#05125a] px-gutter py-12"
+          //
+          // Con Sesiones o Retiros elegido (texto entero) lleva aire extra
+          // abajo. Va en la sección y no en el bloque centrado de adentro: ahí
+          // subiría el contenido y achicaría el aire de arriba.
+          className="w-full bg-[#05125a] px-gutter has-data-intro-full:pb-16 md:has-data-intro-full:pb-24"
         >
-          <div className="mx-auto w-full max-w-narrative">
+          <div className="mx-auto flex min-h-[calc(100svh-var(--navbar-h))] w-full max-w-narrative flex-col justify-center py-12">
           {/* Título, selector y descripción van juntos y siguen al filtro
               (pedidos del 02/12): ver `ExperienceIntro`. */}
             <ExperienceIntro

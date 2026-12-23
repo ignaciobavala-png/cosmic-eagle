@@ -308,9 +308,6 @@
       "description": "Preparation and integration, health, evolution, human technology, and testimonials: the Cosmic Eagle content library.",
       "notFound": "Content not found | Cosmic Eagle"
     },
-    "hero": {
-      "scrollHint": "View the library"
-    },
     "library": {
       "listen": "Listen",
       "videoShare": "Share video",

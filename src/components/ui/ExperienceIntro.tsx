@@ -120,7 +120,7 @@ export function ExperienceIntro({ texts }: { texts: Record<Block, IntroText> }) 
           23/12 sigue al alto de la ventana: la entrada tiene que entrar en
           una pantalla. */}
       {only ? (
-        <div className="mx-auto mt-16 max-w-narrative md:mt-[min(8rem,9svh)]">
+        <div data-intro-full className="mx-auto mt-16 w-full max-w-narrative md:mt-[min(8rem,9svh)]">
           <IntroBlock text={texts[only]} />
         </div>
       ) : (
