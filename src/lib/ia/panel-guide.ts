@@ -78,6 +78,8 @@ const SECCIONES: Seccion[] = [
     resumen: "las imágenes, los videos y los textos de las páginas públicas",
     como: [
       "Cada elemento editable tiene su lugar; lo que se cambia se ve enseguida en el sitio.",
+      "Todos los textos de Inicio y de Nosotros están ahí, cada uno con su versión en inglés. La alineación de los párrafos (izquierda, centrado, derecha o justificado) también se elige ahí, bloque por bloque.",
+      "Los textos y sus traducciones también se pueden pedir al asistente.",
       "Las imágenes se recortan y comprimen en el navegador al subirlas: lo que se ve en la vista previa es lo que se guarda.",
       "Los videos pesados (más de unos 4 MB) todavía fallan al subir: conviene comprimirlos antes.",
     ],

@@ -12,6 +12,7 @@ import { todayUTC } from "@/lib/trip-dates";
 import { effectiveTripStatus } from "@/lib/trip-status";
 import type { TripCardData } from "@/components/ui/TripCard";
 import { localizeRow } from "@/lib/localized";
+import { parseParagraphs } from "@/lib/highlight";
 import { getSiteContent } from "@/lib/site-content";
 import { getTestimonials } from "@/lib/testimonials";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -73,6 +74,12 @@ export default async function ViajesPage({
   setRequestLocale(locale);
   const t = await getTranslations("Viajes");
   const content = await getSiteContent(locale);
+  const intro = (block: "sesiones" | "retiros") => ({
+    title: content(`viajes.${block}.title`),
+    subtitle: content(`viajes.${block}.subtitle`),
+    paragraphs: parseParagraphs(content(`viajes.${block}.body`)),
+    align: content(`viajes.${block}.align`),
+  });
 
   const supabase = await createClient();
   // **Las que ya pasaron también se muestran** (pedido de la organización,
@@ -119,16 +126,22 @@ export default async function ViajesPage({
             opciones. Se fueron el hero a pantalla completa y la imagen detrás
             del párrafo, que en el teléfono dejaban el texto flotando en medio
             de una pantalla casi vacía. Los slots `viajes.hero.*` y
-            `viajes.about.*` quedan registrados (las keys no se renombran) pero
+            `viajes.about.*` ya no están en el registro (las filas quedan en la base) y
             sin uso. El texto va alineado a la izquierda dentro de una caja
             centrada: justificado abría huecos entre palabras en mobile. */}
         <section
           id="experiencias"
-          className="mx-auto w-full max-w-narrative px-gutter pb-4 pt-12 md:pb-8 md:pt-20"
+          // Una pantalla exacta y el azul pleno del navbar (Sofía, 23/12). Si
+          // el texto no entra —en el teléfono— crece y no recorta.
+          className="flex min-h-[calc(100svh-var(--navbar-h))] w-full flex-col justify-center bg-[#05125a] px-gutter py-12"
         >
+          <div className="mx-auto w-full max-w-narrative">
           {/* Título, selector y descripción van juntos y siguen al filtro
               (pedidos del 02/12): ver `ExperienceIntro`. */}
-          <ExperienceIntro />
+            <ExperienceIntro
+              texts={{ sesiones: intro("sesiones"), retiros: intro("retiros") }}
+            />
+          </div>
         </section>
 
         {/* La cartelera es la sección principal (documento §4): va pegada a la

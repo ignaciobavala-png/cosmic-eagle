@@ -3,7 +3,7 @@
 import { effectiveTripStatus } from "@/lib/trip-status";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { CtaLink } from "./CtaLink";
+import { CtaLink, ctaClassName } from "./CtaLink";
 import { FILTER_KEY, useExperienceFilter } from "./ExperienceIntro";
 import type { TripCardData } from "./TripCard";
 import { TripCover } from "./TripCover";
@@ -24,11 +24,10 @@ import { TripCover } from "./TripCover";
  * memoria, así que cambiar de filtro es instantáneo y la página conserva la
  * consulta y el estado que ya tenía.
  *
- * **Fecha y etiquetas en Montserrat** (correcciones del 03/10, §2.5 y §2.7):
- * en Sorts Mill Goudy los números son de estilo antiguo y "3 OCT 2026" se leía
- * con el número y el año más chicos que el mes; y la ubicación, más ancha en la
- * serif, se partía en dos renglones dentro de la píldora. Lo mismo en
- * `TripCard tone="light"`, que es la misma ficha en las carteleras.
+ * **Toda la tarjeta en una sola letra, la del título** (Sofía, 23/12: «tienen
+ * distintos tipos de letras, dejemos sólo la que anuncia la fecha»): Sorts Mill
+ * Goudy. Revierte el Montserrat de las etiquetas del 03/10. La bajada sube un
+ * cuerpo porque la serif se ve más chica al mismo tamaño.
  *
  * **Las etiquetas salen de la base, no del render.** El enum sigue siendo
  * `ceremonia` / `retiro`; lo que cambia es el nombre de cara a la gente. Acá se
@@ -70,7 +69,11 @@ export function ExperienceFilter({ trips }: { trips: TripCardData[] }) {
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((trip) => (
-            <ExperienceCard key={trip.id} trip={trip} />
+            <ExperienceCard
+              key={trip.id}
+              trip={trip}
+              showType={filter === "todas"}
+            />
           ))}
         </div>
       )}
@@ -85,10 +88,17 @@ export function ExperienceFilter({ trips }: { trips: TripCardData[] }) {
  * documento §4 —lo que obliga a que la tarjeta NO sea un `<a>` completo: un
  * enlace no puede contener otro enlace.
  */
-function ExperienceCard({ trip }: { trip: TripCardData }) {
+function ExperienceCard({
+  trip,
+  showType,
+}: {
+  trip: TripCardData;
+  /** Con el filtro de Sesiones o Retiros puesto, el tipo es obvio (Sofía, 23/12). */
+  showType: boolean;
+}) {
   const t = useTranslations("Viajes");
   const tTrip = useTranslations("TripTypes");
-  const tipoKey = trip.type ? TYPE_BADGE_KEY[trip.type] : undefined;
+  const tipoKey = showType && trip.type ? TYPE_BADGE_KEY[trip.type] : undefined;
   const tipo = tipoKey ? t(`filter.${tipoKey}`) : undefined;
   // El estado sale de la fecha (En curso / Finalizado solos, corrección 6.6).
   const estado = trip.status ? effectiveTripStatus({ ...trip, status: trip.status }) : null;
@@ -98,9 +108,8 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
   // **Una experiencia que ya pasó se apaga, no se rotula** (pedido de la
   // organización, 02/12: mostrar las anteriores para que las nuevas no queden
   // solas, "sin mucha cartelería"). La tarjeta no se levanta al pasar el
-  // mouse y el botón baja de dorado lleno a contorno: sigue llevando al
-  // detalle, que ya dice que finalizó y no deja postular. La única palabra es
-  // la píldora de "Finalizado" que ya existía.
+  // mouse y el botón baja de dorado lleno a contorno, apagado y sin link
+  // (23/12). La única palabra es la píldora de "Finalizado" que ya existía.
   //
   // **Sin blanco y negro ni velo negro desde el 18/12** (pedido de Sofía:
   // «buscar una alternativa a que no se ponga blanco y negro»). La portada
@@ -126,21 +135,21 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
         className={past ? "saturate-[0.55] brightness-[0.88]" : ""}
       >
         {status && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#05125a]/85 px-3 py-1 text-label-sm uppercase text-[#f9d78f] backdrop-blur-md">
+          <span className="absolute right-3 top-3 rounded-full bg-[#05125a]/85 px-3 py-1 font-display text-label-sm uppercase text-[#f9d78f] backdrop-blur-md">
             {status}
           </span>
         )}
       </TripCover>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-4 flex flex-wrap gap-2.5">
+        <div className="mb-4 flex flex-wrap gap-2.5 empty:hidden">
           {tipo && (
-            <span className="rounded-[4px] bg-[linear-gradient(135deg,#f9d78f,#b3964b)] whitespace-nowrap px-3.5 py-1.5 font-body text-label-sm font-semibold uppercase tracking-[0.08em] text-[#05125a]">
+            <span className="rounded-[4px] bg-[linear-gradient(135deg,#f9d78f,#b3964b)] whitespace-nowrap px-3.5 py-1.5 font-display text-label-sm font-semibold uppercase tracking-[0.08em] text-[#05125a]">
               {tipo}
             </span>
           )}
           {trip.location && (
-            <span className="rounded-[4px] border border-[#0079b3]/40 bg-[linear-gradient(135deg,rgba(0,121,179,0.2),rgba(5,18,90,0.2))] whitespace-nowrap px-3.5 py-1.5 font-body text-label-sm font-semibold uppercase tracking-[0.08em] text-[#05125a]">
+            <span className="rounded-[4px] border border-[#0079b3]/40 bg-[linear-gradient(135deg,rgba(0,121,179,0.2),rgba(5,18,90,0.2))] whitespace-nowrap px-3.5 py-1.5 font-display text-label-sm font-semibold uppercase tracking-[0.08em] text-[#05125a]">
               {trip.location}
             </span>
           )}
@@ -154,7 +163,7 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
           {trip.title}
         </h3>
         {trip.description && (
-          <p className="mt-3 line-clamp-3 text-small leading-relaxed text-[#05125a]/80">
+          <p className="mt-3 line-clamp-3 font-display text-body-md leading-snug text-[#05125a]/80">
             {trip.description}
           </p>
         )}
@@ -172,9 +181,20 @@ function ExperienceCard({ trip }: { trip: TripCardData }) {
               ver la experiencia y/o inscribirse" sin dar el texto exacto.
               "Ver experiencia" es un placeholder hasta que la organización lo
               confirme. */}
-          <CtaLink href={`/viajes/${trip.id}`} tone={past ? "dark" : "goldSolid"}>
-            {t("card.view")}
-          </CtaLink>
+          {past ? (
+            // Un evento pasado no se abre (Sofía, 23/12): el botón queda
+            // dibujado, apagado y sin link.
+            <span
+              aria-disabled="true"
+              className={`${ctaClassName("dark")} pointer-events-none opacity-45`}
+            >
+              {t("card.view")}
+            </span>
+          ) : (
+            <CtaLink href={`/viajes/${trip.id}`} tone="goldSolid">
+              {t("card.view")}
+            </CtaLink>
+          )}
         </div>
       </div>
     </article>

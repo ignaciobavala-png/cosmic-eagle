@@ -7,13 +7,14 @@ import { MediaStatement } from "@/components/ui/MediaStatement";
 import { StickyStory } from "@/components/ui/StickyStory";
 import { ClosingHero } from "@/components/ui/ClosingHero";
 import { Reveal, RevealItem } from "@/components/ui/Reveal";
+import { SideSymbols } from "@/components/ui/SideSymbols";
 import { TitleRule } from "@/components/ui/TitleRule";
 import {
-  EN_SUFFIX,
   getSiteContent,
-  getSiteOverrides,
   isEnabled,
 } from "@/lib/site-content";
+import { highlight, parseKeywords, parseParagraphs } from "@/lib/highlight";
+import { alignClass } from "@/lib/text-align";
 import { IMAGES } from "@/lib/constants";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -78,14 +79,18 @@ export default async function NosotrosPage({
   const content = await getSiteContent(locale);
   const cierreTitle = content("nosotros.cierre.title").trim();
 
-  // "Estela, founder" es editable desde /admin/multimedia. Sin override sale el
-  // texto de messages/<idioma>.json: `content()` no sirve acá porque en inglés
-  // caería al castellano del fallback en vez de al inglés de messages.
-  const overrides = await getSiteOverrides();
-  const estela = (k: "title" | "p1" | "p2" | "p3" | "p4") => {
-    const key = `nosotros.estela.${k}` + (locale === "en" ? EN_SUFFIX : "");
-    return overrides[key]?.trim() ? overrides[key] : t(`estela.${k}`);
-  };
+  // Los textos con frases en negrita: el texto y las frases son dos slots.
+  const rich = (section: "proposito" | "enfoque") =>
+    highlight(
+      parseParagraphs(content(`nosotros.${section}.body`)),
+      parseKeywords(content(`nosotros.${section}.keywords`))
+    ).map((pieces, i) => (
+      <p key={i} className="whitespace-pre-line">
+        {pieces.map((piece, j) =>
+          piece.keyword ? <strong key={j}>{piece.text}</strong> : piece.text
+        )}
+      </p>
+    ));
 
   return (
     <>
@@ -120,7 +125,7 @@ export default async function NosotrosPage({
           className="relative flex w-full flex-col items-center justify-center bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-margin-mobile py-14 text-[#05125a] md:px-margin-desktop md:py-20"
         >
           <div id="nos-words-seq">
-            <WordSequence words={t.raw("words") as string[]} />
+            <WordSequence words={parseKeywords(content("nosotros.palabras"))} />
           </div>
         </section>
 
@@ -129,18 +134,8 @@ export default async function NosotrosPage({
             documento de correcciones. */}
         <StickyStory
           id="somos"
-          paragraphs={[
-            t("somos.p1"),
-            t("somos.p2"),
-            t("somos.p3"),
-            t.rich("somos.p4", {
-              strong: (chunks) => (
-                <span className="font-semibold text-primary-container">
-                  {chunks}
-                </span>
-              ),
-            }),
-          ]}
+          paragraphs={parseParagraphs(content("nosotros.somos.body"))}
+          align={content("nosotros.somos.align")}
         />
 
         {/* Pantalla 3 — "Nuestro propósito". En mobile min-height 81vh y
@@ -157,15 +152,12 @@ export default async function NosotrosPage({
           amount={0.25}
           once={false}
           stagger={0}
-          className="relative flex w-full flex-col items-center justify-center bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-margin-mobile py-14 text-[#05125a] md:min-h-[100svh] md:px-margin-desktop md:py-[100px]"
+          className="relative overflow-hidden flex w-full flex-col items-center justify-center bg-[linear-gradient(135deg,#f9d78f,#b3964b)] px-margin-mobile py-14 text-[#05125a] md:min-h-[100svh] md:px-margin-desktop md:py-[100px]"
         >
-          {/* `md:mb-[219px]`: el colchon que centra el CONJUNTO texto+simbolo y
-              no solo el texto. El simbolo es `absolute`, asi que no pesa en el
-              `justify-center`: sin este colchon el texto quedaba centrado solo y
-              el simbolo se iba al piso (medido el 17/09 en 1440x900: 322px de
-              aire arriba contra 112 abajo). Mide `desktopGap` (121) + el alto
-              del simbolo 2 (98) — si cambia cualquiera de los dos, cambia aca. */}
-          <div className="mx-auto max-w-3xl">
+          {/* El mismo recurso que "Nuestro enfoque" (23/12: "el background esta
+              plano"), con los tres circulos en vez del caliz. */}
+          <SideSymbols src={IMAGES.simboloCirculos} />
+          <div className="relative z-10 mx-auto max-w-3xl">
             {/* `w-fit`: el filete mide el ancho del titulo y no el de la
                 columna. El `id` del `RevealItem` no se mueve: lo usan las
                 mediciones de centrado de esta pagina. */}
@@ -177,7 +169,7 @@ export default async function NosotrosPage({
             <div className="mx-auto w-fit text-center">
               <RevealItem y={0} duration={1} id="nos-proposito-title">
                 <h2 className="font-display text-h2 font-bold text-[#05125a]">
-                  {t("purpose.title")}
+                  {content("nosotros.proposito.title")}
                 </h2>
               </RevealItem>
               <TitleRule tone="blue" align="center" grow className="mt-3 mb-6" />
@@ -193,21 +185,8 @@ export default async function NosotrosPage({
                 caia a 4,44:1, abajo del minimo. */}
             {/* Texto reemplazado a pedido de la organización (23/09): declara
                 para qué existe Cosmic Eagle Journey, mismo copy que la home. */}
-            <div className="space-y-6 text-body-md md:text-body-lg leading-relaxed text-[#05125a] text-left [&_strong]:font-semibold [&_strong]:text-[#05125a]">
-              <RevealItem y={14} duration={0.8} delay={0.15}>
-              <p>
-                {t.rich("purpose.p1", {
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                })}
-              </p>
-              </RevealItem>
-              <RevealItem y={14} duration={0.8} delay={0.3} id="nos-proposito-close">
-              <p>
-                {t.rich("purpose.p2", {
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                })}
-              </p>
-              </RevealItem>
+            <div className={`space-y-6 text-body-md md:text-body-lg leading-relaxed text-[#05125a] ${alignClass(content("nosotros.proposito.align"))} [&_strong]:font-semibold [&_strong]:text-[#05125a]`}>
+              {rich("proposito")}
             </div>
           </div>
           {/* Sin el símbolo de las dos lunas desde el 03/10 (§1.4: "se ve
@@ -230,7 +209,7 @@ export default async function NosotrosPage({
           // "Nuestro propósito" y esta imagen, y la imagen iba sin texto. Va
           // sin punto final. Desplaza al slot `nosotros.frase` y a su toggle,
           // que ya no se muestran en /admin/multimedia (las filas quedan).
-          text={t("quote")}
+          text={content("nosotros.cita")}
           amount={0.4}
           once={false}
           y={0}
@@ -284,44 +263,14 @@ export default async function NosotrosPage({
           stagger={0}
           className="relative overflow-hidden flex w-full flex-col items-center justify-center bg-[linear-gradient(135deg,#f9d78f,#b3964b)] min-h-[calc(100svh-var(--navbar-h))] px-margin-mobile py-[35px] text-[#05125a] md:min-h-[100svh] md:px-margin-desktop md:pt-[100px] md:pb-[100px]"
         >
-          {/* Marca de agua a los dos costados, el mismo recurso que la
-              biblioteca de /contenidos: el simbolo del manual, tono sobre tono,
-              cortado por el borde. Aca va simetrico —uno por lado— porque el
-              simbolo lo es.
-
-              **Solo desde `md`.** En mobile la columna ocupa el ancho completo
-              y el cuerpo va DIRECTO sobre el dorado, sin tarjeta que lo separe:
-              cualquier marca de agua queda atras del texto y le come
-              legibilidad. En /contenidos si se quedan en mobile porque ahi lo
-              que se apoya encima son tarjetas opacas.
-
-              Los tamaños y las posiciones estan calculados para NO entrar en la
-              columna: con `max-w-3xl` (768px) en una pantalla de 1440 quedan
-              336px libres de cada lado, y el simbolo mide 300 arrancando fuera
-              del borde. El envoltorio va en `z-0` y el contenido en `z-10`, no
-              en z-index negativo. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-0 hidden md:block"
-          >
-            <img
-              src={IMAGES.simboloCaliz}
-              alt=""
-              className="absolute -left-20 top-1/2 w-[300px] -translate-y-1/2 opacity-[0.12] lg:-left-10 lg:w-[340px]"
-            />
-            <img
-              src={IMAGES.simboloCaliz}
-              alt=""
-              className="absolute -right-20 top-1/2 w-[300px] -translate-y-1/2 opacity-[0.12] lg:-right-10 lg:w-[340px]"
-            />
-          </div>
+          <SideSymbols src={IMAGES.simboloCaliz} />
           <div className="relative z-10 mx-auto max-w-3xl">
             {/* Centrado, `text-h2` y filete azul: lo mismo que "Nuestro
                 propósito" (regla del 06/10). */}
             <div className="mx-auto w-fit text-center">
               <RevealItem y={0} duration={1} id="nos-enfoque-title">
                 <h2 className="font-display text-h2 font-bold text-[#05125a]">
-                  {t("enfoque.title")}
+                  {content("nosotros.enfoque.title")}
                 </h2>
               </RevealItem>
               <TitleRule tone="blue" align="center" grow className="mt-3 mb-6" />
@@ -335,21 +284,8 @@ export default async function NosotrosPage({
                 sus capacidades" y "capas más profundas de conocimiento", en
                 negrita y sin cambiar de tipografía — el mismo tratamiento que
                 los de "Nuestro propósito". */}
-            <div className="space-y-6 text-body-md md:text-body-lg leading-relaxed text-[#05125a] text-left [&_strong]:font-bold [&_strong]:text-[#05125a]">
-              <RevealItem y={14} duration={0.8} delay={0.15}>
-              <p>
-                {t.rich("enfoque.p1", {
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                })}
-              </p>
-              </RevealItem>
-              <RevealItem y={14} duration={0.8} delay={0.3}>
-              <p>
-                {t.rich("enfoque.p2", {
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                })}
-              </p>
-              </RevealItem>
+            <div className={`space-y-6 text-body-md md:text-body-lg leading-relaxed text-[#05125a] ${alignClass(content("nosotros.enfoque.align"))} [&_strong]:font-bold [&_strong]:text-[#05125a]`}>
+              {rich("enfoque")}
             </div>
           </div>
           {/* **Una pantalla entera también en mobile** (Sofía, 06/10): el alto
@@ -416,23 +352,23 @@ export default async function NosotrosPage({
                     tratamiento, título en `primary-container` y cuerpo en el
                     tostado `#d0c5b4`. */}
                 <h2 className="font-display text-h2 font-bold text-primary-container">
-                  {estela("title")}
+                  {content("nosotros.estela.title")}
                 </h2>
               </RevealItem>
               <TitleRule align="center" grow className="mt-3 mb-6" />
             </div>
-            <div className="space-y-6 text-body-md md:text-body-lg leading-relaxed text-left">
+            <div className={`space-y-6 text-body-md md:text-body-lg leading-relaxed ${alignClass(content("nosotros.estela.align"))}`}>
               <RevealItem y={14} duration={0.8} delay={0.15}>
-                <p className="whitespace-pre-line">{estela("p1")}</p>
+                <p className="whitespace-pre-line">{content("nosotros.estela.p1")}</p>
               </RevealItem>
               <RevealItem y={14} duration={0.8} delay={0.3}>
-                <p className="whitespace-pre-line">{estela("p2")}</p>
+                <p className="whitespace-pre-line">{content("nosotros.estela.p2")}</p>
               </RevealItem>
               <RevealItem y={14} duration={0.8} delay={0.45}>
-                <p className="whitespace-pre-line">{estela("p3")}</p>
+                <p className="whitespace-pre-line">{content("nosotros.estela.p3")}</p>
               </RevealItem>
               <RevealItem y={14} duration={0.8} delay={0.6}>
-                <p className="whitespace-pre-line">{estela("p4")}</p>
+                <p className="whitespace-pre-line">{content("nosotros.estela.p4")}</p>
               </RevealItem>
             </div>
             {/* Frase final sacada a pedido de la organización (23/09, item 9

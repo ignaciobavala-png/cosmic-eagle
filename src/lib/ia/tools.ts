@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 import type { createClient } from "@/lib/supabase/server";
-import { SITE_GROUPS } from "@/lib/site-content";
+import { EN_SUFFIX, SITE_GROUPS, isTranslatable, type SlotGroup } from "@/lib/site-content";
 import { EXPERIENCE_LEVELS, RELATIONSHIP_STATES, filterContacts } from "@/lib/crm";
 import { loadContacts } from "@/lib/crm-data";
 import { includesLoose, matchNames } from "./names";
@@ -486,9 +486,14 @@ export function buildReadTools(ctx: Ctx) {
 
     listar_textos_sitio: tool({
       description:
-        "Lista los textos editables del sitio (los que se cargan en Multimedia) con su clave, el grupo al que pertenecen y el valor actual. Sirve para encontrar la clave de un texto antes de proponer cambiarlo. Las imágenes y videos no se listan.",
+        "Lista los textos editables de las páginas públicas (los que se cargan en Multimedia) con su clave, el grupo al que pertenecen y el valor actual en español (`valor`) y en inglés (`valor_en`; null = no hay inglés cargado y la página en inglés muestra el español). Con `texto` o `grupo` los trae COMPLETOS: usalo así antes de cambiar, revisar o traducir. Sin filtros vienen recortados. Las imágenes y videos no se listan.",
       inputSchema: z.object({
         texto: z.string().optional().describe("Palabra a buscar en la etiqueta, la clave o el contenido"),
+        grupo: z
+          .enum(SITE_GROUPS.map((g) => g.id) as [string, ...string[]])
+          .optional()
+          .describe("Una página entera. `home` es la portada y `home-faqs` sus preguntas frecuentes"),
+        desde: z.number().int().min(0).optional().describe("Para seguir cuando el resultado trae `siguiente`"),
       }),
       execute: (args) =>
         leer(ctx, "listar_textos_sitio", args, async () => {
@@ -497,22 +502,33 @@ export function buildReadTools(ctx: Ctx) {
           const actuales = new Map(overrides.map((o) => [o.key, o.value]));
 
           const needle = args.texto ? cleanSearch(args.texto) : "";
-          const rows = SITE_GROUPS.flatMap((group) =>
-            group.slots
-              .filter((slot) => slot.type === "text" || slot.type === "multiline")
-              .map((slot) => ({
+          const texto = (t: string | null) => (needle || args.grupo ? t : clip(t));
+          const rows = (SITE_GROUPS as readonly SlotGroup[])
+            .filter((group) => !args.grupo || group.id === args.grupo)
+            .flatMap((group) =>
+              group.slots.filter(isTranslatable).map((slot) => ({
                 clave: slot.key,
                 grupo: group.title,
                 etiqueta: slot.label,
-                valor: clip(actuales.get(slot.key) ?? slot.fallback),
+                valor: actuales.get(slot.key) ?? slot.fallback,
+                valor_en: actuales.get(slot.key + EN_SUFFIX) ?? slot.fallbackEn ?? null,
                 editado_por_la_clienta: actuales.has(slot.key),
               }))
-          ).filter(
-            (row) =>
-              !needle || includesLoose(`${row.clave} ${row.etiqueta} ${row.valor ?? ""}`, needle)
-          );
+            )
+            .filter(
+              (row) =>
+                !needle ||
+                includesLoose(`${row.clave} ${row.etiqueta} ${row.valor} ${row.valor_en ?? ""}`, needle)
+            );
 
-          return { rows: rows.slice(0, MAX_ROWS), extra: rows.length > MAX_ROWS ? { hay_mas: rows.length - MAX_ROWS } : undefined };
+          const desde = args.desde ?? 0;
+          const hasta = desde + MAX_ROWS;
+          return {
+            rows: rows
+              .slice(desde, hasta)
+              .map((row) => ({ ...row, valor: texto(row.valor), valor_en: texto(row.valor_en) })),
+            extra: rows.length > hasta ? { hay_mas: rows.length - hasta, siguiente: hasta } : undefined,
+          };
         }),
     }),
 

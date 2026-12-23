@@ -335,56 +335,6 @@
   animation: nos-symbol-spin 30s linear infinite;
 }
 
-/* Panel del desplegable del navbar.
-   -----------------------------------------------------------------------------
-   El fondo es EL MISMO degrade del navbar, sin nada encima: «empatar el color
-   del cuadro con el de arriba» (Sofia, 22/12). El velo oscuro del 35% que
-   llevaba era lo que lo separaba de la barra.
-
-   Para que empalme, el degrade mide lo que mide la barra (`--nav-w`) y se corre
-   lo que el panel esta corrido (`--panel-x`); las dos las escribe el `Header`
-   al abrir. Antes lo hacia `background-attachment: fixed`, que iOS/iPadOS no
-   respeta: ahi el panel arrancaba en el extremo oscuro del degrade.
-
-   Sin borde: lo marcan cuatro ESCUADRAS de 1px (20/12, elegidas entre ocho
-   opciones), y cada brazo se apaga desde la esquina hacia afuera. */
-@utility nav-dropdown-veil {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: linear-gradient(to right, #05125a 0%, #0079b3 100%);
-  background-size: var(--nav-w, 100vw) 100%;
-  background-position: calc(-1 * var(--panel-x, 50vw)) 0;
-  background-repeat: no-repeat;
-
-  /* Las escuadras: ocho brazos (dos por esquina) como capas de fondo de un
-     pseudo-elemento, 1px de grueso y `--brazo` de largo. */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    --oro: rgba(249, 215, 143, 0.9);
-    --brazo: 14px;
-    background-image:
-      linear-gradient(to right, var(--oro) 45%, transparent),
-      linear-gradient(to bottom, var(--oro) 45%, transparent),
-      linear-gradient(to left, var(--oro) 45%, transparent),
-      linear-gradient(to bottom, var(--oro) 45%, transparent),
-      linear-gradient(to right, var(--oro) 45%, transparent),
-      linear-gradient(to top, var(--oro) 45%, transparent),
-      linear-gradient(to left, var(--oro) 45%, transparent),
-      linear-gradient(to top, var(--oro) 45%, transparent);
-    background-size:
-      var(--brazo) 1px, 1px var(--brazo), var(--brazo) 1px, 1px var(--brazo),
-      var(--brazo) 1px, 1px var(--brazo), var(--brazo) 1px, 1px var(--brazo);
-    background-position:
-      left top, left top, right top, right top,
-      left bottom, left bottom, right bottom, right bottom;
-    background-repeat: no-repeat;
-  }
-}
-
 /* Las reglas sin `@layer` le ganan a las utilidades de Tailwind, que si estan
    en capa. Por eso este bloque apaga las animaciones aunque se escriba antes. */
 @media (prefers-reduced-motion: reduce) {

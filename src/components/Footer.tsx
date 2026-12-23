@@ -35,10 +35,8 @@ export function Footer() {
     signedIn === false && LOCKED_FOR_GUESTS.includes(key);
 
   return (
-    <footer // El degrade va en CSS: el PNG que entrego la disenadora era un
-    // degrade plano de 1,7 KB. Los extremos salen del mockup aprobado
-    // (`.footer` de homepage_correccion.html): #05125a -> #0079b3, recto.
-    className="bg-[linear-gradient(to_right,#05125a_0%,#0079b3_100%)] pt-16 pb-8 px-margin-mobile md:px-margin-desktop">
+    <footer // Azul marino pleno, el mismo del navbar (Sofia, 23/12).
+    className="bg-[#05125a] pt-16 pb-8 px-margin-mobile md:px-margin-desktop">
       <div className="mx-auto grid max-w-narrative grid-cols-1 gap-12 md:grid-cols-4">
         <Link href="/" className="md:self-start">
           <Image
@@ -121,9 +119,10 @@ export function Footer() {
           bloques a los extremos, y con uno solo dejaban el copyright pegado a
           la izquierda en escritorio. Ahora la linea va centrada en los dos
           anchos. Va en la serif de la marca, como los titulos de las columnas
-          (pedido del 08/10): en Montserrat se leia como texto de sistema. */}
+          (pedido del 08/10): en Montserrat se leia como texto de sistema. Toda en
+          minuscula desde el 23/12. */}
       <div className="mx-auto mt-14 flex max-w-narrative flex-col items-center justify-center gap-4 border-t border-primary-fixed-dim/8 pt-6 text-center">
-        <p className="font-display text-small uppercase leading-5 tracking-[0.12em] text-on-surface-variant/80">
+        <p className="font-display text-small lowercase leading-5 tracking-[0.04em] text-on-surface-variant/80">
           {t("copyright")}
         </p>
       </div>

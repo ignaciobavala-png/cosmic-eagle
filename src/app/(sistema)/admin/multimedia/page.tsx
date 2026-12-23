@@ -5,6 +5,7 @@ import {
   SITE_GROUPS,
   SITE_SLOTS,
   getSiteOverrides,
+  type SlotGroup,
 } from "@/lib/site-content";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateRangeCompact } from "@/lib/format";
@@ -108,7 +109,7 @@ export default async function AdminMultimediaPage() {
       </div>
 
       <div className="space-y-4">
-        {SITE_GROUPS.map((group, i) => {
+        {(SITE_GROUPS as readonly SlotGroup[]).map((group, i) => {
           const edited = group.slots.filter((s) => overrides[s.key]).length;
           // `as const` en SITE_GROUPS hace que `length` sea un literal (3 | 6 | 9),
           // y comparar contra 1 seria un error de tipos si ningun grupo mide 1.
@@ -132,7 +133,15 @@ export default async function AdminMultimediaPage() {
                   slot={slot}
                   value={overrides[slot.key] ?? slot.fallback}
                   edited={Boolean(overrides[slot.key])}
-                  valueEn={overrides[slot.key + EN_SUFFIX] ?? ""}
+                  valueEn={
+                    overrides[slot.key + EN_SUFFIX] ??
+                    slot.fallbackEn ??
+                    overrides[slot.key] ??
+                    slot.fallback
+                  }
+                  translated={Boolean(
+                    overrides[slot.key + EN_SUFFIX] ?? slot.fallbackEn
+                  )}
                 />
               ))}
             </Accordion>

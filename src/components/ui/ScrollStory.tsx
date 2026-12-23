@@ -3,18 +3,13 @@
 import { Link } from "@/i18n/navigation";
 import { CTA_TONES } from "./CtaLink";
 import { useMemo } from "react";
+import { highlight } from "@/lib/highlight";
+import { alignClass } from "@/lib/text-align";
 import { useSignedIn } from "@/lib/use-signed-in";
 import { useGateModal } from "@/lib/use-gate-modal";
 import { COLLAPSIBLE_TOGGLE } from "./Collapsible";
 
 type Cta = { label: string; href: string };
-
-/**
- * Una frase resaltada. `text` es como aparece DENTRO del parrafo, literal.
- * No lleva `capitalize`: la regla de CSS pondria "Dimension Del Alma", con el
- * articulo en mayuscula. La caja la decide la clienta al escribir el parrafo.
- */
-export type StoryKeyword = { text: string };
 
 /**
  * El relato de la home: los tres párrafos con las frases clave resaltadas en
@@ -38,14 +33,17 @@ export function ScrollStory({
   paragraphs,
   keywords,
   cta,
+  align = "left",
   id,
 }: {
   paragraphs: readonly string[];
-  keywords: readonly StoryKeyword[];
+  /** Las frases resaltadas, como aparecen DENTRO del texto. */
+  keywords: readonly string[];
   cta: Cta;
+  align?: string;
   id?: string;
 }) {
-  const story = useMemo(() => splitStory(paragraphs, keywords), [paragraphs, keywords]);
+  const story = useMemo(() => highlight(paragraphs, keywords), [paragraphs, keywords]);
 
   return (
     <section
@@ -54,7 +52,7 @@ export function ScrollStory({
     >
       <div className="mx-auto max-w-[820px]">
         {story.map((pieces, i) => (
-          <p key={i} className={PARAGRAPH_CLASS}>
+          <p key={i} className={`${PARAGRAPH_CLASS} ${alignClass(align)}`}>
             {pieces.map((piece, j) =>
               piece.keyword ? (
                 <span key={j} className={KEYWORD_CLASS}>
@@ -81,7 +79,7 @@ export function ScrollStory({
  * párrafo y achicarlo en pantallas bajas ya no tiene motivo.
  */
 const PARAGRAPH_CLASS =
-  "mb-[22px] text-[clamp(1rem,1.9vw,1.375rem)] leading-relaxed text-primary";
+  "mb-[22px] whitespace-pre-line text-[clamp(1rem,1.9vw,1.375rem)] leading-relaxed text-primary";
 /**
  * La frase resaltada DENTRO del parrafo.
  *
@@ -198,53 +196,4 @@ function StoryCta({ label, href }: Cta) {
       {content}
     </Link>
   );
-}
-
-type Piece =
-  | { keyword: true; text: string; index: number }
-  | { keyword: false; text: string };
-
-/**
- * Parte los párrafos en texto común y frases clave. Sólo se marca la
- * **primera** aparición de cada frase: "conciencia" vuelve a aparecer más
- * adelante y ahí es texto común.
- */
-function splitStory(paragraphs: readonly string[], keywords: readonly StoryKeyword[]) {
-  // Las frases largas primero: si "conciencia" se probara antes que una frase
-  // que la contenga, la alternancia cortaria por la corta.
-  const ordered = [...keywords].map((k) => k.text).sort((a, b) => b.length - a.length);
-  const pattern = new RegExp(`(${ordered.map(escapeRegExp).join("|")})`, "gi");
-  const seen = new Set<string>();
-
-  return paragraphs.map((paragraph) => {
-    const pieces: Piece[] = [];
-
-    for (const part of paragraph.split(pattern)) {
-      if (!part) continue;
-
-      const key = part.toLowerCase();
-      const isKeyword =
-        keywords.some((k) => k.text.toLowerCase() === key) && !seen.has(key);
-
-      if (isKeyword) {
-        seen.add(key);
-        pieces.push({
-          keyword: true,
-          text: part,
-          index: keywords.findIndex((k) => k.text.toLowerCase() === key),
-        });
-        continue;
-      }
-
-      const last = pieces[pieces.length - 1];
-      if (last && !last.keyword) last.text += part;
-      else pieces.push({ keyword: false, text: part });
-    }
-
-    return pieces;
-  });
-}
-
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

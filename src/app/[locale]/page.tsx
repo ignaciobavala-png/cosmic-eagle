@@ -8,6 +8,8 @@ import { Reveal, RevealItem, RevealLine } from "@/components/ui/Reveal";
 import { MotionReveal, MotionItem } from "@/components/ui/MotionReveal";
 import { TitleRule } from "@/components/ui/TitleRule";
 import { FaqList } from "@/components/ui/FaqList";
+import { highlight, parseKeywords, parseParagraphs } from "@/lib/highlight";
+import { alignClass } from "@/lib/text-align";
 import { getHomeFaqs } from "@/lib/home-faqs";
 import { getSiteContent, isEnabled } from "@/lib/site-content";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -32,6 +34,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   setRequestLocale(locale);
   const t = await getTranslations("Home");
   const content = await getSiteContent(locale);
+  const [purpose] = highlight(
+    [content("home.proposito.body")],
+    parseKeywords(content("home.proposito.keywords"))
+  );
 
   return (
     <>
@@ -152,22 +158,15 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             pantalla y sueltas no significarían nada. */}
         <ScrollStory
           id="relato"
-          paragraphs={t.raw("relato.paragraphs") as string[]}
-          // Pedido de la organizacion (25/09): las 5 palabras clave pasan a
-          // ser Conciencia / Potencial evolutivo / Dimensión del alma /
-          // Conocimiento profundo / Sabiduría cósmica. El `text` de cada una
-          // tiene que aparecer LITERAL dentro del párrafo (ver `splitStory`
-          // más abajo en `ScrollStory.tsx`), por eso el párrafo de arriba
-          // perdió el "más" ("un conocimiento profundo", no "un conocimiento
-          // más profundo"). En inglés se revisó el mismo literal.
-          keywords={(t.raw("relato.keywords") as string[]).map((text) => ({
-            text,
-          }))}
+          // Texto y frases en dorado: editables en /admin/multimedia.
+          paragraphs={parseParagraphs(content("home.relato.body"))}
+          keywords={parseKeywords(content("home.relato.keywords"))}
+          align={content("home.relato.align")}
           // El calendario y la cartelera de home se sacaron (pedido de la
           // organización, 23/09: "sacar del home público sesiones, viajes,
           // calendario y testimonios"). El CTA pasa a llevar directo a
           // Experiencias.
-          cta={{ label: t("relato.cta"), href: "/viajes" }}
+          cta={{ label: content("home.relato.cta"), href: "/viajes" }}
         />
 
         <Reveal
@@ -194,7 +193,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                   párrafo de abajo arranca con "Nuestro propósito es...", y el
                   título lo repetía. */}
               <h2 className="font-display text-h2 font-bold uppercase tracking-[0.5px] text-primary-container">
-                {t("purpose.title")}
+                {content("home.proposito.title")}
               </h2>
             </RevealItem>
             {/* Filete fino que se desvanece en las puntas (pedido de Sofia,
@@ -216,12 +215,16 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 más. Antes se resaltaba la frase entera "impulsar la
                 evolución... expandir su conciencia", que era mucho más que
                 lo que pidió. */}
-            <p className="mx-auto mt-[30px] max-w-[640px] text-body-lg leading-[1.75] tracking-[0.3px] text-[#d0c5b4] md:mt-[50px] md:text-lead md:leading-[1.9]">
-              {t.rich("purpose.body", {
-                gold: (chunks) => (
-                  <span className="text-primary-container">{chunks}</span>
-                ),
-              })}
+            <p className={`mx-auto mt-[30px] max-w-[640px] whitespace-pre-line text-body-lg leading-[1.75] tracking-[0.3px] text-[#d0c5b4] md:mt-[50px] md:text-lead md:leading-[1.9] ${alignClass(content("home.proposito.align"))}`}>
+              {purpose.map((piece, i) =>
+                piece.keyword ? (
+                  <span key={i} className="text-primary-container">
+                    {piece.text}
+                  </span>
+                ) : (
+                  piece.text
+                )
+              )}
             </p>
             </RevealItem>
             <RevealItem y={30} duration={0.9} delay={0.75}>
@@ -229,7 +232,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 href="/nosotros"
                 className="mt-[50px] px-7 py-3.5 text-small md:mt-20 md:px-10 md:py-4"
               >
-                {t("purpose.cta")}
+                {content("home.proposito.cta")}
               </CtaLink>
             </RevealItem>
           </div>
@@ -243,11 +246,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         {/* Correcciones web del 17/11 (4.1): el home queda en apertura →
             "Explorar experiencias" → presentación con "Ir más profundo" →
             preguntas frecuentes. Se sacaron la frase atmosférica y la franja
-            de Contenidos (Contenidos pide cuenta y pasa a /nosotros). Las keys
-            de slots `home.promesas.*` y `home.tecnologia.image` se conservan. */}
+            de Contenidos (Contenidos pide cuenta y pasa a /nosotros). Sus
+            slots salieron del panel el 23/12; las filas quedan en la base. */}
 
-        {/* Preguntas frecuentes de la home (entrega del 28/09, texto fijo en
-            `src/lib/home-faqs.ts`). Van DESPUÉS de todo lo que presenta el
+        {/* Preguntas frecuentes de la home (entrega del 28/09, originales
+            en `src/lib/home-faqs.ts`, editables en /admin/multimedia). Van DESPUÉS de todo lo que presenta el
             trabajo y ANTES del cierre: son las dudas que quedan una vez que
             se leyó qué es y para qué existe, y la última pregunta ("¿Cómo
             puedo saber más?") desemboca en la frase "Cuando el alma está
@@ -269,7 +272,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <Reveal amount={0.3} stagger={0} className="text-center">
               <RevealItem y={30} duration={1.2}>
                 <h2 className="font-display text-h2 font-bold text-primary-container">
-                  {t("faqs.title")}
+                  {content("home.faqs.title")}
                 </h2>
               </RevealItem>
               {/* El ancho va en el envoltorio: `TitleRule` ya trae `w-full` y
@@ -278,14 +281,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 <TitleRule tone="gold" align="center" grow />
               </div>
               <RevealItem y={30} duration={0.9} delay={0.3}>
-                <p className="mx-auto mt-6 max-w-[560px] text-body-md leading-[1.8] text-primary-container md:mt-8 md:text-body-lg">
-                  {t("faqs.intro")}
+                <p className={`mx-auto mt-6 max-w-[560px] whitespace-pre-line text-body-md leading-[1.8] text-primary-container md:mt-8 md:text-body-lg ${alignClass(content("home.faqs.intro.align"))}`}>
+                  {content("home.faqs.intro")}
                 </p>
               </RevealItem>
             </Reveal>
 
             <div className="mt-12 md:mt-16">
-              <FaqList faqs={getHomeFaqs(locale)} tone="dark" />
+              <FaqList faqs={getHomeFaqs(content)} tone="dark" align={content("home.faqs.respuestas.align")} />
             </div>
           </div>
         </section>
@@ -308,7 +311,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           // `width="wide"` porque con el `max-w-2xl` de por defecto la
           // primera mitad ("Cuando el alma está lista,") todavía no entraba
           // en un solo renglón a este tamaño de fuente.
-          text={t.rich("cierre", { br: () => <br /> })}
+          // Los renglones los corta la clienta (`home.cierre.text`).
+          text={<span className="whitespace-pre-line">{content("home.cierre.text")}</span>}
           width="wide"
           veil={0.3}
           overlay={isEnabled(content("home.cierre.overlay"))}

@@ -9,7 +9,7 @@ import { ARTICLE_CATEGORY_LIST } from "@/lib/article";
 import { CONTENT_ACCESS_LEVELS } from "@/lib/content-access";
 import { FAQ_PLACEMENTS } from "@/lib/faqs";
 import { TESTIMONIAL_MAX_CHARS } from "@/lib/testimonials";
-import { SITE_CONTENT_TAG, SITE_GROUPS, SITE_SLOTS } from "@/lib/site-content";
+import { EN_SUFFIX, SITE_CONTENT_TAG, SITE_GROUPS, isTranslatable, type SlotGroup } from "@/lib/site-content";
 import type { createClient } from "@/lib/supabase/server";
 
 /**
@@ -111,6 +111,65 @@ export function aprobar(encabezado: string | null, titulo: string, lineas: strin
     type: "user-approval",
     reason: [encabezado, `Sobre: ${titulo}`, ...lineas].filter(Boolean).join("\n"),
   };
+}
+
+// ---------- textos del sitio ----------
+
+const cambioDeTexto = z.object({
+  clave: z.string().min(3).describe("Clave exacta, de listar_textos_sitio (sin `.en`)"),
+  valor: z.string().min(1).max(4000).optional().describe("Texto nuevo en español. Solo si cambia"),
+  valor_en: z.string().min(1).max(4000).optional().describe("Texto nuevo en inglés. Solo si cambia"),
+});
+type CambioDeTexto = z.infer<typeof cambioDeTexto>;
+
+type FilaDeTexto = {
+  key: string;
+  titulo: string;
+  href: string;
+  antes: string | null;
+  nuevo: string;
+  existe: boolean;
+};
+
+/**
+ * Valida los cambios contra el registro y los compara con la base. Lo usan la
+ * tarjeta y la escritura, asi lo que se aprueba es lo que se guarda.
+ */
+async function planTextos(
+  supabase: Supabase,
+  cambios: CambioDeTexto[]
+): Promise<{ filas: FilaDeTexto[] } | { error: string }> {
+  const { data, error } = await supabase.from("site_content").select("key, value");
+  if (error) return { error: `No se pudieron leer los textos: ${error.message}` };
+  const actuales = new Map(data.map((row) => [row.key, row.value]));
+
+  const filas = new Map<string, FilaDeTexto>();
+  for (const { clave, valor, valor_en } of cambios) {
+    const grupo = (SITE_GROUPS as readonly SlotGroup[]).find((g) => g.slots.some((s) => s.key === clave));
+    const slot = grupo?.slots.find((s) => s.key === clave);
+    if (!grupo || !slot || !isTranslatable(slot)) {
+      return { error: `La clave «${clave}» no existe o no es un texto editable. Buscala con listar_textos_sitio.` };
+    }
+
+    for (const [idioma, key, nuevo, original] of [
+      ["español", clave, valor?.trim(), slot.fallback],
+      ["inglés", clave + EN_SUFFIX, valor_en?.trim(), slot.fallbackEn ?? null],
+    ] as const) {
+      const antes = actuales.get(key) ?? original;
+      if (!nuevo || nuevo === antes) continue;
+      filas.set(key, {
+        key,
+        titulo: `${grupo.title} · ${slot.label} (${idioma})`,
+        href: grupo.href,
+        antes,
+        nuevo,
+        existe: actuales.has(key),
+      });
+    }
+  }
+
+  if (!filas.size) return { error: "No hay nada para cambiar: los textos ya son esos." };
+  return { filas: [...filas.values()] };
 }
 
 // ---------- columnas editables ----------
@@ -457,40 +516,42 @@ export function buildEditTools(ctx: Ctx) {
 
     cambiar_texto_sitio: tool({
       description:
-        "Cambia un texto de las páginas públicas del sitio (los que se editan en Multimedia). La clave sale de listar_textos_sitio: buscala ahí primero. El texto nuevo lo pone la persona: exactamente como lo dijo, sin reescribirlo. Solo castellano. Se ve en el sitio al instante. Pide aprobación y muestra el antes → después. No cambia imágenes ni videos.",
-      inputSchema: z.object({
-        clave: z.string().min(3).describe("Clave exacta, de listar_textos_sitio"),
-        valor: z.string().min(1).max(4000),
-      }),
-      execute: async ({ clave, valor }) => {
-        const slot = SITE_SLOTS.find((s) => s.key === clave);
-        const logArgs = { clave };
-        if (!slot || (slot.type !== "text" && slot.type !== "multiline")) {
-          return { error: "Esa clave no existe o no es un texto editable. Buscala con listar_textos_sitio." };
-        }
+        "Escribe uno o varios textos de las páginas públicas del sitio (los de Multimedia), en español (`valor`), en inglés (`valor_en`) o en los dos. Sirve para poner un texto nuevo y para guardar traducciones. Las claves y los textos actuales salen de listar_textos_sitio: leelos ahí primero. Mandá solo el idioma que cambia y juntá todos los cambios del pedido en UNA llamada (hasta 20). Se ve en el sitio al instante. Pide aprobación y muestra los textos completos. No cambia imágenes ni videos.",
+      inputSchema: z.object({ cambios: z.array(cambioDeTexto).min(1).max(20) }),
+      execute: async ({ cambios }) => {
+        const logArgs = { claves: cambios.map((c) => c.clave) };
+        const plan = await planTextos(supabase, cambios);
+        if ("error" in plan) return { error: plan.error };
         const tope = await topeAlcanzado(ctx);
         if (tope) return { error: tope };
 
-        const nuevo = valor.trim();
-        if (!nuevo) return { error: "El texto no puede quedar vacío." };
-
-        const { data: previa } = await supabase.from("site_content").select("value").eq("key", clave).maybeSingle();
-        // Sin upsert: el grant de columna deja actualizar solo `value`.
-        const { error } = previa
-          ? await supabase.from("site_content").update({ value: nuevo }).eq("key", clave)
-          : await supabase.from("site_content").insert({ key: clave, value: nuevo });
-        if (error) {
-          await anotar(ctx, "cambiar_texto_sitio", logArgs, 0, error.message);
-          return { error: `No se pudo guardar: ${error.message}` };
+        const guardados: string[] = [];
+        let fallo: string | null = null;
+        for (const fila of plan.filas) {
+          // Sin upsert: el grant de columna deja actualizar solo `value`.
+          const { error } = fila.existe
+            ? await supabase.from("site_content").update({ value: fila.nuevo }).eq("key", fila.key)
+            : await supabase.from("site_content").insert({ key: fila.key, value: fila.nuevo });
+          if (error) {
+            fallo = `${fila.titulo}: ${error.message}`;
+            break;
+          }
+          guardados.push(fila.titulo);
         }
 
-        // Route Handler: `updateTag` solo existe en Server Actions. `expire: 0`
-        // vence el cache al instante, como el panel (la clienta mira enseguida).
-        revalidateTag(SITE_CONTENT_TAG, { expire: 0 });
-        const grupo = SITE_GROUPS.find((g) => g.slots.some((s) => s.key === clave));
-        if (grupo) revalidatePath(publicPath(grupo.href), "page");
-        await anotar(ctx, "cambiar_texto_sitio", logArgs, 1, null);
-        return { actualizado: true, clave, nota: "La versión en inglés no se tocó." };
+        if (guardados.length) {
+          // Route Handler: `updateTag` solo existe en Server Actions. `expire: 0`
+          // vence el cache al instante, como el panel (la clienta mira enseguida).
+          revalidateTag(SITE_CONTENT_TAG, { expire: 0 });
+          for (const href of new Set(plan.filas.map((f) => f.href))) {
+            revalidatePath(publicPath(href), "page");
+          }
+        }
+        await anotar(ctx, "cambiar_texto_sitio", logArgs, guardados.length, fallo);
+        if (fallo) {
+          return { error: `No se pudo guardar ${fallo}. ${guardados.length ? `Sí se guardaron: ${guardados.join(", ")}.` : "No se guardó nada."}` };
+        }
+        return { actualizado: true, guardados };
       },
     }),
   };
@@ -588,17 +649,18 @@ export function buildEditApprovals(ctx: Ctx) {
       );
     },
 
-    cambiar_texto_sitio: async (a: { clave: string; valor: string }): Promise<Previa> => {
-      const slot = SITE_SLOTS.find((s) => s.key === a.clave);
-      if (!slot || (slot.type !== "text" && slot.type !== "multiline")) return noEncontrado("ese texto del sitio");
-      const { data } = await supabase.from("site_content").select("value").eq("key", a.clave).maybeSingle();
-      const antes = data?.value ?? slot.fallback;
-      const grupo = SITE_GROUPS.find((g) => g.slots.some((s) => s.key === a.clave));
-      return aprobar(
-        "Se ve en el sitio al instante.",
-        `${slot.label}${grupo ? ` (${grupo.title})` : ""}`,
-        lineasDeCambios({ texto: antes }, { texto: a.valor.trim() }, { texto: "Texto" })
-      );
+    // El texto va COMPLETO y no resumido como en las otras ediciones: puede
+    // haberlo escrito o traducido el modelo, y quien aprueba tiene que leerlo.
+    cambiar_texto_sitio: async (a: { cambios: CambioDeTexto[] }): Promise<Previa> => {
+      const plan = await planTextos(supabase, a.cambios);
+      if ("error" in plan) return { type: "denied", reason: plan.error };
+      return {
+        type: "user-approval",
+        reason: [
+          "Se ve en el sitio al instante.",
+          ...plan.filas.map((f) => `${f.titulo}\nAntes: ${corto(f.antes)}\nDespués:\n${f.nuevo}`),
+        ].join("\n\n"),
+      };
     },
   };
 }

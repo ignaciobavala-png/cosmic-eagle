@@ -156,6 +156,11 @@ export async function saveSlot(
   } else if (slot.type === "boolean") {
     // El checkbox envia "true" cuando esta tildado y nada cuando no lo esta.
     value = formData.get("value") === "true" ? "true" : "false";
+  } else if (slot.type === "choice") {
+    const raw = formData.get("value");
+    const option = slot.options?.find((o) => o.value === raw);
+    if (!option) return { error: "Elige una de las opciones." };
+    value = option.value;
   } else {
     const raw = formData.get("value");
 

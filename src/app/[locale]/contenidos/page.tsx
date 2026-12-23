@@ -121,6 +121,7 @@ export default async function ContenidosPage({
           image={content("contenidos.hero.image")}
           title={content("contenidos.hero.title")}
           subtitle={content("contenidos.hero.subtitle")}
+          subtitleAlign={content("contenidos.hero.subtitle.align")}
           scrollHint={t("hero.scrollHint")}
           scrollTo="biblioteca"
           height="full"

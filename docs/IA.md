@@ -400,3 +400,12 @@ sólo retomar la charla). `src/lib/ia/memory-tools.ts` + tabla `ai_memories`
 - Para ver qué recuerda: preguntarle «¿qué recordás?». No hay pantalla propia.
 - Si la tabla no existe (migración sin aplicar), el asistente anda igual: sin
   notas, y `recordar` devuelve el error.
+
+## Textos del sitio en los dos idiomas (23/12/2026)
+
+- `listar_textos_sitio` devuelve `valor` y `valor_en` (lo que se ve en `/en`), filtra
+  por `grupo` y pagina con `desde`. Con filtro trae los textos completos.
+- `cambiar_texto_sitio` recibe `cambios: [{ clave, valor?, valor_en? }]`, hasta 20 por
+  aprobación. `planTextos` arma los cambios para la tarjeta y para la escritura.
+- Traduce sin pedir el texto y redacta sólo si se lo piden de forma explícita. La
+  tarjeta muestra el texto nuevo completo, porque puede haberlo escrito el modelo.

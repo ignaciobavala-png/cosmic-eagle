@@ -1,4 +1,5 @@
 import type { Faq } from "@/lib/faqs";
+import { alignClass } from "@/lib/text-align";
 
 /**
  * Colores de la lista segun el fondo donde cae. `light` es la franja crema de
@@ -47,9 +48,12 @@ const TONES = {
 export function FaqList({
   faqs,
   tone = "light",
+  align = "left",
 }: {
   faqs: Faq[];
   tone?: keyof typeof TONES;
+  /** Alineación de las respuestas (slot `*.align`). */
+  align?: string;
 }) {
   const t = TONES[tone];
 
@@ -72,7 +76,7 @@ export function FaqList({
                 <span className={`absolute top-0 left-1/2 h-full w-px -translate-x-1/2 ${t.cross}`} />
               </span>
             </summary>
-            <div className={`pb-6 text-body-md leading-relaxed ${t.answer}`}>
+            <div className={`pb-6 text-body-md leading-relaxed ${t.answer} ${alignClass(align)}`}>
               {faq.answer
                 .replace(/\r\n/g, "\n")
                 .split(/\n{2,}/)

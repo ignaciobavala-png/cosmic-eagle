@@ -1,14 +1,17 @@
 import type { Faq } from "./faqs";
+import type { SiteContent } from "./site-content";
 
 /**
  * Las preguntas frecuentes de la home. Texto LITERAL de la entrega del 28/09
  * (`docs/entregas/2026-09-28-faqs-home/`), que trae también la versión en
  * inglés (`HOME_FAQS_EN`, al pie).
  *
- * Van fijas en el código y NO en la tabla `faqs`: no son editables (decisión
- * de Ignacio, 28/09), y son otro juego que las de /faqs —aquellas son de
- * logística, éstas presentan el trabajo—. Si algún día pasan al panel, es una
- * ubicación `home` nueva en el enum `faq_placement` (en su propia migración).
+ * Estos son los textos ORIGINALES: desde el 23/12 se editan en
+ * /admin/multimedia (slots `home.faq.<id>.*`, ver `site-content.ts`). Son otro
+ * juego que la tabla `faqs` —aquellas son de logística, éstas presentan el
+ * trabajo—. Agregar, borrar o reordenar sigue siendo por código; si hace falta
+ * desde el panel, es una ubicación `home` nueva en el enum `faq_placement` (en
+ * su propia migración).
  *
  * Los párrafos de cada respuesta van separados por línea en blanco, que es la
  * regla con la que `FaqList` los parte.
@@ -143,6 +146,10 @@ export const HOME_FAQS_EN: Faq[] = [
   },
 ];
 
-export function getHomeFaqs(locale: string): Faq[] {
-  return locale === "en" ? HOME_FAQS_EN : HOME_FAQS;
+export function getHomeFaqs(content: SiteContent): Faq[] {
+  return HOME_FAQS.map(({ id }) => ({
+    id,
+    question: content(`home.faq.${id}.question`),
+    answer: content(`home.faq.${id}.answer`),
+  }));
 }

@@ -1,4 +1,4 @@
-import { effectiveTripStatus } from "@/lib/trip-status";
+import { alignClass } from "@/lib/text-align";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
 import { PageHero } from "@/components/ui/PageHero";
-import { CreamSection } from "@/components/ui/CreamSection";
+import { CreamSection, GOLD } from "@/components/ui/CreamSection";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { TitleRule } from "@/components/ui/TitleRule";
 import { tripPlaceholderImage } from "@/lib/constants";
@@ -34,15 +34,6 @@ import { getSuggestedDiscountCode } from "@/lib/discounts";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
-
-// Las etiquetas viven sobre la portada del hero, o sea sobre una foto: van
-// opacas y no translucidas, que es lo unico que se lee sobre cualquier imagen.
-const STATUS_CLASS: Record<string, string> = {
-  open: "bg-[#f9d78f] text-[#05125a]",
-  closed: "bg-[#05125a]/80 text-primary-container border border-primary-container/50",
-  completed: "bg-[#05125a]/80 text-primary-container border border-primary-container/50",
-  in_progress: "bg-[#05125a]/80 text-primary-container border border-primary-container/50",
-};
 
 // Postgres `date` llega como "YYYY-MM-DD": parsear y formatear en UTC evita que
 // el timezone local corra la fecha un dia hacia atras.
@@ -131,9 +122,6 @@ export default async function ViajePage({ params }: Props) {
 
   const solicitarHref = `/viajes/${trip.id}/solicitar`;
   const isOpen = trip.status === "open";
-  // La etiqueta sale de la fecha (corrección 6.6); `isOpen` sigue mirando el
-  // estado guardado: es lo que abre o cierra las postulaciones.
-  const estado = effectiveTripStatus(trip);
 
   // El filtro corto va en esta misma página (pedido de Sofía, 27/10): quien ya
   // tiene solicitud no lo ve de nuevo, sino un link a su pantalla de estado.
@@ -244,22 +232,8 @@ export default async function ViajePage({ params }: Props) {
         <PageHero
           image={cover}
           imageAlt={t("hero.portadaAlt", { title: trip.title })}
-          eyebrow={
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="rounded-full bg-[#f9d78f] px-3 py-1 text-label-sm font-bold uppercase tracking-widest text-[#05125a]">
-                {tipo}
-              </span>
-              <span
-                className={`rounded-full px-3 py-1 text-label-sm font-bold uppercase tracking-widest ${
-                  STATUS_CLASS[estado] ?? ""
-                }`}
-              >
-                {["open", "closed", "in_progress", "completed"].includes(estado)
-                  ? tTrip(`status.${estado === "in_progress" ? "inProgress" : estado}`)
-                  : estado}
-              </span>
-            </div>
-          }
+          // Una pantalla exacta y sin las píldoras de tipo y cupo (Sofía, 23/12).
+          height="full"
           title={trip.title}
           subtitle={trip.location ?? undefined}
           subtitleStyle="display"
@@ -287,13 +261,16 @@ export default async function ViajePage({ params }: Props) {
         <CreamSection
           id="detalle"
           full={false}
+          // Dorado y no crema (Sofía, 23/12): el texto chico que va directo
+          // sobre el fondo pasa al azul, el oro oscuro ahí no llega a leerse.
+          background={GOLD}
         >
           <div className="mx-auto max-w-3xl">
             {/* Sin scroll reveal desde el 09/12 (feedback de la organización):
                 en mobile el contenido aparecía tarde y la pantalla quedaba
                 vacía a mitad de scroll. Todo está visible desde que carga. */}
             <div>
-              <p className="mb-4 text-label-sm font-bold uppercase text-on-primary-container">
+              <p className="mb-4 text-label-sm font-bold uppercase text-[#05125a]">
                 {tipo}
               </p>
             </div>
@@ -347,7 +324,7 @@ export default async function ViajePage({ params }: Props) {
               </div>
             )}
 
-            {/* Las fichas de datos sobre crema: tarjeta blanca con filete
+            {/* Las fichas de datos sobre el dorado: tarjeta crema con filete
                 dorado. El `glass-card` de antes era vidrio dorado sobre fondo
                 oscuro y sobre crema no se ve. */}
             <div>
@@ -407,9 +384,9 @@ export default async function ViajePage({ params }: Props) {
                     {schedule.map((group) => (
                       <div key={group.day ?? "sin-jornada"}>
                         {group.day !== null && (
-                          <h4 className="mb-2 flex items-baseline gap-2 text-label-sm uppercase tracking-[0.12em] text-on-primary-container">
+                          <h4 className="mb-2 flex items-baseline gap-2 text-label-sm uppercase tracking-[0.12em] text-[#05125a]">
                             {t("program.day", { day: group.day })}
-                            <span className="normal-case tracking-normal text-[#05125a]/70">
+                            <span className="normal-case tracking-normal text-[#05125a]">
                               {formatScheduleDay(
                                 trip.start_date,
                                 group.day,
@@ -594,7 +571,9 @@ export default async function ViajePage({ params }: Props) {
                       <p className="mb-2 mt-6 text-xs uppercase tracking-widest text-primary-container">
                         {t("cancellations")}
                       </p>
-                      <p className="whitespace-pre-line text-small leading-relaxed text-white/70">
+                      <p
+                        className={`whitespace-pre-line text-small leading-relaxed text-white/70 ${alignClass(content("condiciones.cancelacion.align"))}`}
+                      >
                         {cancelacion}
                       </p>
                     </>

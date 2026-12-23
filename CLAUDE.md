@@ -95,6 +95,12 @@ panel en `/admin/multimedia`), artículos (`articles`), FAQs (`faqs`), testimoni
 (`testimonials`), documentos legales (`legal_documents`), medios de cobro
 (`payment_methods`).
 
+**El panel es copia fiel del sitio** (23/12): todos los textos de la home, de
+/nosotros y la entrada de /viajes son slots de `site-content.ts` (no de `messages/`), con su original en
+inglés en `fallbackEn` y la alineación de cada bloque en un slot `*.align`. Un
+slot que ninguna página dibuja no va en el registro. El asistente los escribe y
+traduce con `cambiar_texto_sitio`.
+
 **La biblioteca tiene tres niveles de acceso** (`publico < miembros < programa`,
 `docs/ACCESO_CONTENIDOS.md`): el gate va en la RLS, la vista `articles_public`
 expone los metadatos de lo cerrado para dibujar el candado, la habilitación
@@ -234,8 +240,9 @@ azul, oro champagne, glassmorphism. Todos los tokens en `@theme` dentro de
   (el motor de scroll está en git, commit `94d0088`).
 - **Entre una sección y otra el corte es recto, nunca un degradé** (regla de
   la organización, 08/10): `PageHero` ya no tiene `fadeTo` ni máscara al pie.
-- Los degradés azules van **rectos**, de `#05125A` a `#0079B3` (navbar y footer),
-  sin mesetas ni escalas intermedias.
+- **Navbar, desplegables, drawer y footer: azul marino pleno `#05125A`** (Sofía,
+  23/12), ya no el degradé. Los degradés azules que quedan van **rectos**, de
+  `#05125A` a `#0079B3`, sin mesetas ni escalas intermedias.
 - **Navbar opaco** (`h-16 lg:h-21`): todos los `main` llevan `pt-16 lg:pt-21` o
   el navbar les tapa el arranque. Y `scroll-padding-top` en `html` para que los
   anclajes no queden debajo.

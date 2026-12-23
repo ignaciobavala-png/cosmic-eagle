@@ -227,7 +227,9 @@ agua personalizada no existen todavía.
 ## Editar el sitio sin tocar código
 
 - **Textos e imágenes de las páginas públicas**: `Multimedia`. Lo que se cambia se
-  ve enseguida.
+  ve enseguida. Están todos los textos de Inicio (también sus preguntas
+  frecuentes) y de Nosotros, en español e inglés, y debajo de cada
+  bloque de párrafos se elige su alineación. El asistente también puede escribirlos y traducirlos, con aprobación.
 - **Imágenes**: se recortan y comprimen en el navegador al subir; lo que se ve
   en la vista previa es lo que queda.
 - **Videos pesados (más de ~4 MB) todavía fallan al subir.** Hay que

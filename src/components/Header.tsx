@@ -41,16 +41,6 @@ type AccountProfile = {
   isAdmin: boolean;
 } | null;
 
-/** Le dice al panel del desplegable dónde está respecto de la barra, para que
- *  su degradé continúe el de ella (ver `nav-dropdown-veil` en globals.css). */
-function alignPanel(li: HTMLElement) {
-  const bar = li.closest("header");
-  const panel = li.querySelector("ul");
-  if (!bar || !panel) return;
-  li.style.setProperty("--nav-w", `${bar.clientWidth}px`);
-  li.style.setProperty("--panel-x", `${panel.getBoundingClientRect().left}px`);
-}
-
 export function Header() {
   const t = useTranslations("Header");
   const { drawerOpen, toggleDrawer, setDrawerOpen } = useUIStore();
@@ -123,19 +113,15 @@ export function Header() {
 
   return (
     <>
-      {/* El fondo sale del mockup aprobado de Julia (`homepage_correccion.html`,
-          entrega del 02/09): degrade horizontal recto de #05125a a #0079b3, sin
-          mesetas. Antes se muestreaba del PNG `navbar.png` y quedaba plano hasta
-          el 31% y rematando en #026fab; el codigo de ella es la referencia y su
-          `--azul-claro` es #0079b3. Se hace en CSS por lo mismo que la banda
-          dorada y "La humanidad" (docs/HOME_REDISENO.md §6.1): pesa cero, no se
-          pixela y acompana cualquier ancho de viewport. Es la misma familia de
-          degrade que ya usa el footer, pero al reves de arriba a abajo.
+      {/* Azul marino PLENO, `#05125a` (Sofia, 23/12: «todo el navbar del azul
+          marino, el intensito»). Hasta entonces era el degrade horizontal de
+          Julia, de #05125a a #0079b3. El footer, el drawer y el desplegable
+          van del mismo color.
 
           Ojo: el navbar paso a ser OPACO. Antes era vidrio y el hero le pasaba
           por debajo; en el mockup es una banda solida y el contenido arranca
           abajo. Por eso cada `main` compensa con `pt-[var(--navbar-h)]`. */}
-      <header className="fixed top-0 w-full z-50 bg-[linear-gradient(to_right,#05125a_0%,#0079b3_100%)]">
+      <header className="fixed top-0 w-full z-50 bg-[#05125a]">
         {/* La barra horizontal arranca en `lg` (1024px). Antes arrancaba en
             `md` y entre 768 y ~1150 no entraba: "Registrarse" terminaba en
             x=1040 con pantalla de 1024 (medido el 29/09), x=1108 con el
@@ -210,8 +196,6 @@ export function Header() {
                 <li
                   key={link.href}
                   className="relative group"
-                  onPointerEnter={(e) => alignPanel(e.currentTarget)}
-                  onFocus={(e) => alignPanel(e.currentTarget)}
                   onKeyDown={(e) => {
                     if (e.key === "Escape") {
                       (e.target as HTMLElement).blur();
@@ -310,15 +294,7 @@ export function Header() {
                           el wrapper, que tiene que quedarse pegado al link.
                           `pointer-events-none` en la lista y `auto` en cada
                           item: el margen del panel no es zona de menu. */}
-                      <ul className="pointer-events-none relative isolate mt-1.5 px-4 py-2 transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
-                        {/* El velo va como elemento propio y no como fondo del
-                            `ul` para quedar DETRAS del texto. El `isolate` del padre lo
-                            encierra: sin el, un z negativo se escapa del panel y
-                            lo tapa el fondo de la pagina. */}
-                        <span aria-hidden="true" className="nav-dropdown-veil" />
-                        {/* Desde el 20/12 el panel no cuelga de un filete
-                            con rombo: lo marcan las escuadras de las esquinas
-                            (ver `nav-dropdown-veil` en globals.css). */}
+                      <ul className="pointer-events-none relative mt-1.5 bg-[#05125a] px-4 py-2 transition-[margin] duration-200 group-hover:mt-0 group-focus-within:mt-0">
                         {/* Pedido de Sofia (24/09): sin sesion, los hijos de
                             Experiencias y Contenidos se ven pero no hacen nada
                             al pinchar — no es un candado sobre /viajes ni
@@ -331,7 +307,8 @@ export function Header() {
                             link.childrenRequireAuth && signedIn === false;
                           return (
                           <li key={child.href} className="pointer-events-auto relative">
-                            {/* La linea entre opciones se apaga en las puntas:
+                            {/* La linea entre opciones nace con el texto, a la
+                                izquierda (Sofia, 23/12), y se apaga a la derecha:
                                 una que cruzara entera volveria a dibujar filas
                                 dentro de un rectangulo. El hover ya no pinta un
                                 fondo (eso era, otra vez, una cajita): cambia el
@@ -342,7 +319,7 @@ export function Header() {
                                 aria-haspopup="dialog"
                                 title={tg("hint")}
                                 onClick={() => openGate(child.href)}
-                                className="flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-1 py-2 text-center font-display text-base font-bold tracking-[0.03em] text-primary-container/80 transition-colors hover:text-primary-container"
+                                className="flex w-full cursor-pointer items-center gap-2 whitespace-nowrap px-1 py-2 text-left font-display text-base font-bold tracking-[0.03em] text-primary-container/80 transition-colors hover:text-primary-container"
                               >
                                 {t(child.labelKey)}
                                 <Lock size={12} aria-hidden="true" className="shrink-0" />
@@ -353,7 +330,7 @@ export function Header() {
                                 onClick={(e) => {
                                   if (e.detail > 0) e.currentTarget.blur();
                                 }}
-                                className="block whitespace-nowrap px-1 py-2 text-center font-display text-base font-bold tracking-[0.03em] text-primary-container transition-colors hover:text-primary"
+                                className="block whitespace-nowrap px-1 py-2 text-left font-display text-base font-bold tracking-[0.03em] text-primary-container transition-colors hover:text-primary"
                               >
                                 {t(child.labelKey)}
                               </Link>
@@ -361,7 +338,7 @@ export function Header() {
                             {i < todos.length - 1 && (
                               <span
                                 aria-hidden="true"
-                                className="absolute inset-x-[15%] bottom-0 h-px bg-[linear-gradient(to_right,transparent,rgba(249,215,143,0.35),transparent)]"
+                                className="absolute inset-x-1 bottom-0 h-px bg-[linear-gradient(to_right,rgba(249,215,143,0.35),transparent)]"
                               />
                             )}
                           </li>
@@ -454,14 +431,9 @@ export function Header() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              // El drawer usa el MISMO degrade que la barra de escritorio
-              // (#05125a -> #0079b3, horizontal), no el `surface-container-low`
-              // de la paleta base, que es un marron y no tenia nada que ver con
-              // el navbar (reporte de Ignacio, 10/09). Va horizontal y no
-              // vertical para que el panel se lea como una tajada de la misma
-              // banda: vertical dejaria el celeste al pie, donde el dorado de
-              // los links pierde contraste.
-              className="fixed inset-y-0 left-0 z-[60] w-80 max-w-[85vw] bg-[linear-gradient(to_right,#05125a_0%,#0079b3_100%)] border-r border-primary-fixed-dim/25 shadow-2xl flex flex-col py-6 lg:hidden"
+              // El mismo azul que la barra de escritorio, para que el panel se
+              // lea como parte de ella (reporte de Ignacio, 10/09).
+              className="fixed inset-y-0 left-0 z-[60] w-80 max-w-[85vw] bg-[#05125a] border-r border-primary-fixed-dim/25 shadow-2xl flex flex-col py-6 lg:hidden"
             >
               <div className="px-6 py-4 border-b border-primary-fixed-dim/20 flex justify-between items-center">
                 <Link href="/" onClick={() => setDrawerOpen(false)}>

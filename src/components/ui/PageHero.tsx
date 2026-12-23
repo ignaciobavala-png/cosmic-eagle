@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { BackgroundMedia } from "./BackgroundMedia";
 import { CtaLink, type CtaTone } from "./CtaLink";
+import { alignClass } from "@/lib/text-align";
 import { TitleRule } from "./TitleRule";
 
 type Action = { label: string; href: string; tone?: CtaTone };
@@ -18,6 +19,7 @@ export function PageHero({
   subtitle,
   actions = [],
   subtitleStyle = "body",
+  subtitleAlign = "center",
   scrollHint,
   scrollTo,
   priority = true,
@@ -44,6 +46,8 @@ export function PageHero({
    * grande"). Por prop y no por `className`, por la trampa de siempre.
    */
   subtitleStyle?: "body" | "display";
+  /** Alineación de la bajada `body` (slot `*.align`). */
+  subtitleAlign?: string;
   actions?: Action[];
   scrollHint?: string;
   scrollTo?: string;
@@ -162,7 +166,7 @@ export function PageHero({
                 className={
                   subtitleStyle === "display"
                     ? `mt-2 max-w-3xl font-display text-display-mobile md:text-display-lg ${titleClassName} text-shadow-glow text-balance`
-                    : "mt-5 max-w-xl text-body-md md:text-body-lg text-primary-fixed-dim"
+                    : `mt-5 max-w-xl text-body-md md:text-body-lg text-primary-fixed-dim ${alignClass(subtitleAlign)}`
                 }
               >
                 {subtitle}

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ctaClassName } from "./CtaLink";
 import { TitleRule } from "./TitleRule";
+import { alignClass } from "@/lib/text-align";
 
 /**
  * La entrada de /viajes: título, selector y descripción, **en ese orden y
@@ -15,7 +16,8 @@ import { TitleRule } from "./TitleRule";
  *   se ve es qué se puede elegir (corrección del 03/10, §2.2). Hasta el 02/12
  *   vivía en `ExperienceFilter`, arriba de las tarjetas, y quedaba DESPUÉS de
  *   la descripción que ya cambiaba con él.
- * - La descripción es la de la organización, literal, en `Viajes.intro.*`.
+ * - La descripción es la de la organización, literal, editable en
+ *   /admin/multimedia (slots `viajes.sesiones.*` y `viajes.retiros.*`).
  *   Con un filtro va entera, sin repetir el nombre que ya está en el título.
  *   **Con «Todas» va sólo el arranque de cada una** —nombre, bajada y primer
  *   párrafo, lado a lado— y un «Ver más» que elige ese filtro: las dos
@@ -55,11 +57,18 @@ export function useExperienceFilter(): FilterValue {
  */
 type Block = "sesiones" | "retiros";
 
-export function ExperienceIntro() {
+export type IntroText = {
+  title: string;
+  subtitle: string;
+  paragraphs: string[];
+  align: string;
+};
+
+export function ExperienceIntro({ texts }: { texts: Record<Block, IntroText> }) {
   const t = useTranslations("Viajes");
   const filter = useExperienceFilter();
   const only = filter === "todas" ? undefined : FILTER_KEY[filter] as Block;
-  const title = only ? t(`intro.${only}.title`) : t("hero.title");
+  const title = only ? texts[only].title : t("hero.title");
 
   function choose(value: FilterValue, top = false) {
     // Sin navegar: compartir o refrescar el link cae en el mismo filtro.
@@ -107,17 +116,19 @@ export function ExperienceIntro() {
       {/* Debajo de los botones, el alto de un párrafo de cinco renglones
           (~130px) en tablet y escritorio, en las dos vistas (correcciones de
           la organización, 18/12, §2 y §3). En el teléfono, la mitad: ahí lo
-          que importa es que las opciones y el texto se vean enseguida. */}
+          que importa es que las opciones y el texto se vean enseguida. Desde el
+          23/12 sigue al alto de la ventana: la entrada tiene que entrar en
+          una pantalla. */}
       {only ? (
-        <div className="mx-auto mt-16 max-w-narrative md:mt-32">
-          <IntroBlock block={only} />
+        <div className="mx-auto mt-16 max-w-narrative md:mt-[min(8rem,9svh)]">
+          <IntroBlock text={texts[only]} />
         </div>
       ) : (
-        <div className="mx-auto mt-16 grid max-w-5xl gap-12 md:mt-32 md:grid-cols-2 md:gap-16">
+        <div className="mx-auto mt-16 grid max-w-5xl gap-12 md:mt-[min(8rem,9svh)] md:grid-cols-2 md:gap-16">
           {(["sesiones", "retiros"] as const).map((block) => (
             <IntroSummary
               key={block}
-              block={block}
+              text={texts[block]}
               more={t("intro.more")}
               onMore={() => choose(block === "sesiones" ? "ceremonia" : "retiro", true)}
             />
@@ -134,27 +145,24 @@ export function ExperienceIntro() {
  * párrafos midan distinto.
  */
 function IntroSummary({
-  block,
+  text,
   more,
   onMore,
 }: {
-  block: Block;
+  text: IntroText;
   more: string;
   onMore: () => void;
 }) {
-  const t = useTranslations(`Viajes.intro.${block}`);
-  const [first] = t.raw("paragraphs") as string[];
-
   return (
-    <div className="flex flex-col">
+    <div className={`flex flex-col ${alignClass(text.align)}`}>
       <h2 className="font-display text-headline-lg text-primary-container">
-        {t("title")}
+        {text.title}
       </h2>
       <p className="mt-1 font-display text-lead italic text-primary-fixed-dim">
-        {t("subtitle")}
+        {text.subtitle}
       </p>
       <p className="mt-5 text-body-md leading-relaxed text-pretty text-primary">
-        {first}
+        {text.paragraphs[0]}
       </p>
       {/* El `mt-auto` va en un envoltorio: en el botón competiría con las
           utilidades de `ctaClassName` (la trampa del orden de la hoja). */}
@@ -172,26 +180,22 @@ function IntroSummary({
 }
 
 /** Con un filtro: el texto entero, sin el nombre (ya está en el título). */
-function IntroBlock({ block }: { block: Block }) {
-  const t = useTranslations(`Viajes.intro.${block}`);
-  const paragraphs = t.raw("paragraphs") as string[];
-
+function IntroBlock({ text }: { text: IntroText }) {
   return (
     <div>
       {/* Más grande desde el 18/12 (§4): de `lead` (20px) a 24px en el
           teléfono y 32px desde tablet. */}
       <p className="text-center font-display text-headline-md italic text-primary-fixed-dim md:text-headline-lg">
-        {t("subtitle")}
+        {text.subtitle}
       </p>
-      {/* Los párrafos corren en columnas (pedido de Ignacio, 02/12): el
-          bloque queda ancho y bajo en vez de angosto y largo, y las tarjetas
-          suben. **Un párrafo SÍ puede partirse entre dos columnas**, como en
-          una revista: con `break-inside-avoid` las columnas no se balancean y
-          una terminaba varios renglones antes que las otras, con un hueco a
-          la vista. El margen va entre párrafos y no al pie del último, que
-          desbalanceaba igual. En el teléfono es una sola columna. */}
-      <div className="mt-8 gap-10 text-body-md leading-relaxed text-pretty text-primary md:columns-2 lg:columns-3 [&>p+p]:mt-4">
-        {paragraphs.map((paragraph, i) => (
+      {/* Una grilla, con cada párrafo entero en su celda (Sofía, 23/12: «no
+          están bien alineados»). Hasta entonces corrían en columnas de
+          revista: un párrafo se partía entre dos y cada columna arrancaba a
+          mitad de frase. */}
+      <div
+        className={`mt-8 grid gap-x-10 gap-y-6 text-body-md leading-relaxed text-pretty text-primary md:grid-cols-2 lg:grid-cols-3 ${alignClass(text.align)}`}
+      >
+        {text.paragraphs.map((paragraph, i) => (
           <p key={i}>{paragraph}</p>
         ))}
       </div>

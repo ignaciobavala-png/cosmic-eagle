@@ -101,38 +101,7 @@
       "imageAlt": "Siluetas de almas en partículas de luz",
       "scrollHint": "Conocenos"
     },
-    "words": [
-      "Liberar",
-      "Recordar",
-      "Reconectar",
-      "Encarnar"
-    ],
-    "somos": {
-      "p1": "Somos investigadores y exploradores apasionados de la conciencia, la transformación humana y la naturaleza de la realidad.",
-      "p2": "Nuestro trabajo se nutre de la exploración de la metafísica, las civilizaciones antiguas, las filosofías espirituales, las tradiciones de sanación, las prácticas de bienestar, los estudios de la conciencia y el conocimiento cósmico.",
-      "p3": "Existimos para quienes sienten el llamado de ir más allá de la transformación personal y entrar en un proceso evolutivo más profundo: expandir la conciencia, liberar patrones limitantes, fortalecer la conexión con el alma y explorar las capacidades que pueden emerger a medida que esa conexión se profundiza.",
-      "p4": "A través de un cuerpo de conocimiento en constante evolución, prácticas y tecnologías cósmicas, ofrecemos un camino hacia el recuerdo y la encarnación de la luz, la inteligencia y el potencial que existen dentro de cada ser humano.",
-      "scrollHint": "Nuestro propósito"
-    },
-    "purpose": {
-      "title": "Propósito",
-      "p1": "Nuestro propósito es <strong>impulsar la evolución humana</strong>, creando espacios que permitan a cada persona transformar su realidad, expandir su conciencia y profundizar la conexión con su alma.",
-      "p2": "Acompañamos a personas en distintas etapas de este camino: desde quienes comienzan un proceso de profunda <strong>transformación</strong>, hasta sanadores, guías y practicantes experimentados que están entrando en nuevas etapas de <strong>evolución</strong>, desarrollo y servicio."
-    },
-    "quote": "Nuestro rol no es definir lo que alguien debe experimentar o en qué debe convertirse, sino crear las condiciones para que su propio proceso se despliegue",
     "videoAlt": "Círculo de ceremonia iluminado",
-    "enfoque": {
-      "title": "Nuestro enfoque",
-      "p1": "Este trabajo está dirigido a personas dispuestas a atravesar procesos profundos de transformación y <strong>liberar estructuras</strong> que limitan su evolución; a sanadores y practicantes que buscan abrirse a nuevas formas de conocimiento; a líderes que quieren <strong>expandir sus capacidades</strong>; y a quienes buscan mayor claridad sobre el propósito y el camino de su vida.",
-      "p2": "Para quienes ya están inmersos en un proceso evolutivo, ofrece también la posibilidad de acceder a <strong>capas más profundas de conocimiento</strong> sobre la conciencia, el alma y la evolución humana."
-    },
-    "estela": {
-      "title": "Fundadora",
-      "p1": "Estela lleva más de 25 años explorando la conciencia, la mente, el alma y el potencial humano. Su camino ha sido principalmente experiencial: una búsqueda constante por comprender quiénes somos, cómo funcionamos y hasta dónde podemos evolucionar.",
-      "p2": "A lo largo de estos años ha estudiado y experimentado con distintas corrientes y herramientas, desde la psicología, la metafísica y las filosofías espirituales hasta el yoga, la meditación, la energía Kundalini, la nutrición consciente, las prácticas energéticas, el chamanismo, las plantas de poder y los estados expandidos de conciencia.",
-      "p3": "Con el tiempo, todo este recorrido fue convergiendo en una práctica propia para acompañar procesos de transformación y evolución. Su enfoque integra conocimiento ancestral, herramientas contemporáneas, prácticas energéticas y lo que ella llama conocimiento cósmico: información y tecnologías que ha ido recibiendo y explorando a través de estados expandidos de conciencia y de su conexión con otras dimensiones e inteligencias superiores.",
-      "p4": "Hoy acompaña a personas de distintas partes del mundo en procesos de liberación de patrones y memorias, reconexión con el alma, expansión de conciencia, despertar espiritual y desarrollo de capacidades intuitivas y energéticas. También enseña y acompaña a hombres y mujeres medicina, terapeutas y guías a profundizar en sus propias herramientas, expandir sus capacidades y llevar su práctica a un nuevo nivel."
-    },
     "cierreAlt": "Textura cósmica",
     "actions": {
       "explorar": "Experiencias",
@@ -410,31 +379,6 @@
       "imageAlt": "Círculo de ceremonia iluminado"
     },
     "intro": {
-      "sesiones": {
-        "title": "Sesiones",
-        "subtitle": "Un viaje hacia tu esencia",
-        "paragraphs": [
-          "Una sesión es un viaje de aproximadamente cinco horas en el que exploras nuevas dimensiones de tu conciencia, profundizas la conexión con tu alma y liberas los condicionamientos que limitan tu potencial evolutivo.",
-          "Trabajamos con la medicina, la respiración del corazón y el trabajo energético, en un espacio de cuidado, confianza y respeto. Las dosis son individualizadas y el acompañamiento es personalizado: el objetivo no es perder la conciencia, sino mantenerla activa y favorecer su expansión.",
-          "No necesitas experiencia previa. Cada viaje es único y cada solicitud se evalúa de forma individual. Antes de participar completas un formulario confidencial de salud e intenciones y un consentimiento informado, y una vez confirmada tu participación recibes las indicaciones para preparar tu viaje.",
-          "La jornada termina con una comida compartida y un espacio de recuperación antes de volver a casa. Por seguridad, conviene organizar el traslado con anticipación y no conducir hasta el día siguiente.",
-          "El valor incluye la medicina, el espacio, la experiencia ceremonial y la comida de cierre.",
-          "La integración es parte del viaje: después recibes orientaciones y un canal de comunicación para compartir cómo sigue tu proceso."
-        ]
-      },
-      "retiros": {
-        "title": "Retiros",
-        "subtitle": "Una experiencia de evolución profunda",
-        "paragraphs": [
-          "Un retiro es un viaje de varios días en un lugar escogido por su belleza, su naturaleza y su energía. Es un proceso de exploración almática y cósmica, donde liberas los condicionamientos que limitan tu potencial y descubres nuevas dimensiones de tu ser.",
-          "A lo largo de los días combinamos viajes ceremoniales, espacios de integración, descanso y prácticas complementarias, además de visitas a lugares de interés del destino. Cada retiro tiene su propio programa día a día.",
-          "Algunos están abiertos a nuevos viajeros y otros orientados a personas con experiencia ceremonial previa; en cada uno se indica a quién está dirigido. Los grupos son reducidos, y pueden ser mixtos, femeninos o masculinos.",
-          "Trabajamos con la medicina desde un enfoque ceremonial, con dosis individualizadas y acompañamiento personalizado. Antes de participar completas un formulario confidencial de salud e intenciones y un consentimiento informado.",
-          "El valor incluye el alojamiento, la alimentación según el programa, la medicina y las ceremonias, el acompañamiento y la integración, y las actividades y traslados especificados. No incluye vuelos, seguro de viaje, gastos personales ni actividades fuera del programa.",
-          "El retiro debe estar pagado en su totalidad al menos un mes antes de su inicio, y puedes pagarlo en una o varias cuotas desde que te inscribes.",
-          "La integración es parte del viaje: después recibes orientaciones y un canal de comunicación para acompañar tu proceso."
-        ]
-      },
       "more": "Ver más"
     },
     "testimonials": {
@@ -524,23 +468,6 @@
   },
   "Home": {
     "heroAlt": "Figura de partículas mirando hacia el cosmos",
-    "purpose": {
-      "title": "Propósito",
-      "body": "Nuestro propósito es impulsar la <gold>evolución</gold> humana, creando espacios que permitan a cada persona <gold>transformar</gold> su realidad, expandir su <gold>conciencia</gold> y profundizar la conexión con su <gold>alma</gold>.",
-      "cta": "Ir más profundo"
-    },
-    "relato": {
-      "paragraphs": [
-        "Los seres humanos estamos en constante evolución. A medida que expandimos nuestra conciencia, comenzamos a descubrir que somos mucho más que nuestra historia personal, nuestra mente o la realidad que percibimos a través de los sentidos.",
-        "Nuestro trabajo explora este potencial evolutivo y la naturaleza multidimensional de la experiencia humana: nuestra capacidad de transformarnos, de acceder a niveles más profundos de inteligencia y de reconectar con la dimensión del alma."
-      ],
-      "keywords": [
-        "conciencia",
-        "potencial evolutivo",
-        "dimensión del alma"
-      ],
-      "cta": "Explorar experiencias"
-    },
     "atmosfericaAlt": "Figura en meditación con un núcleo de luz dorada",
     "contenidos": {
       "title": "Contenidos",
@@ -548,13 +475,7 @@
       "cta": "Ir más profundo",
       "imageAlt": "Portal de luz"
     },
-    "faqs": {
-      "title": "¿Con curiosidad por el viaje?",
-      "intro": "Aquí van algunas cosas que quizás quieras saber antes de seguir explorando.",
-      "more": "Explorar más"
-    },
-    "cierreAlt": "Amanecer sobre el horizonte",
-    "cierre": "Cuando el alma está lista,<br></br>el camino aparece"
+    "cierreAlt": "Amanecer sobre el horizonte"
   },
   "Forms": {
     "legend": "Campos obligatorios",

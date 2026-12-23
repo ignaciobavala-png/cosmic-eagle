@@ -3930,3 +3930,37 @@ y compartido por link. El Dashboard tiene el botón **«Guía y documentos»**, 
 lo abre en otra pestaña: busca el material por id (`GUIDE_MATERIAL_ID` en
 `admin/page.tsx`) y desaparece si dejan de compartirlo. Para actualizar la guía
 se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
+
+### 2026-12-23 — Reunión con Sofía: azul pleno, todo editable, alineación e IA
+
+- **Navbar, desplegables, drawer y footer en `#05125a` pleno** («el azul marino,
+  el intensito»): fuera el degradé. Con un color plano ya no hay nada que empatar:
+  se fueron `alignPanel`, `nav-dropdown-veil` y las escuadras de las esquinas.
+  Los ítems del desplegable van a la izquierda. El copyright, en minúscula.
+- **Todos los textos de la home y de /nosotros se editan en Multimedia**, incluidas
+  las diez preguntas de la home (revierte la decisión del 28/09). Salieron de
+  `messages/*.json`; el original vive en `site-content.ts` (`fallback` y
+  `fallbackEn`) o en `home-faqs.ts`. Las frases doradas o en negrita son un slot
+  aparte, separadas por comas (`src/lib/highlight.ts`).
+- **El panel es copia fiel del sitio.** El inglés de Estela se veía vacío porque
+  la página lo leía de `messages/en.json` y el panel no. Ahora la casilla English
+  muestra lo que sale en `/en`, y avisa si es el castellano. Salieron del registro
+  12 slots que ninguna página dibujaba (`home.promesas.*`, `home.atmos.text`,
+  `home.voces.image`, `home.viajes.image`, `home.tecnologia.image`,
+  `viajes.hero|about|banner.*`); filas y archivos siguen en la base.
+- **Alineación por bloque de párrafos**: tipo de slot `choice` y keys `*.align`
+  (`src/lib/text-align.ts`). Por defecto, la que ya tenía cada uno.
+- **«Quiénes somos» ocupa una pantalla exacta** (la ventana menos el navbar) y
+  **Propósito lleva marca de agua** como Nuestro enfoque, con los tres círculos
+  (`SideSymbols`).
+- **El asistente escribe y traduce textos del sitio**: `cambiar_texto_sitio` recibe
+  hasta 20 cambios en español y/o inglés con una sola aprobación, y la tarjeta
+  muestra el texto completo. `listar_textos_sitio` trae los dos idiomas.
+- **Experiencias**: la entrada de `/viajes` ocupa una pantalla, en el azul del navbar, y
+  los párrafos pasan de columnas de revista a una grilla (cada uno entero). Sus
+  textos y alineación son slots `viajes.sesiones.*` y `viajes.retiros.*`. Una
+  experiencia pasada queda con el botón apagado y sin link (su URL directa sigue
+  abriendo). Con el filtro Sesiones o Retiros puesto, la tarjeta no repite el
+  tipo; y toda la tarjeta va en la letra del título (Sorts Mill Goudy). En el detalle: portada de una pantalla, sin las píldoras de tipo y
+  cupo, y la descripción sobre dorado (`GOLD`) en vez de crema.
+- **Sin mirar en el navegador**: `/viajes`, el detalle y el panel piden sesión.

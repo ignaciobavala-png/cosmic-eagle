@@ -15,14 +15,17 @@ export function SlotEditor({
   value,
   edited,
   valueEn,
+  translated,
 }: {
   slot: Slot;
   /** Valor que se esta mostrando hoy en el sitio (override o el del repo). */
   value: string;
   /** true si hay override cargado: sin esto no se sabe que se puede restaurar. */
   edited: boolean;
-  /** La versión en inglés (fila `<key>.en`), vacía si no se cargó. */
+  /** Lo que muestra hoy la página en inglés, aunque sea el castellano. */
   valueEn: string;
+  /** false si no hay inglés y ahí se está viendo el castellano. */
+  translated: boolean;
 }) {
   const [state, save, saving] = useActionState(saveSlot, INITIAL);
   const [resetState, reset, resetting] = useActionState(resetSlot, INITIAL);
@@ -63,6 +66,8 @@ export function SlotEditor({
           <ImageField slot={slot} value={value} saving={saving} />
         ) : isBoolean ? (
           <BooleanField value={value} saving={saving} />
+        ) : slot.type === "choice" ? (
+          <ChoiceField slot={slot} value={value} saving={saving} />
         ) : (
           <TextField slot={slot} value={value} saving={saving} />
         )}
@@ -74,8 +79,12 @@ export function SlotEditor({
           <input type="hidden" name="lang" value="en" />
           <p className="mb-1.5 text-xs text-on-surface-variant">
             <span className="font-medium text-on-surface">English</span> — lo
-            que se ve en la versión en inglés del sitio. Vacío, ahí aparece el
-            texto en castellano.
+            que se ve en la versión en inglés del sitio.{" "}
+            {!translated
+              ? "Todavía no está traducido: ahí aparece el texto en castellano."
+              : slot.fallbackEn
+                ? "Si lo vacías y guardas, vuelve el original en inglés."
+                : "Si lo vacías y guardas, ahí aparece el texto en castellano."}
           </p>
           <TextField slot={slot} value={valueEn} saving={savingEn} allowEmpty />
         </form>
@@ -135,7 +144,7 @@ function TextField({
       {slot.type === "multiline" ? (
         <textarea
           name="value"
-          rows={2}
+          rows={Math.min(12, Math.max(2, Math.ceil(value.length / 90)))}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 py-2 text-sm text-on-surface outline-none focus:border-primary-fixed-dim"
@@ -191,6 +200,49 @@ function BooleanField({
         </span>
       </label>
       <SaveButton saving={saving} disabled={!dirty} />
+    </div>
+  );
+}
+
+function ChoiceField({
+  slot,
+  value,
+  saving,
+}: {
+  slot: Slot;
+  value: string;
+  saving: boolean;
+}) {
+  const [picked, setPicked] = useState(value);
+  const [lastValue, setLastValue] = useState(value);
+
+  // Mismo criterio que los otros campos: se resincroniza al guardar o restaurar.
+  if (lastValue !== value) {
+    setLastValue(value);
+    setPicked(value);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {slot.options?.map((option) => (
+          <label
+            key={option.value}
+            className="flex cursor-pointer select-none items-center gap-2 text-sm text-on-surface"
+          >
+            <input
+              type="radio"
+              name="value"
+              value={option.value}
+              checked={picked === option.value}
+              onChange={() => setPicked(option.value)}
+              className="h-4 w-4 shrink-0 accent-primary-fixed-dim"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      <SaveButton saving={saving} disabled={picked === value} />
     </div>
   );
 }

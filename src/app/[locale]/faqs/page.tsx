@@ -64,6 +64,7 @@ export default async function FaqsPage({
           imageAlt={t("hero.imageAlt")}
           title={content("faqs.hero.title")}
           subtitle={content("faqs.hero.subtitle")}
+          subtitleAlign={content("faqs.hero.subtitle.align")}
           scrollHint={t("hero.scrollHint")}
           scrollTo="preguntas"
           overlay={isEnabled(content("faqs.hero.overlay"))}
@@ -112,7 +113,10 @@ export default async function FaqsPage({
                     </div>
                   </Reveal>
 
-                  <FaqList faqs={faqs[placement.value]} />
+                  <FaqList
+                    faqs={faqs[placement.value]}
+                    align={content("faqs.respuestas.align")}
+                  />
                 </section>
               ))
             )}

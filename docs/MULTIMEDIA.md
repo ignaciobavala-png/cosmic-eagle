@@ -11,7 +11,7 @@ contenido tiene que poder moverse sin ella.
 **El código declara qué slots existen; la base solo guarda los overrides.**
 
 - Registro: `src/lib/site-content.ts` (`SITE_GROUPS`) — key, etiqueta humana,
-  ayuda, tipo (`text` / `multiline` / `image`), valor por defecto y, para
+  ayuda, tipo (`text` / `multiline` / `image` / `boolean` / `choice`), valor por defecto y, para
   imágenes, proporción y lado máximo.
 - Tabla `site_content` (`key` → `value`), migración
   `20260812150000_site_content.sql`. Una fila que no matchea ningún slot del
