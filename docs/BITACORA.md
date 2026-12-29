@@ -3988,3 +3988,12 @@ se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
   sólo `audio_url`.
 - Los guiones no se cargaron como texto: el cuerpo de esos artículos es la guía
   escrita, que es otra cosa.
+
+### 2026-12-29 — Testimonios, términos y políticas de reserva
+
+- Testimonios de John y Marion en «Nuestros Viajeros», y el inglés de los tres
+  nuevos (traducción nuestra, sin revisar por la organización).
+- `/terminos` pasa a ser el texto de la organización: términos de participación
+  más políticas de reserva y cancelación. Ya no es provisorio. Sin versión en
+  inglés. El texto anterior y los Word quedan en
+  `cosmic-eagle-material/legales-2026-12-29/`.
