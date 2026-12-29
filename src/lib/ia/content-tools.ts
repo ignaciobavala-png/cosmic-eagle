@@ -22,7 +22,7 @@ import { clip, leer, type Ctx } from "./tools";
  */
 
 /** Cuanto texto devuelve `leer_articulo` por llamada (~1.600 tokens). */
-const CHUNK = 6000;
+const CHUNK = 12000;
 const MAX_ARTICLES = 8;
 const MAX_HITS_PER_ARTICLE = 3;
 
@@ -125,22 +125,23 @@ export function buildContentTools(ctx: Ctx) {
 
     leer_articulo: tool({
       description:
-        "Lee el TEXTO COMPLETO de un artículo de la biblioteca (por su id, que sale de listar_articulos o buscar_en_contenidos). Devuelve el texto en tramos de unos 6.000 caracteres: si `quedan_caracteres` es mayor que 0, llamala de nuevo con `desde` = `siguiente_desde` para seguir leyendo. Usala antes de afirmar qué dice un artículo.",
+        "Lee el TEXTO COMPLETO de un artículo de la biblioteca (por su id, que sale de listar_articulos o buscar_en_contenidos). Devuelve el texto en tramos de unos 12.000 caracteres: si `quedan_caracteres` es mayor que 0, llamala de nuevo con `desde` = `siguiente_desde` para seguir leyendo. Usala antes de afirmar qué dice un artículo.",
       inputSchema: z.object({
         id: z.string().uuid(),
         desde: z.number().int().min(0).optional().describe("Posición desde la que seguir leyendo (default 0)"),
+        idioma: z.enum(["es", "en"]).optional().describe("es (default) o en, para revisar la traducción cargada"),
       }),
       execute: (args) =>
         leer(ctx, "leer_articulo", args, async () => {
           const { data, error } = await supabase
             .from("articles")
-            .select("id, title, category, access_level, status, body_format, body, excerpt")
+            .select("id, title, category, access_level, status, body_format, body, excerpt, title_en, excerpt_en, body_en")
             .eq("id", args.id)
             .maybeSingle();
           if (error) return { error: error.message };
           if (!data) return { error: "No encontré ese artículo." };
 
-          const texto = plano(data.body ?? "", data.body_format);
+          const texto = plano((args.idioma === "en" ? data.body_en : data.body) ?? "", data.body_format);
           const desde = args.desde ?? 0;
           const tramo = texto.slice(desde, desde + CHUNK);
           const quedan = Math.max(texto.length - (desde + CHUNK), 0);
@@ -152,6 +153,10 @@ export function buildContentTools(ctx: Ctx) {
                 categoria: articleCategoryLabel(data.category),
                 acceso: contentAccessLabel(data.access_level),
                 estado: data.status === "published" ? "publicado" : "borrador",
+                extracto: data.excerpt,
+                titulo_en: data.title_en,
+                extracto_en: data.excerpt_en,
+                tiene_texto_en_ingles: Boolean(data.body_en),
                 largo_total: texto.length,
                 desde,
                 texto: tramo,

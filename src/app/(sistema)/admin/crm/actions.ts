@@ -57,7 +57,9 @@ export async function sendSegmentedEmail(
    * Personas tildadas a mano en la tabla. Se **intersecta** con el filtro en el
    * servidor: tildar nunca agrega a nadie que el filtro no muestre.
    */
-  onlyIds?: string[]
+  onlyIds?: string[],
+  /** Versión en inglés, para quienes postularon desde el sitio en inglés. */
+  english?: { subject: string; message: string }
 ): Promise<SendResultState> {
   const admin = await requireAdmin();
   if (!admin) return { ok: false, message: "No tienes permiso para hacer esto." };
@@ -66,6 +68,11 @@ export async function sendSegmentedEmail(
   const mensaje = message.trim();
   if (!asunto || !mensaje) {
     return { ok: false, message: "Escribe el asunto y el mensaje." };
+  }
+  const asuntoEn = english?.subject.trim() ?? "";
+  const mensajeEn = english?.message.trim() ?? "";
+  if (Boolean(asuntoEn) !== Boolean(mensajeEn)) {
+    return { ok: false, message: "La versión en inglés necesita asunto y mensaje (o ninguno de los dos)." };
   }
 
   const contacts = await loadContacts(admin.supabase);
@@ -92,13 +99,17 @@ export async function sendSegmentedEmail(
     if (index > 0) await sleep(SEND_INTERVAL_MS);
 
     const firstName = capitalizeName(contact.fullName ?? "").split(" ")[0] || "";
+    // Sin versión en inglés, todos reciben el castellano (con su saludo).
+    const enIngles = contact.locale === "en" && Boolean(asuntoEn);
+    const asuntoFinal = enIngles ? asuntoEn : asunto;
     const result = await sendEmail({
       to: contact.email!,
-      subject: asunto,
+      subject: asuntoFinal,
       react: MensajeEquipo({
-        nombre: firstName || "viajero",
-        asunto,
-        mensaje,
+        nombre: firstName || (enIngles ? "traveler" : "viajero"),
+        asunto: asuntoFinal,
+        mensaje: enIngles ? mensajeEn : mensaje,
+        locale: enIngles ? "en" : "es",
       }),
     });
 

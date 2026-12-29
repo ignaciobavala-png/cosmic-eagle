@@ -32,6 +32,7 @@ export const HERRAMIENTAS: Record<string, string> = {
   crear_viaje: "la creación del viaje",
   crear_articulo: "la creación del artículo",
   ver_testimonio: "un testimonio completo",
+  ver_faq: "una pregunta frecuente completa",
   crear_testimonio: "la carga del testimonio",
   crear_articulos_desde_testimonios: "la copia de testimonios a artículos",
   editar_viaje: "el cambio del viaje",
@@ -425,7 +426,9 @@ export function ApprovalCard({
       <p className="font-semibold text-on-surface">{cfg.titulo}</p>
       {nota && <p className="rounded-md bg-primary-container/10 px-2 py-1 text-primary-fixed-dim">{nota}</p>}
       {part.approval?.requestReason && (
-        <p className="whitespace-pre-line rounded-md bg-black/10 px-2 py-1 text-on-surface">{part.approval.requestReason}</p>
+        <p className="max-h-72 overflow-y-auto whitespace-pre-line rounded-md bg-black/10 px-2 py-1 text-on-surface">
+          {part.approval.requestReason}
+        </p>
       )}
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">

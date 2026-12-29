@@ -2,8 +2,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ArticleForm } from "../ArticleForm";
 import { createArticle } from "../actions";
+import { isArticleCategory } from "@/lib/article";
 
-export default function NuevoContenidoPage() {
+export default async function NuevoContenidoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ categoria?: string }>;
+}) {
+  const { categoria } = await searchParams;
   return (
     <div>
       <Link
@@ -16,7 +22,10 @@ export default function NuevoContenidoPage() {
       <h1 className="font-display text-3xl text-primary-fixed-dim mb-8">
         Nuevo contenido
       </h1>
-      <ArticleForm action={createArticle} />
+      <ArticleForm
+        action={createArticle}
+        defaultCategory={isArticleCategory(categoria) ? categoria : undefined}
+      />
     </div>
   );
 }

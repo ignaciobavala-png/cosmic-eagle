@@ -70,6 +70,8 @@ export type ApplicationRow = {
   created_at: string;
   /** Cuándo se registró el último pago; `null` si nunca. */
   paid_at?: string | null;
+  /** Idioma del sitio en que postuló. */
+  locale?: string | null;
 };
 
 /** Un comprobante subido: de qué solicitud y cuándo. */
@@ -129,6 +131,8 @@ export type Contact = {
   createdAt: string;
   country: string | null;
   gender: string | null;
+  /** Idioma de su solicitud más reciente; sin solicitudes, `es`. */
+  locale: "es" | "en";
   /** Los viajes a los que aplicó (cualquier estado): para segmentar por experiencia. */
   tripIds: string[];
   ceremonies: number;
@@ -236,6 +240,7 @@ export function buildContacts({
       createdAt: profile.created_at,
       country,
       gender: profile.gender,
+      locale: latest(all)?.locale === "en" ? "en" : "es",
       tripIds: [...new Set(all.map((a) => a.trip_id))],
       ceremonies,
       experience: experienceLevel(ceremonies),

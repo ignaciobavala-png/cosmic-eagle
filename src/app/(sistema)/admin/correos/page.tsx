@@ -30,6 +30,37 @@ export default async function AdminCorreosPage() {
         «Restaurar» devuelve el texto original.
       </p>
 
+      <div className="glass-card mb-10 max-w-3xl rounded-2xl p-5 text-sm text-on-surface-variant">
+        <h2 className="mb-3 font-display text-lg text-on-surface">Cómo funciona</h2>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong className="text-on-surface">No hay un correo por evento.</strong> Cada correo es
+            un molde que sirve para todos los viajes y sesiones: la plataforma completa sola el
+            nombre de la persona, el del evento y la fecha.
+          </li>
+          <li>
+            Por eso, <strong className="text-on-surface">cuando un evento ya pasó no hay que editar
+            nada</strong>: el siguiente usa el mismo molde con sus propios datos.
+          </li>
+          <li>
+            Lo que cambies vale <strong className="text-on-surface">desde ahora y para todos los
+            eventos</strong>. Los correos que ya se enviaron no cambian.
+          </li>
+          <li>
+            Las palabras entre llaves, como <code>{"{nombre}"}</code> o <code>{"{fechas}"}</code>,
+            son huecos: al enviar se reemplazan por el dato real. «Hola {"{nombre}"}» le llega a
+            Camila como «Hola Camila». Hay que dejarlas escritas tal cual.
+          </li>
+        </ul>
+        <a
+          href="/admin/correos/word"
+          download
+          className="mt-4 inline-block rounded-lg border border-primary-fixed-dim/50 px-4 py-2 text-sm text-primary-fixed-dim hover:bg-primary-container/20"
+        >
+          Descargar todos los correos en Word
+        </a>
+      </div>
+
       <h2 className="mb-3 font-display text-lg text-on-surface">Recordatorios antes del evento</h2>
       <Link
         href="/admin/recordatorios"

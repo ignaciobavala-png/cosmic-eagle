@@ -12,20 +12,25 @@ export function MensajeEquipo({
   nombre,
   asunto,
   mensaje,
+  locale = "es",
 }: {
   nombre: string;
   asunto: string;
   mensaje: string;
+  /** Idioma de quien lo recibe: cambia el saludo y la nota del pie. */
+  locale?: "es" | "en";
 }) {
+  const en = locale === "en";
   return (
-    <BaseLayout preview={asunto}>
+    <BaseLayout preview={asunto} locale={locale}>
       <Title>{asunto}</Title>
-      <Paragraph>Hola {nombre},</Paragraph>
+      <Paragraph>{en ? "Hi" : "Hola"} {nombre},</Paragraph>
       <Paragraph preLine>{mensaje}</Paragraph>
       <Paragraph>
         <span style={{ fontSize: "12px", color: "#8a8478" }}>
-          Recibes este correo porque tienes una cuenta en Cosmic Eagle Journey.
-          Si prefieres no recibir más mensajes, respóndenos a este correo.
+          {en
+            ? "You are receiving this email because you have an account at Cosmic Eagle Journey. If you would rather not receive more messages, just reply to this email."
+            : "Recibes este correo porque tienes una cuenta en Cosmic Eagle Journey. Si prefieres no recibir más mensajes, respóndenos a este correo."}
         </span>
       </Paragraph>
     </BaseLayout>

@@ -12,13 +12,16 @@ import { cargarMemorias } from "@/lib/ia/memory-tools";
  * Dinamica por definicion (lee cookies) y sin cache. `maxDuration` cubre varios
  * pasos de herramientas + el razonamiento del modelo.
  */
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 /** Largo maximo de la conversacion que se acepta (mensajes). */
 const MAX_MESSAGES = 60;
 
-/** Largo maximo del mensaje nuevo, en caracteres. */
-const MAX_CHARS = 4000;
+/**
+ * Largo maximo del mensaje nuevo, en caracteres. Tiene que entrar un articulo
+ * entero pegado para traducirlo (el mas largo de la biblioteca ronda los 17.000).
+ */
+const MAX_CHARS = 40000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -57,7 +60,7 @@ export async function POST(request: Request) {
   const last = body.messages[body.messages.length - 1] as { parts?: { type?: string; text?: string }[] };
   const typed = (last?.parts ?? []).reduce((n, p) => n + (p.type === "text" ? (p.text?.length ?? 0) : 0), 0);
   if (typed > MAX_CHARS) {
-    return Response.json({ error: "El mensaje es demasiado largo." }, { status: 413 });
+    return Response.json({ error: "El mensaje es demasiado largo (tope: 40.000 caracteres). Mandalo en dos partes." }, { status: 413 });
   }
 
   // Tope diario por persona (dia de Buenos Aires). Cuenta mensajes, no pasos.

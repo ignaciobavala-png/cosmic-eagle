@@ -32,8 +32,7 @@ export async function getActivePaymentMethods(
     .order("sort_order", { ascending: true });
 
   // En /en cada campo usa su `_en` si está cargado (docs/I18N.md §6). El
-  // correo de aprobación sigue pidiéndolos en castellano: los correos en
-  // inglés son la etapa 6.
+  // correo de aprobación los pide en el idioma de quien postuló.
   return (data ?? []).map((method) =>
     localizeRow(method, locale, ["label", "audience", "instructions"])
   );

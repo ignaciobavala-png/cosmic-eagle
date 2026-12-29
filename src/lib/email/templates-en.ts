@@ -8,10 +8,10 @@
 export const EN_DEFAULTS: Record<string, Record<string, string>> = {
   aprobada: {
     subject: "Your application for {viaje} was approved",
-    preview: "Your place in {viaje} is confirmed",
+    preview: "Only the payment is left to reserve your place in {viaje}",
     title: "Your application was approved",
     intro:
-      "We reviewed your application for **{viaje}** ({fechas}) and your place is confirmed. We are so glad you will be joining us.",
+      "We reviewed your application for **{viaje}** ({fechas}) and it was approved. We are so glad you want to join us.",
     price_deposit:
       "You can now formally reserve your place. You can do so with a deposit of **{sena}**, or pay the full amount of **{total}**.",
     price_full:

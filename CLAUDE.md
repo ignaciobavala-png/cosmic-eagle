@@ -451,8 +451,10 @@ veces en el mismo archivo y el cambio se cuela donde no va.
    existe y la leen ellas (confirmado el 10/12): es remitente y `reply_to`.
 3. **Las 5 preguntas de pagos** sin responder (`docs/consulta-sofia-pagos.txt`):
    cuotas, plazo, qué pasa si no paga, la tarjeta, el riel del saldo.
-4. **Los cuatro corchetes de las páginas legales** — el país define si aplica la
-   Ley 19.628 chilena o el RGPD, que trata la salud como categoría especial.
+4. **Datos de las páginas legales**: el nombre legal es **«Cosmic Eagle Journey»**
+   (confirmado el 29/12; los textos publicados no lo nombran todavía). Falta el
+   país, que define si aplica la Ley 19.628 chilena o el RGPD, que trata la salud
+   como categoría especial.
 5. **Activar la protección de contraseñas filtradas** en el dashboard de
    Supabase (es un toggle).
 

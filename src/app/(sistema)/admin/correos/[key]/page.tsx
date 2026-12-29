@@ -30,7 +30,20 @@ export default async function AdminCorreoPage({
       <h1 className="mb-1 mt-3 font-display text-2xl text-primary-fixed-dim sm:text-3xl">
         {def.code} {def.label}
       </h1>
-      <p className="mb-8 text-sm text-on-surface-variant">{def.when}</p>
+      <p className="mb-2 text-sm text-on-surface-variant">
+        <strong className="text-on-surface">Cuándo sale:</strong> {def.when}
+      </p>
+      <p className="mb-3 max-w-2xl text-sm text-on-surface-variant">
+        Este texto es el mismo para todos los viajes y sesiones. Lo que guardes vale para los
+        correos que salgan desde ahora; los ya enviados no cambian.
+      </p>
+      <a
+        href={`/admin/correos/word?correo=${def.key}`}
+        download
+        className="mb-8 inline-block text-sm text-primary-fixed-dim hover:underline"
+      >
+        Descargar este correo en Word (con lo último guardado)
+      </a>
       <EmailEditor def={def} overrides={overrides} previews={previews} />
     </div>
   );

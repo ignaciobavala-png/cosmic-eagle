@@ -48,7 +48,7 @@ export function TestimonialForm({
         <select
           id="placement"
           name="placement"
-          defaultValue={values?.placement ?? "home"}
+          defaultValue={values?.placement ?? "sesiones"}
           className={FIELD}
         >
           {TESTIMONIAL_PLACEMENTS.map((p) => (
@@ -58,8 +58,9 @@ export function TestimonialForm({
           ))}
         </select>
         <p className="mt-1.5 text-xs text-on-surface-variant">
-          Cada sección tiene sus propios testimonios. Si el mismo texto sirve
-          para dos, cargalo dos veces.
+          Sólo «Experiencias» se ve en el sitio; «Archivo» sirve para guardar
+          un texto sin mostrarlo. Para la biblioteca (Contenidos → Testimonios)
+          usá «Nuevo testimonio en la biblioteca».
         </p>
       </div>
 

@@ -23,7 +23,7 @@ export async function loadContacts(supabase: SupabaseClient<Database>) {
     supabase
       .from("applications")
       .select(
-        "id, user_id, trip_id, residence_country, status, payment_status, previous_ceremonies, created_at, paid_at"
+        "id, user_id, trip_id, residence_country, status, payment_status, previous_ceremonies, created_at, paid_at, locale"
       ),
     supabase
       .from("health_form_first_time")

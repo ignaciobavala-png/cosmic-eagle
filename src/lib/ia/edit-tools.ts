@@ -69,6 +69,13 @@ export async function topeAlcanzado(ctx: Ctx): Promise<string | null> {
   return (count ?? 0) >= MAX_ESCRITURAS_DIA ? "Llegaste al tope de cambios del asistente por hoy." : null;
 }
 
+/** Que idioma quedo tocado, para que el asistente no diga de mas ni de menos. */
+function notaIdioma(cambios: Record<string, unknown>) {
+  return Object.keys(cambios).some((c) => c.endsWith("_en"))
+    ? "Se guardó la versión en inglés."
+    : "La versión en inglés no se tocó.";
+}
+
 // ---------- vista previa ----------
 
 type Valor = string | number | boolean | null | undefined;
@@ -91,6 +98,11 @@ function lineasDeCambios(
     const antes = actual[col];
     if ((antes ?? null) === (nuevo ?? null)) continue;
     const largo = typeof nuevo === "string" && nuevo.length > 90;
+    // El ingles lo suele traducir el modelo: quien aprueba lo tiene que leer entero.
+    if (largo && col.endsWith("_en")) {
+      lineas.push(`${etiquetas[col] ?? col}:\n${nuevo}`);
+      continue;
+    }
     lineas.push(
       largo
         ? `${etiquetas[col] ?? col}: texto de ${String(antes ?? "").length} → ${nuevo.length} caracteres. Empieza: "${corto(nuevo, 70)}"`
@@ -250,6 +262,9 @@ const ARTICLE_LABELS = {
   category: "Categoría",
   access_level: "Acceso",
   status: "Estado",
+  title_en: "Título (inglés)",
+  excerpt_en: "Extracto (inglés)",
+  body_en: "Texto (inglés)",
 } as const;
 
 const TESTIMONIAL_LABELS = {
@@ -259,9 +274,19 @@ const TESTIMONIAL_LABELS = {
   author_location: "Lugar",
   placement: "Sección",
   is_published: "Publicado",
+  quote_en: "Cita (inglés)",
+  body_en: "Relato (inglés)",
+  author_location_en: "Lugar (inglés)",
 } as const;
 
-const FAQ_LABELS = { question: "Pregunta", answer: "Respuesta", placement: "Bloque", is_published: "Publicada" } as const;
+const FAQ_LABELS = {
+  question: "Pregunta",
+  answer: "Respuesta",
+  question_en: "Pregunta (inglés)",
+  answer_en: "Respuesta (inglés)",
+  placement: "Bloque",
+  is_published: "Publicada",
+} as const;
 
 /** Linea de arriba de todo cuando el cambio publica u oculta algo. */
 function avisoPublicacion(antes: Valor, despues: Valor, visible: (v: Valor) => boolean): string | null {
@@ -375,8 +400,11 @@ export function buildEditTools(ctx: Ctx) {
       inputSchema: z.object({
         id: z.string().uuid().describe("Id de listar_articulos"),
         titulo: z.string().min(3).max(160).optional(),
-        texto: z.string().min(20).max(30000).optional().describe("Reglas: '## ' título, '### ' subtítulo, '- ' viñeta, '> ' cita. Sin HTML."),
+        texto: z.string().min(20).max(40000).optional().describe("Reglas: '## ' título, '### ' subtítulo, '- ' viñeta, '> ' cita. Sin HTML."),
         extracto: z.string().max(400).optional(),
+        titulo_en: z.string().min(2).max(200).optional().describe("Título en inglés"),
+        extracto_en: z.string().max(600).optional().describe("Extracto en inglés"),
+        texto_en: z.string().min(20).max(60000).optional().describe("Texto COMPLETO en inglés, con las mismas marcas que el español"),
         categoria: z.enum(ARTICLE_CATEGORY_LIST.map((c) => c.value) as [string, ...string[]]).optional(),
         acceso: z.enum(CONTENT_ACCESS_LEVELS.map((l) => l.value) as [string, ...string[]]).optional(),
         estado: z.enum(["draft", "published"]).optional().describe("published = publicar"),
@@ -386,6 +414,9 @@ export function buildEditTools(ctx: Ctx) {
           title: a.titulo?.trim(),
           body: a.texto?.trim(),
           excerpt: a.extracto?.trim(),
+          title_en: a.titulo_en?.trim(),
+          excerpt_en: a.extracto_en?.trim(),
+          body_en: a.texto_en?.trim(),
           category: a.categoria,
           access_level: a.acceso,
           status: a.estado,
@@ -404,7 +435,7 @@ export function buildEditTools(ctx: Ctx) {
           .eq("id", id)
           .maybeSingle();
         if (readError || !actual) return { error: readError?.message ?? "No encontré ese artículo." };
-        if (nuevos.body !== undefined && actual.body_format === "html") {
+        if ((nuevos.body !== undefined || nuevos.body_en !== undefined) && actual.body_format === "html") {
           return fail("Este contenido es un HTML subido: el texto se cambia subiendo otro archivo desde Contenidos.");
         }
 
@@ -422,7 +453,7 @@ export function buildEditTools(ctx: Ctx) {
           actualizado: true,
           id,
           estado: (cambios.status as string | undefined) === "published" ? "publicado" : undefined,
-          nota: "La versión en inglés no se tocó.",
+          nota: notaIdioma(cambios),
           editar_en: `/admin/contenidos/${id}`,
         };
       },
@@ -434,16 +465,22 @@ export function buildEditTools(ctx: Ctx) {
       inputSchema: z.object({
         id: z.string().uuid(),
         cita: z.string().min(5).max(TESTIMONIAL_MAX_CHARS).optional(),
-        relato: z.string().max(10000).optional(),
+        relato: z.string().max(20000).optional(),
+        cita_en: z.string().min(5).max(TESTIMONIAL_MAX_CHARS).optional().describe("Cita en inglés"),
+        relato_en: z.string().max(30000).optional().describe("Relato completo en inglés"),
+        lugar_en: z.string().max(120).optional(),
         autor: z.string().min(2).max(120).optional(),
         lugar: z.string().max(120).optional(),
-        seccion: z.enum(["home", "sesiones", "viajes", "contenidos"]).optional(),
+        seccion: z.enum(["home", "sesiones", "viajes"]).optional().describe("sesiones = banda de Experiencias; home y viajes son archivo (no se ven)"),
         publicado: z.boolean().optional().describe("true = publicar, false = ocultar"),
       }),
       execute: async ({ id, ...a }) => {
         const nuevos: Record<string, Valor> = {
           quote: a.cita?.trim(),
           body: a.relato?.trim(),
+          quote_en: a.cita_en?.trim(),
+          body_en: a.relato_en?.trim(),
+          author_location_en: a.lugar_en?.trim(),
           author_name: a.autor?.trim(),
           author_location: a.lugar?.trim(),
           placement: a.seccion,
@@ -470,7 +507,7 @@ export function buildEditTools(ctx: Ctx) {
         revalidatePath(publicPath("/viajes"), "page");
         revalidatePath("/admin/testimonios");
         await anotar(ctx, "editar_testimonio", logArgs, 1, null);
-        return { actualizado: true, id, nota: "La versión en inglés no se tocó.", editar_en: `/admin/testimonios/${id}/editar` };
+        return { actualizado: true, id, nota: notaIdioma(cambios), editar_en: `/admin/testimonios/${id}/editar` };
       },
     }),
 
@@ -480,7 +517,9 @@ export function buildEditTools(ctx: Ctx) {
       inputSchema: z.object({
         id: z.string().uuid(),
         pregunta: z.string().min(3).max(300).optional(),
-        respuesta: z.string().min(3).max(4000).optional(),
+        respuesta: z.string().min(3).max(8000).optional(),
+        pregunta_en: z.string().min(3).max(300).optional().describe("Pregunta en inglés"),
+        respuesta_en: z.string().min(3).max(12000).optional().describe("Respuesta en inglés"),
         bloque: z.enum(FAQ_PLACEMENTS.map((p) => p.value) as [string, ...string[]]).optional(),
         publicada: z.boolean().optional(),
       }),
@@ -488,6 +527,8 @@ export function buildEditTools(ctx: Ctx) {
         const nuevos: Record<string, Valor> = {
           question: a.pregunta?.trim(),
           answer: a.respuesta?.trim(),
+          question_en: a.pregunta_en?.trim(),
+          answer_en: a.respuesta_en?.trim(),
           placement: a.bloque,
           is_published: a.publicada,
         };
@@ -510,7 +551,7 @@ export function buildEditTools(ctx: Ctx) {
         revalidatePath(publicPath("/faqs"), "page");
         revalidatePath("/admin/faqs");
         await anotar(ctx, "editar_faq", logArgs, 1, null);
-        return { actualizado: true, id, nota: "La versión en inglés no se tocó.", editar_en: `/admin/faqs/${id}` };
+        return { actualizado: true, id, nota: notaIdioma(cambios), editar_en: `/admin/faqs/${id}` };
       },
     }),
 
@@ -586,16 +627,26 @@ export function buildEditApprovals(ctx: Ctx) {
       titulo?: string;
       texto?: string;
       extracto?: string;
+      titulo_en?: string;
+      extracto_en?: string;
+      texto_en?: string;
       categoria?: string;
       acceso?: string;
       estado?: string;
     }): Promise<Previa> => {
-      const { data } = await supabase.from("articles").select("title, body, excerpt, category, access_level, status").eq("id", a.id).maybeSingle();
+      const { data } = await supabase
+        .from("articles")
+        .select("title, body, excerpt, title_en, body_en, excerpt_en, category, access_level, status")
+        .eq("id", a.id)
+        .maybeSingle();
       if (!data) return noEncontrado("ese artículo");
       const nuevos: Record<string, Valor> = {
         title: a.titulo?.trim(),
         body: a.texto?.trim(),
         excerpt: a.extracto?.trim(),
+        title_en: a.titulo_en?.trim(),
+        excerpt_en: a.extracto_en?.trim(),
+        body_en: a.texto_en?.trim(),
         category: a.categoria,
         access_level: a.acceso,
         status: a.estado,
@@ -611,6 +662,9 @@ export function buildEditApprovals(ctx: Ctx) {
       id: string;
       cita?: string;
       relato?: string;
+      cita_en?: string;
+      relato_en?: string;
+      lugar_en?: string;
       autor?: string;
       lugar?: string;
       seccion?: string;
@@ -621,6 +675,9 @@ export function buildEditApprovals(ctx: Ctx) {
       const nuevos: Record<string, Valor> = {
         quote: a.cita?.trim(),
         body: a.relato?.trim(),
+        quote_en: a.cita_en?.trim(),
+        body_en: a.relato_en?.trim(),
+        author_location_en: a.lugar_en?.trim(),
         author_name: a.autor?.trim(),
         author_location: a.lugar?.trim(),
         placement: a.seccion,
@@ -633,12 +690,22 @@ export function buildEditApprovals(ctx: Ctx) {
       );
     },
 
-    editar_faq: async (a: { id: string; pregunta?: string; respuesta?: string; bloque?: string; publicada?: boolean }): Promise<Previa> => {
+    editar_faq: async (a: {
+      id: string;
+      pregunta?: string;
+      respuesta?: string;
+      pregunta_en?: string;
+      respuesta_en?: string;
+      bloque?: string;
+      publicada?: boolean;
+    }): Promise<Previa> => {
       const { data } = await supabase.from("faqs").select("*").eq("id", a.id).maybeSingle();
       if (!data) return noEncontrado("esa pregunta");
       const nuevos: Record<string, Valor> = {
         question: a.pregunta?.trim(),
         answer: a.respuesta?.trim(),
+        question_en: a.pregunta_en?.trim(),
+        answer_en: a.respuesta_en?.trim(),
         placement: a.bloque,
         is_published: a.publicada,
       };

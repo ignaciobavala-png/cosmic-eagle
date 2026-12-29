@@ -26,32 +26,38 @@ export type Testimonial = {
 };
 
 /**
- * Las tres secciones de testimonios del rediseño, confirmadas por Julia el
- * 27/08: son tres juegos de textos DISTINTOS, no el mismo repetido.
+ * Las secciones de la tabla `testimonials`. Desde el 29/12 **sólo `sesiones`
+ * se muestra** (la banda de Experiencias): la home dejó de tener testimonios y
+ * `viajes` no se usa. Esas dos quedan como **archivo**: la organización quiere
+ * guardar esos textos por si los vuelve a necesitar, no borrarlos.
  *
- * El `label` es lo que lee la clienta en el panel; `where` le dice en qué parte
- * del sitio va a caer lo que cargue.
+ * Los testimonios de la biblioteca (Contenidos → Testimonios) NO están acá:
+ * son artículos de la categoría `testimonios`.
  */
 export const TESTIMONIAL_PLACEMENTS = [
   {
-    value: "home",
-    label: "Inicio — “Voces de Luz”",
-    where: "La sección de testimonios de la página de inicio.",
+    value: "sesiones",
+    label: "Experiencias — “Nuestros Sanadores”",
+    where: "La banda de testimonios de Experiencias, debajo de la cartelera.",
+    visible: true,
   },
   {
-    value: "sesiones",
-    label: "Sesiones Cósmicas — “Nuestros Sanadores”",
-    where: "La banda de testimonios de Experiencias, debajo de la cartelera.",
+    value: "home",
+    label: "Archivo — los que estaban en Inicio",
+    where: "Guardados. Hoy no se muestran en el sitio.",
+    visible: false,
   },
   {
     value: "viajes",
-    label: "Viajes Cósmicos — “Nuestros Viajeros”",
-    where: "Hoy no se muestra en el sitio: Experiencias usa la de Sanadores.",
+    label: "Archivo — los de Viajes",
+    where: "Guardados. Hoy no se muestran en el sitio.",
+    visible: false,
   },
 ] as const satisfies readonly {
   value: TestimonialPlacement;
   label: string;
   where: string;
+  visible: boolean;
 }[];
 
 export function isTestimonialPlacement(

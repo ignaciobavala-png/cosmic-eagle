@@ -23,8 +23,11 @@ const labelClass = "text-sm text-on-surface-variant tracking-[0.02em]";
 export function ArticleForm({
   article,
   action,
+  defaultCategory,
 }: {
   article?: Tables<"articles">;
+  /** Categoría con la que abre un contenido nuevo. */
+  defaultCategory?: string;
   action: (
     prevState: ArticleFormState,
     formData: FormData
@@ -132,7 +135,7 @@ export function ArticleForm({
           <select
             id="category"
             name="category"
-            defaultValue={article?.category ?? "preparacion"}
+            defaultValue={article?.category ?? defaultCategory ?? "preparacion"}
             className={inputClass}
           >
             {ARTICLE_CATEGORY_LIST.map((category) => (

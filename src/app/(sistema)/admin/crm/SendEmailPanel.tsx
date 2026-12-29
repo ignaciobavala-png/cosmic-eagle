@@ -27,6 +27,8 @@ export function SendEmailPanel({
   const [open, setOpen] = useState(false);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [subjectEn, setSubjectEn] = useState("");
+  const [messageEn, setMessageEn] = useState("");
   const [result, setResult] = useState<SendResultState | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -43,11 +45,16 @@ export function SendEmailPanel({
     }
     setResult(null);
     startTransition(async () => {
-      const res = await sendSegmentedEmail(filters, subject, message, ids);
+      const res = await sendSegmentedEmail(filters, subject, message, ids, {
+        subject: subjectEn,
+        message: messageEn,
+      });
       setResult(res);
       if (res.ok) {
         setSubject("");
         setMessage("");
+        setSubjectEn("");
+        setMessageEn("");
       }
     });
   }
@@ -98,13 +105,15 @@ export function SendEmailPanel({
           type="button"
           onClick={() => {
             if (
-              (subject.trim() || message.trim()) &&
+              (subject.trim() || message.trim() || subjectEn.trim() || messageEn.trim()) &&
               !confirm("Esto reemplaza lo que ya escribiste. ¿Seguir?")
             ) {
               return;
             }
             setSubject(CRM_TEMPLATE_NUEVAS_FECHAS.subject);
             setMessage(CRM_TEMPLATE_NUEVAS_FECHAS.message);
+            setSubjectEn(CRM_TEMPLATE_NUEVAS_FECHAS.subjectEn);
+            setMessageEn(CRM_TEMPLATE_NUEVAS_FECHAS.messageEn);
           }}
           className="self-start rounded-lg border border-outline-variant px-3 py-1.5 text-xs text-on-surface-variant hover:text-on-surface"
         >
@@ -121,6 +130,29 @@ export function SendEmailPanel({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Escribe el mensaje. Los saltos de línea se respetan."
+          rows={8}
+          className={field}
+        />
+        <p className="mt-2 text-sm text-on-surface">
+          Versión en inglés
+          <span className="block text-xs text-on-surface-variant">
+            La reciben quienes postularon desde el sitio en inglés. Si la dejas vacía, reciben el
+            texto en español. El asistente de IA puede traducírtelo.
+          </span>
+        </p>
+        <input
+          value={subjectEn}
+          onChange={(e) => setSubjectEn(e.target.value)}
+          placeholder="Subject (asunto en inglés)"
+          aria-label="Asunto en inglés"
+          maxLength={150}
+          className={field}
+        />
+        <textarea
+          value={messageEn}
+          onChange={(e) => setMessageEn(e.target.value)}
+          placeholder="Message (mensaje en inglés)"
+          aria-label="Mensaje en inglés"
           rows={8}
           className={field}
         />

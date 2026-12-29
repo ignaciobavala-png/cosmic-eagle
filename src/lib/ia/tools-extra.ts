@@ -125,6 +125,22 @@ export function buildExtraReadTools(ctx: Ctx) {
         }),
     }),
 
+    ver_faq: tool({
+      description:
+        "Devuelve el texto COMPLETO de una pregunta frecuente, en español e inglés. Usala antes de traducir o corregir.",
+      inputSchema: z.object({ id: z.string().uuid().describe("Id sacado de listar_faqs") }),
+      execute: (args) =>
+        leer(ctx, "ver_faq", args, async () => {
+          const { data, error } = await supabase
+            .from("faqs")
+            .select("id, question, answer, question_en, answer_en, is_published")
+            .eq("id", args.id)
+            .maybeSingle();
+          if (error) return { error: error.message };
+          return { rows: data ? [data] : [] };
+        }),
+    }),
+
     listar_testimonios: tool({
       description:
         "Lista los testimonios del sitio: sección donde se muestran, autor, lugar, si está publicado, el texto corto (la cita) y si tiene relato completo (y de cuántos caracteres). Para leer el relato completo de uno usá ver_testimonio.",
@@ -163,12 +179,12 @@ export function buildExtraReadTools(ctx: Ctx) {
         leer(ctx, "ver_testimonio", args, async () => {
           const { data, error } = await supabase
             .from("testimonials")
-            .select("id, author_name, author_location, quote, body, placement, is_published")
+            .select("id, author_name, author_location, author_location_en, quote, quote_en, body, body_en, placement, is_published")
             .eq("id", args.id)
             .maybeSingle();
           if (error) return { error: error.message };
           if (!data) return { rows: [] };
-          return { rows: [{ ...data, body: data.body ? data.body.slice(0, 8000) : null }] };
+          return { rows: [data] };
         }),
     }),
 

@@ -100,7 +100,11 @@ const SECCIONES: Seccion[] = [
     ruta: "/admin/testimonios",
     nombre: "Testimonios",
     resumen: "los testimonios que se muestran en el sitio",
-    como: ["Botón Nuevo testimonio. Se pueden editar o borrar."],
+    como: [
+      "La pantalla está dividida como el sitio: Biblioteca (Contenidos → Testimonios), Experiencias («Nuestros Sanadores») y el Archivo.",
+      "Para la biblioteca: botón «Nuevo testimonio en la biblioteca» (es un contenido de categoría Testimonios). Para Experiencias: «Nuevo testimonio en Experiencias».",
+      "El Archivo guarda los textos que ya no se muestran (los de la antigua sección de Inicio y los de Viajes). No se borran; para volver a mostrar uno, se edita y se cambia la sección.",
+    ],
   },
   {
     ruta: "/admin/faqs",

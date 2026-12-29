@@ -330,7 +330,9 @@ export function buildWriteTools(ctx: Ctx) {
       description:
         "Carga un testimonio NUEVO como BORRADOR (no se muestra en el sitio hasta que alguien lo publique desde Testimonios). Pide aprobación. El texto es de la persona que lo dio: copialo tal cual, no lo reescribas ni lo inventes. La cita corta no puede pasar de 250 caracteres (es el largo de la tarjeta); un relato más largo va en 'relato'.",
       inputSchema: z.object({
-        seccion: z.enum(["home", "sesiones", "viajes", "contenidos"]).describe("Dónde se muestra: home (Voces de Luz), sesiones, viajes o contenidos"),
+        seccion: z
+          .enum(["sesiones"])
+          .describe("La banda de testimonios de Experiencias. Para la biblioteca (Contenidos → Testimonios) NO uses esta herramienta: usá crear_articulo con categoría testimonios"),
         autor: z.string().min(2).max(120),
         lugar: z.string().max(120).optional().describe("Ciudad o país del autor"),
         cita: z.string().min(5).max(TESTIMONIAL_MAX_CHARS),

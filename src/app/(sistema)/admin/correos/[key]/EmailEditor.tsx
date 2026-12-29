@@ -79,19 +79,22 @@ export function EmailEditor({
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
       <div>
         <div className="glass-card mb-6 rounded-2xl p-5">
-          <p className="text-sm text-on-surface">
-            Datos que se completan solos. Toca uno para ponerlo donde esté el cursor:
+          <p className="text-sm text-on-surface">Datos que se completan solos</p>
+          <p className="mt-1 text-xs text-on-surface-variant">
+            Primero haz clic en el texto, donde quieras el dato, y después toca el botón. Aparece un
+            código entre llaves: al enviar el correo se cambia por el dato de cada persona.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-col items-start gap-2">
             {def.vars.map((v) => (
               <button
                 key={v.name}
                 type="button"
                 title={`${v.label}. Ejemplo: ${v.sample}`}
                 onClick={() => insertVar(v.name)}
-                className="rounded-full border border-primary-fixed-dim/40 px-3 py-1 text-xs text-primary-fixed-dim hover:bg-primary-container/20"
+                className="rounded-2xl border border-primary-fixed-dim/40 px-3 py-1 text-left text-xs text-primary-fixed-dim hover:bg-primary-container/20"
               >
-                {`{${v.name}}`}
+                <strong>{v.label}</strong> <code>{`{${v.name}}`}</code>
+                <span className="text-on-surface-variant"> → ejemplo: «{v.sample}»</span>
               </button>
             ))}
           </div>

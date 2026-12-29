@@ -3997,3 +3997,21 @@ se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
   más políticas de reserva y cancelación. Ya no es provisorio. Sin versión en
   inglés. El texto anterior y los Word quedan en
   `cosmic-eagle-material/legales-2026-12-29/`.
+
+### 2026-12-29 — Pedidos de Sofía: asistente, testimonios, mailing
+
+- **El asistente rechazaba textos largos** (tope de 4.000 caracteres por
+  mensaje): ahora 40.000, con `maxOutputTokens` 32.000, 12 pasos y 300 s.
+  Traduce texto pegado en el chat, redacta si se lo piden, y guarda el inglés de
+  artículos, testimonios y FAQs (la tarjeta de aprobación lo muestra entero).
+- **Testimonios del panel** ordenado como el sitio: Biblioteca (artículos de
+  categoría `testimonios`), Experiencias (`sesiones`) y Archivo (`home` y
+  `viajes`, guardados, sin botón de borrar).
+- **El correo [2] se contradecía** («tienes tu lugar confirmado» y abajo «para
+  reservar tu cupo falta el pago»): la apertura dice «fue aprobada». Cambia un
+  texto de la organización, falta que Sofía lo vea.
+- **Mailing**: explicación de cómo funcionan los moldes y las `{variables}`, y
+  descarga en Word (`/admin/correos/word`, librería `docx`).
+- **El mensaje del CRM** tiene versión en inglés opcional; la recibe quien
+  postuló desde `/en`. El correo de recuperar contraseña sigue sólo en castellano.
+- Los dos recordatorios previos al evento están **desactivados** en producción.

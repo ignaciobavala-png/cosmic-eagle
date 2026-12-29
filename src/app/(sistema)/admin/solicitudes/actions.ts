@@ -234,7 +234,7 @@ async function notifyApproved({
   // docs/PAGOS.md). Si Estela todavía no cargó ninguno, el mail cae en "te
   // escribimos con los datos" y nadie se entera del faltante salvo ella, que lo
   // ve avisado en /admin/pagos.
-  const medios = await getActivePaymentMethods();
+  const medios = await getActivePaymentMethods(locale);
 
   const copy = await getCopyOverrides("aprobada");
   const result = await sendEmail({

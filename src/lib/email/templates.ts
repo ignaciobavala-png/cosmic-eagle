@@ -135,7 +135,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Tu lugar en {viaje} está confirmado",
+        default: "Solo falta el pago para reservar tu lugar en {viaje}",
       },
       { key: "title", label: "Título", default: "Tu solicitud fue aprobada" },
       {
@@ -143,7 +143,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
         label: "Apertura",
         multiline: true,
         default:
-          "Revisamos tu solicitud para **{viaje}** ({fechas}) y tienes tu lugar confirmado. Nos alegra mucho que nos acompañes.",
+          "Revisamos tu solicitud para **{viaje}** ({fechas}) y fue aprobada. Nos alegra mucho que quieras acompañarnos.",
       },
       {
         key: "price_deposit",
