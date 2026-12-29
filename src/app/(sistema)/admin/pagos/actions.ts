@@ -95,3 +95,31 @@ export async function deletePaymentMethod(id: string) {
   await supabase.from("payment_methods").delete().eq("id", id);
   revalidatePath("/admin/pagos");
 }
+
+/**
+ * El link de Encuadrado de UNA experiencia (`trips.payment_url`, el mismo campo
+ * del formulario de Experiencias). Encuadrado genera uno por evento.
+ */
+export async function saveTripPaymentUrl(
+  tripId: string,
+  _prevState: PaymentMethodState,
+  formData: FormData
+): Promise<PaymentMethodState> {
+  const value = String(formData.get("payment_url") ?? "").trim();
+  if (value && !/^https:\/\/[^\s]+$/.test(value)) {
+    return { error: "El enlace tiene que empezar con https:// y no tener espacios." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trips")
+    .update({ payment_url: value || null })
+    .eq("id", tripId)
+    .select("id");
+
+  // Sin filas no hay error de Postgres: la RLS simplemente no dejó tocar nada.
+  if (error || !data?.length) return { error: "No se pudo guardar el enlace." };
+
+  revalidatePath("/admin/pagos");
+  return { error: null, ok: true };
+}

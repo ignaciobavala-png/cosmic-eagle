@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { PaymentMethodForm } from "./PaymentMethodForm";
+import { TripPaymentLink } from "./TripPaymentLink";
 import { createPaymentMethod, savePaymentMethod } from "./actions";
 
 /**
@@ -18,6 +19,16 @@ export default async function AdminPagosPage() {
     .from("payment_methods")
     .select("*")
     .order("sort_order", { ascending: true });
+
+  // Las experiencias que todavía no terminaron: a las pasadas no se les cobra.
+  const hoy = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
+  const { data: trips } = await supabase
+    .from("trips")
+    .select("id, title, payment_url")
+    .gte("end_date", hoy)
+    .order("start_date", { ascending: true });
 
   const activos = methods?.filter((m) => m.is_active).length ?? 0;
 
@@ -46,6 +57,31 @@ export default async function AdminPagosPage() {
         </div>
       )}
 
+      <section className="mb-10 max-w-2xl">
+        <h2 className="mb-2 font-display text-xl text-primary-fixed-dim">
+          Link de Encuadrado de cada sesión o retiro
+        </h2>
+        <p className="mb-4 text-sm text-on-surface-variant">
+          Pegá el enlace que genera Encuadrado para ese evento. La persona con la
+          solicitud aprobada lo ve como «Pagar con tarjeta», en su cuenta y en el
+          correo de aprobación. Dejalo vacío y guardá para quitarlo.
+        </p>
+        {trips?.length ? (
+          <ul className="space-y-3">
+            {trips.map((trip) => (
+              <li key={trip.id} className="glass-card rounded-2xl p-4">
+                <TripPaymentLink id={trip.id} title={trip.title} url={trip.payment_url} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-on-surface-variant">No hay experiencias próximas.</p>
+        )}
+      </section>
+
+      <h2 className="mb-4 font-display text-xl text-primary-fixed-dim">
+        Transferencias y otros medios
+      </h2>
       <div className="max-w-2xl space-y-8">
         {methods?.map((method) => (
           <PaymentMethodForm

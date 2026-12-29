@@ -32,7 +32,7 @@ export async function reviewApplication(
   const { data: application } = await supabase
     .from("applications")
     .select(
-      "user_id, full_name, email, locale, status, trip_id, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount)"
+      "user_id, full_name, email, locale, status, trip_id, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount, payment_url)"
     )
     .eq("id", id)
     .single();
@@ -222,6 +222,7 @@ async function notifyApproved({
     price: number;
     currency: string;
     deposit_amount: number | null;
+    payment_url?: string | null;
   } | null;
 }) {
   const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
@@ -235,6 +236,23 @@ async function notifyApproved({
   // escribimos con los datos" y nadie se entera del faltante salvo ella, que lo
   // ve avisado en /admin/pagos.
   const medios = await getActivePaymentMethods(locale);
+  // El link de Encuadrado es de la experiencia, no un riel: va primero, igual
+  // que en la pantalla de estado.
+  const tarjeta = trip?.payment_url
+    ? [
+        {
+          id: "encuadrado",
+          label: locale === "en" ? "Pay by card" : "Pagar con tarjeta",
+          audience: null,
+          instructions:
+            locale === "en"
+              ? "Processed by Encuadrado; a card fee may apply. Afterwards, upload your receipt from your account."
+              : "Lo cobra Encuadrado y puede tener un recargo por comisión. Después sube el comprobante desde tu cuenta.",
+          currency: null,
+          link_url: trip.payment_url,
+        },
+      ]
+    : [];
 
   const copy = await getCopyOverrides("aprobada");
   const result = await sendEmail({
@@ -252,7 +270,7 @@ async function notifyApproved({
       // A la pantalla de estado y no a la página del viaje: es donde están las
       // instrucciones de pago y el formulario del comprobante.
       url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
-      medios,
+      medios: [...tarjeta, ...medios],
       total: finalPrice(trip?.price ?? 0, descuento),
       // Con un descuento grande la seña puede quedar a la par del total: ahí no hay
       // dos opciones que ofrecer.

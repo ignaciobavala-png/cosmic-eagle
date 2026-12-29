@@ -282,3 +282,8 @@ su viaje, que es el mismo que cobra el link de Sofía.
 Buenos Aires", pero dura dos días y en nuestra base es una `ceremonia`. Con la
 nomenclatura de Julia (Sesión = un día, Viaje = una semana) tampoco cierra. No
 bloquea nada, pero conviene alinearlo antes de cargar los seis links que faltan.
+
+## El link por experiencia, desde Pagos (29/12)
+
+`trips.payment_url` se carga en Experiencias o en `/admin/pagos` (un campo por
+experiencia sin terminar). Se ve en «Cómo pagar» y en el correo de aprobación.

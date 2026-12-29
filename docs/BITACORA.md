@@ -4015,3 +4015,22 @@ se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
 - **El mensaje del CRM** tiene versión en inglés opcional; la recibe quien
   postuló desde `/en`. El correo de recuperar contraseña sigue sólo en castellano.
 - Los dos recordatorios previos al evento están **desactivados** en producción.
+
+### 2026-12-29 — Link de Encuadrado desde Pagos, y en el correo de aprobación
+
+- Sofía pidió cargar un link de Encuadrado por sesión o retiro. El campo ya
+  existía (`trips.payment_url`, en el formulario de Experiencias desde el 02/09),
+  pero buscan los cobros en **Pagos**: `/admin/pagos` ahora lista las
+  experiencias sin terminar con su link (`TripPaymentLink`). Es el mismo dato,
+  sin migración.
+- **El correo [2] no lo llevaba**: ahora va como «Pagar con tarjeta», antes de
+  las transferencias, en el idioma de la persona.
+- El pago se sigue confirmando a mano con el comprobante: Encuadrado no avisa.
+- **Sin probar en el navegador** el guardado desde Pagos ni el correo con link:
+  al 29/12 no había ninguna experiencia con link cargado.
+- La banda de testimonios de Experiencias ocupa una pantalla (medida en local a
+  1440×800 y 390×844).
+
+**Pendientes del 29/12:** que todas las notificaciones del panel lleguen por
+correo a booking@ (hoy sólo comprobantes y encuestas; el resto queda en la
+campanita), y Mailing, que la organización sigue encontrando poco claro.

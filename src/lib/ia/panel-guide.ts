@@ -37,6 +37,7 @@ const SECCIONES: Seccion[] = [
     nombre: "Pagos",
     resumen: "los datos de cobro (cuentas, medios) que ve una persona cuando la aprueban",
     como: [
+      "El link de Encuadrado se carga por sesión o retiro, arriba de todo (es el mismo campo «Link de pago con tarjeta» de Experiencias).",
       "Cada medio de cobro tiene sus datos y se puede marcar como visible u oculto.",
       "Se muestran todos los visibles y la persona elige el que le sirva: conviene que cada uno diga a quién le corresponde y en qué moneda.",
     ],
