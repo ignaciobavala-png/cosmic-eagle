@@ -42,10 +42,12 @@ export function TestimonialsBand({
   if (testimonials.length === 0) return null;
 
   return (
-    <div className="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-[linear-gradient(180deg,#0079b3_0%,#05125a_90%)] px-margin-mobile py-16 text-center md:px-margin-desktop md:py-20">
+    // Una pantalla exacta (la ventana menos el navbar), como las demás
+    // secciones de la página (29/12). Si el texto no entra, crece.
+    <div className="relative left-1/2 mt-16 flex min-h-[calc(100svh-var(--navbar-h))] w-screen -translate-x-1/2 flex-col justify-center bg-[linear-gradient(180deg,#0079b3_0%,#05125a_90%)] px-margin-mobile py-16 text-center md:px-margin-desktop md:py-20">
       {/* Estandar de Experiencias: umbral 0.22 y reversible, como el resto de
           /viajes, que es la unica pagina donde vive esta banda. */}
-      <Reveal amount={0.22} once={false} className="mx-auto max-w-5xl">
+      <Reveal amount={0.22} once={false} className="mx-auto w-full max-w-5xl">
         {/* Título dorado, en `text-h2` y con filete del mismo oro, como el
             de la home (pedido de la organización, 08/10: "está un poco
             dejado"). Sobre azul el oro de texto es `primary-container`
