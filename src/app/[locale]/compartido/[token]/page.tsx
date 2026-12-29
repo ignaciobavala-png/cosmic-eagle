@@ -30,7 +30,7 @@ async function getShared(token: string, locale: string) {
   const supabase = await createClient();
   const { data } = await supabase.rpc("shared_article", { p_token: token });
   const row = data?.[0];
-  return row ? localizeRow(row, locale, ["title", "excerpt", "body"]) : null;
+  return row ? localizeRow(row, locale, ["title", "excerpt", "body", "audio_url"]) : null;
 }
 
 export async function generateMetadata({

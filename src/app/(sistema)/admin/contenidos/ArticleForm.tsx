@@ -117,6 +117,13 @@ export function ArticleForm({
 
       <AudioField labelClass={labelClass} initialUrl={article?.audio_url ?? null} />
 
+      <AudioField
+        labelClass={labelClass}
+        initialUrl={article?.audio_url_en ?? null}
+        name="audio_url_en"
+        label="Audio en inglés (opcional; sin él, en /en suena el de arriba)"
+      />
+
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="category" className={labelClass}>

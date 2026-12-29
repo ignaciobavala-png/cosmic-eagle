@@ -3975,3 +3975,16 @@ se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
   filtro sin volver al servidor (`filterInPlace` en `Header`), también en `/viajes`.
 - **Portada de `/contenidos` en el azul del navbar** (`onNavy` en `PageHero`): la foto se
   funde sobre `#05125a` y se van los velos oscuros. Las otras portadas no cambian.
+
+### 2026-12-29 — Audios nuevos de preparación e integración, en dos idiomas
+
+- La organización mandó cuatro grabaciones (WAV, 23-12) con sus guiones en Word.
+  Comprimidas a AAC 96k y subidas a `site-assets/articles/audio/`; reemplazan a
+  las del 09/12 en «Preparación para el viaje cósmico» e «Integración después
+  del viaje». Los archivos viejos quedan en el bucket. Originales en
+  `cosmic-eagle-material/audios-2026-12-29/`.
+- Columna nueva `articles.audio_url_en`: en `/en` suena esa; si está vacía, la de
+  `audio_url`. Campo en `/admin/contenidos`. El asistente de IA sigue cargando
+  sólo `audio_url`.
+- Los guiones no se cargaron como texto: el cuerpo de esos artículos es la guía
+  escrita, que es otra cosa.

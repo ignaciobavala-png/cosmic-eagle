@@ -50,11 +50,11 @@ async function getArticle(slug: string, locale: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("articles")
-    .select("title, excerpt, body, body_en, body_format, category, audio_url")
+    .select("title, excerpt, body, body_en, body_format, category, audio_url, audio_url_en")
     .eq("slug", slug)
     .maybeSingle();
 
-  return data && localizeRow(data, locale, ["body"]);
+  return data && localizeRow(data, locale, ["body", "audio_url"]);
 }
 
 export async function generateMetadata({

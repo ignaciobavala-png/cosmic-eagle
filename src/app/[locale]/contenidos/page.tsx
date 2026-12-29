@@ -131,12 +131,12 @@ async function readBodies(
   if (locale === "en") {
     return supabase
       .from("articles")
-      .select("slug, body, body_en, body_format, audio_url");
+      .select("slug, body, body_en, body_format, audio_url, audio_url_en");
   }
   const { data } = await supabase
     .from("articles")
     .select("slug, body, body_format, audio_url");
-  return { data: data?.map((row) => ({ ...row, body_en: null })) ?? null };
+  return { data: data?.map((row) => ({ ...row, body_en: null, audio_url_en: null })) ?? null };
 }
 
 /**
@@ -166,7 +166,10 @@ async function Library({ locale }: { locale: string }) {
 
   // En /en cada campo usa su `_en` si está cargado (docs/I18N.md §6).
   const audioBySlug = new Map(
-    (readable ?? []).map((row) => [row.slug, row.audio_url])
+    (readable ?? []).map((row) => [
+      row.slug,
+      (locale === "en" && row.audio_url_en) || row.audio_url,
+    ])
   );
   // Un HTML subido no se lee "en linea" como texto: sin cuerpo parseado, la
   // tarjeta navega a /contenidos/<slug>, donde se dibuja en su iframe.

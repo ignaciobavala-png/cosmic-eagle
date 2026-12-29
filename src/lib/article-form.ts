@@ -24,6 +24,7 @@ export async function parseArticleForm(formData: FormData) {
   const accessLevel = formData.get("access_level");
   const slugField = formData.get("slug");
   const audioField = formData.get("audio_url");
+  const audioEnField = formData.get("audio_url_en");
   // Un contenido es texto (con las cinco reglas) o un HTML subido: en ese caso
   // el cuerpo es el archivo y se dibuja en un iframe aislado (`HtmlFrame`).
   const isHtml = formData.get("body_format") === "html";
@@ -63,6 +64,7 @@ export async function parseArticleForm(formData: FormData) {
       status,
       access_level: accessLevel,
       audio_url: ownAudioUrl(audioField),
+      audio_url_en: ownAudioUrl(audioEnField),
       title_en: optionalEnglish(formData, "title_en"),
       excerpt_en: optionalEnglish(formData, "excerpt_en"),
       // Un HTML subido no tiene version en ingles: es un unico archivo.

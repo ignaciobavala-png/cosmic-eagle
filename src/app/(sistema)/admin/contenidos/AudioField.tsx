@@ -21,9 +21,13 @@ const BUCKET = "site-assets";
 export function AudioField({
   labelClass,
   initialUrl,
+  name = "audio_url",
+  label = "Audio (opcional)",
 }: {
   labelClass: string;
   initialUrl: string | null;
+  name?: "audio_url" | "audio_url_en";
+  label?: string;
 }) {
   const [url, setUrl] = useState(initialUrl ?? "");
   const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
@@ -48,10 +52,10 @@ export function AudioField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor="audio" className={labelClass}>
-        Audio (opcional)
+      <label htmlFor={name} className={labelClass}>
+        {label}
       </label>
-      <input type="hidden" name="audio_url" value={url} />
+      <input type="hidden" name={name} value={url} />
       {url && (
         <div className="flex flex-wrap items-center gap-3">
           <audio controls preload="none" src={url} className="w-full max-w-md" />
@@ -65,7 +69,7 @@ export function AudioField({
         </div>
       )}
       <input
-        id="audio"
+        id={name}
         type="file"
         accept="audio/*,.m4a,.mp3,.mp4"
         disabled={status === "uploading"}

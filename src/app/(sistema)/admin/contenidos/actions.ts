@@ -81,7 +81,7 @@ export async function updateArticle(
 
   const { data: current } = await supabase
     .from("articles")
-    .select("slug, audio_url")
+    .select("slug, audio_url, audio_url_en")
     .eq("id", id)
     .single();
 
@@ -93,8 +93,9 @@ export async function updateArticle(
   if (error) return { error: friendlyError(error.message, "guardar") };
 
   // El audio anterior se borra recién con el cambio guardado.
-  if (current?.audio_url && current.audio_url !== parsed.data.audio_url) {
-    await removeOwnFile(supabase, current.audio_url);
+  for (const field of ["audio_url", "audio_url_en"] as const) {
+    const old = current?.[field];
+    if (old && old !== parsed.data[field]) await removeOwnFile(supabase, old);
   }
 
   revalidateArticlePaths();
@@ -106,7 +107,7 @@ export async function deleteArticle(id: string) {
 
   const { data: article } = await supabase
     .from("articles")
-    .select("slug, cover_url, audio_url")
+    .select("slug, cover_url, audio_url, audio_url_en")
     .eq("id", id)
     .single();
 
@@ -123,6 +124,7 @@ export async function deleteArticle(id: string) {
   }
 
   await removeOwnFile(supabase, article?.audio_url);
+  await removeOwnFile(supabase, article?.audio_url_en);
 
   revalidateArticlePaths();
 }

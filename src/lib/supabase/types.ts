@@ -365,6 +365,7 @@ export type Database = {
         Row: {
           access_level: Database["public"]["Enums"]["content_access_level"]
           audio_url: string | null
+          audio_url_en: string | null
           body: string
           body_en: string | null
           body_format: string
@@ -386,6 +387,7 @@ export type Database = {
         Insert: {
           access_level?: Database["public"]["Enums"]["content_access_level"]
           audio_url?: string | null
+          audio_url_en?: string | null
           body: string
           body_en?: string | null
           body_format?: string
@@ -407,6 +409,7 @@ export type Database = {
         Update: {
           access_level?: Database["public"]["Enums"]["content_access_level"]
           audio_url?: string | null
+          audio_url_en?: string | null
           body?: string
           body_en?: string | null
           body_format?: string
@@ -1442,6 +1445,7 @@ export type Database = {
           body_en: string | null
           cover_url: string | null
           audio_url: string | null
+          audio_url_en: string | null
           category: Database["public"]["Enums"]["article_category"]
           body_format: string
         }[]
