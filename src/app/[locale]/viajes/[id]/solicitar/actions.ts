@@ -396,3 +396,25 @@ async function notifyProofReceived({
     }),
   });
 }
+
+export type TransferNoticeState = { error: string | null };
+
+/** El botón «Informar mi transferencia». El panel lo anota `notify_transfer`; acá sale el correo. */
+export async function notifyTransfer(
+  tripId: string,
+  applicationId: string
+): Promise<TransferNoticeState> {
+  const supabase = await createClient();
+  const { data: avisado, error } = await supabase.rpc("notify_transfer", {
+    p_application_id: applicationId,
+  });
+  if (error) return { error: "No pudimos enviar el aviso. Vuelve a intentarlo." };
+
+  // `false`: ya avisó hace poco (o ya no hay nada que pagar). No se remanda.
+  if (avisado) {
+    await notifyOrg({ titulo: "Aviso de transferencia", tripId, applicationId });
+  }
+
+  revalidatePath("/[locale]/viajes/[id]/solicitar", "page");
+  return { error: null };
+}

@@ -4068,3 +4068,9 @@ postulante **no puede leer `applications`** (0 filas, sin error): no salían el
 16, el 20 ni los avisos a booking@ (el del comprobante, desde que existe).
 Arreglo: función `my_application_contact` + un reintento ante el límite de
 Resend. **Moraleja: que el test pase no dice que los correos salieron.**
+
+## 30/12/2026 — Botón «Informar mi transferencia»
+
+Pedido por la organización para enterarse al instante: avisa a booking@ y a la
+campanita sin adjuntar nada (`notify_transfer`, máximo uno cada 12 horas). No
+toca `payment_status`. Los textos son nuestros, falta que Sofía los revise.

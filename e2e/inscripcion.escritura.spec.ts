@@ -180,6 +180,9 @@ test("el embudo completo: del registro al formulario de salud", async ({ page, b
       await expect(pagar).toHaveAttribute("href", viaje.payment_url);
     }
 
+    await page.getByRole("button", { name: "Informar mi transferencia" }).click();
+    await expect(page.getByText(/Recibimos tu aviso/)).toBeVisible({ timeout: 30_000 });
+
     // ─── 5. Sube el comprobante ──────────────────────────────────────────────
     await page.locator('input[name="proof"]').setInputFiles({
       name: "comprobante.png",

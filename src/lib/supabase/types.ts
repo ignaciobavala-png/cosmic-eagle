@@ -1340,6 +1340,7 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"] | null
           reviewed_at: string | null
           status: Database["public"]["Enums"]["application_status"] | null
+          transfer_notified_at: string | null
           trip_id: string | null
         }
         Insert: {
@@ -1355,6 +1356,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"] | null
           reviewed_at?: string | null
           status?: Database["public"]["Enums"]["application_status"] | null
+          transfer_notified_at?: string | null
           trip_id?: string | null
         }
         Update: {
@@ -1370,6 +1372,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"] | null
           reviewed_at?: string | null
           status?: Database["public"]["Enums"]["application_status"] | null
+          transfer_notified_at?: string | null
           trip_id?: string | null
         }
         Relationships: [
@@ -1406,6 +1409,10 @@ export type Database = {
           amount_paid: number
           discount_amount: number
         }[]
+      }
+      notify_transfer: {
+        Args: { p_application_id: string }
+        Returns: boolean
       }
       my_discount_codes: {
         Args: { p_trip_id: string }

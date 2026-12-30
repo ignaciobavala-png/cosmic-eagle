@@ -20,6 +20,7 @@ import {
 import { ScreeningForm } from "./ScreeningForm";
 import { finalPrice, getSuggestedDiscountCode } from "@/lib/discounts";
 import { PaymentProofUpload } from "./PaymentProofUpload";
+import { TransferNotice } from "./TransferNotice";
 import { localizeRow } from "@/lib/localized";
 
 type Step = { title: string; body: string; cta?: { href: string; label: string } };
@@ -209,7 +210,7 @@ export default async function SolicitarPage({
   const { data: applications } = await supabase
     .from("my_applications")
     .select(
-      "id, status, payment_status, amount_paid, discount_amount, is_first_time, health_form_submitted, consent_submitted, payment_proof_submitted, payment_proof_at, created_at"
+      "id, status, payment_status, amount_paid, discount_amount, is_first_time, health_form_submitted, consent_submitted, payment_proof_submitted, payment_proof_at, created_at, transfer_notified_at"
     )
     .eq("trip_id", id)
     .order("created_at", { ascending: false });
@@ -558,6 +559,19 @@ export default async function SolicitarPage({
                   por mail y se te habilita el paso siguiente.
                 </p>
               )}
+
+              <TransferNotice
+                tripId={id}
+                applicationId={existing.id}
+                avisadoEl={
+                  existing.transfer_notified_at
+                    ? new Date(existing.transfer_notified_at).toLocaleDateString(
+                        formatLocale === "en" ? "en-US" : "es-CL",
+                        { day: "numeric", month: "long" }
+                      )
+                    : null
+                }
+              />
 
               <PaymentProofUpload
                 tripId={id}
