@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 import base from "./playwright.config";
 
 /**
@@ -10,5 +10,18 @@ import base from "./playwright.config";
  */
 export default defineConfig({
   ...base,
-  projects: [{ name: "punta", testMatch: /inscripcion\.escritura\.spec\.ts/ }],
+  // El Chrome del sistema (o `E2E_BROWSER=ruta`), para no depender de la
+  // descarga de navegadores de Playwright.
+  projects: [
+    {
+      name: "punta",
+      testMatch: /inscripcion\.escritura\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          executablePath: process.env.E2E_BROWSER ?? "/usr/bin/google-chrome-stable",
+        },
+      },
+    },
+  ],
 });
