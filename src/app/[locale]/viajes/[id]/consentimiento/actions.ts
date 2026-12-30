@@ -1,6 +1,13 @@
 "use server";
 
 import { redirect } from "@/i18n/redirect";
+import { InscripcionCompleta } from "@/emails/InscripcionCompleta";
+import { finalPrice } from "@/lib/discounts";
+import { getCopyOverrides } from "@/lib/email/copy-store";
+import { sendEmail } from "@/lib/email/resend";
+import { copyFor, fill } from "@/lib/email/templates";
+import { emailTripDates, formatAmount } from "@/lib/format";
+import { localized } from "@/lib/localized";
 import { createClient } from "@/lib/supabase/server";
 import {
   CONSENT_CONFIRMATIONS,
@@ -70,5 +77,52 @@ export async function submitConsent(
     return { error: `No se pudo registrar la firma: ${error.message}` };
   }
 
+  // La firma es el último requisito (la página exige antes el pago y, a las
+  // primerizas, el formulario de salud). Una sola vez: `consents` es único.
+  await notifyComplete({ applicationId, tripId });
+
   return await redirect(`/viajes/${tripId}/solicitar`);
+}
+
+/** Correo 20: inscripción completada. */
+async function notifyComplete({
+  applicationId,
+  tripId,
+}: {
+  applicationId: string;
+  tripId: string;
+}) {
+  const supabase = await createClient();
+  const { data: app } = await supabase
+    .from("applications")
+    .select(
+      "full_name, email, locale, status, payment_status, amount_paid, discount_amount, trips(title, title_en, start_date, end_date, price, currency)"
+    )
+    .eq("id", applicationId)
+    .single();
+  const trip = app?.trips;
+  if (!app || !trip || app.status !== "approved" || app.payment_status === "pending") return;
+
+  const locale: "es" | "en" = app.locale === "en" ? "en" : "es";
+  const viaje = localized(locale, trip.title, trip.title_en);
+  const saldo =
+    app.payment_status === "deposit_paid"
+      ? Math.max(0, finalPrice(trip.price, app.discount_amount) - app.amount_paid)
+      : 0;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
+  const copy = await getCopyOverrides("completa");
+
+  await sendEmail({
+    to: app.email,
+    subject: fill(copyFor("completa", copy, locale).subject, { viaje }),
+    react: InscripcionCompleta({
+      copy,
+      locale,
+      nombre: app.full_name.split(" ")[0],
+      viaje,
+      fechas: emailTripDates(viaje, trip.start_date, trip.end_date, locale),
+      pendiente: saldo > 0 ? formatAmount(saldo, locale, trip.currency) : null,
+      url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
+    }),
+  });
 }

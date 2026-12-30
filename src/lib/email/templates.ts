@@ -1,4 +1,3 @@
-import { EN_DEFAULTS } from "./templates-en";
 import { Fragment, createElement, type ReactNode } from "react";
 
 /**
@@ -8,6 +7,10 @@ import { Fragment, createElement, type ReactNode } from "react";
  * etiquetas de botón. El marco (paleta, tipografías, tablas con `bgcolor`), el
  * saludo, la lógica de qué párrafo aparece en cada caso y los datos de pago
  * siguen en el código: un correo no se puede "romper" desde el panel.
+ *
+ * Los textos son los de la organización, literales, en castellano e inglés
+ * («Automated Email Protocol» v1.0 del 29/12,
+ * docs/entregas/2026-12-30-emails/). `code` es su numeración.
  *
  * **El texto de acá es el valor por defecto.** Si una persona edita un campo,
  * se guarda en `email_templates` y pisa al original; si lo restaura, se borra la
@@ -30,9 +33,8 @@ export type CopyField = {
   multiline?: boolean;
   default: string;
   /**
-   * El texto en inglés, para los correos que ya salen en el idioma de quien
-   * navegaba (hoy sólo «recibida»). Lo editado en el panel es castellano y no
-   * se aplica al inglés: sin `defaultEn` el correo en inglés usa `default`.
+   * El texto de fábrica en inglés. Lo editado en la pestaña castellana no se
+   * aplica al inglés: sin `defaultEn` el correo en inglés usa `default`.
    */
   defaultEn?: string;
 };
@@ -59,358 +61,346 @@ const V = {
 export const EMAIL_TEMPLATES: TemplateDef[] = [
   {
     key: "recibida",
-    code: "[1]",
-    label: "Solicitud recibida",
+    code: "[01]",
+    label: "Postulación recibida",
     when: "Apenas la persona envía el filtro corto.",
     vars: [V.nombre, V.viaje, V.fechas],
     fields: [
       {
         key: "subject",
         label: "Asunto",
-        default: "Recibimos tu solicitud para {viaje}",
-        defaultEn: "We received your application for {viaje}",
+        default: "Postulación recibida — {viaje}",
+        defaultEn: "Application received — {viaje}",
       },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
         hint: "Lo que se lee junto al asunto antes de abrir el correo.",
-        default: "Recibimos tu solicitud para {viaje}",
-        defaultEn: "We received your application for {viaje}",
+        default: "Postulación recibida — {viaje}",
+        defaultEn: "Application received — {viaje}",
       },
       {
         key: "title",
         label: "Título",
-        default: "Recibimos tu solicitud",
-        defaultEn: "We received your application",
+        default: "Postulación recibida",
+        defaultEn: "Application received",
       },
       {
         key: "p1",
-        label: "Párrafo 1",
+        label: "Párrafo",
         multiline: true,
-        default:
-          "Tu solicitud para **{viaje}** ({fechas}) ya está con nosotros. Estela la va a leer personalmente, una por una, y te vamos a escribir con la respuesta.",
-        defaultEn:
-          "Your application for **{viaje}** ({fechas}) is now with us. Estela will read it personally, one by one, and we will write to you with her answer.",
-      },
-      {
-        key: "p2",
-        label: "Párrafo 2",
-        multiline: true,
-        default:
-          "Si contaste algo sobre tu salud o algún tratamiento, nada de eso cierra la puerta: lo preguntamos para poder acompañarte mejor, no para descartar a nadie.",
-        defaultEn:
-          "If you told us anything about your health or any treatment, none of it closes the door: we ask so that we can support you better, not to turn anyone away.",
-      },
-      {
-        key: "p3",
-        label: "Párrafo 3",
-        multiline: true,
-        default:
-          "En tu cuenta puedes seguir en qué paso está tu solicitud en cualquier momento.",
-        defaultEn:
-          "In your account you can follow what step your application is at any time.",
+        default: "Hemos recibido tu postulación para {viaje} ({fechas}). La solicitud está en revisión. Te informaremos por correo cuando haya una decisión.",
+        defaultEn: "We have received your application for {viaje} ({fechas}). Your application is under review. We will email you once a decision has been made.",
       },
       {
         key: "button",
         label: "Botón",
-        default: "Ver el estado de mi solicitud",
-        defaultEn: "See my application status",
+        default: "Ver estado de postulación",
+        defaultEn: "View application status",
       },
     ],
   },
   {
     key: "aprobada",
-    code: "[2]",
-    label: "Solicitud aprobada",
-    when: "Cuando Estela aprueba la solicitud.",
-    vars: [
-      V.nombre,
-      V.viaje,
-      V.fechas,
-      { name: "total", label: "Precio total", sample: "USD 350" },
-      { name: "sena", label: "Reserva (sólo si el viaje la admite)", sample: "USD 175" },
-    ],
+    code: "[02]",
+    label: "Postulación aprobada",
+    when: "Cuando se aprueba la solicitud. Los datos bancarios no van en el correo: se ven en la cuenta.",
+    vars: [V.nombre, V.viaje, V.fechas, { name: "total", label: "Valor total", sample: "USD 350" }, { name: "exigible", label: "Importe exigible (reserva o total)", sample: "USD 175" }, { name: "sena", label: "Reserva (sólo si el viaje la admite)", sample: "USD 175" }],
     fields: [
-      { key: "subject", label: "Asunto", default: "Tu solicitud para {viaje} fue aprobada" },
+      {
+        key: "subject",
+        label: "Asunto",
+        default: "Postulación aprobada — {viaje}",
+        defaultEn: "Application approved — {viaje}",
+      },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Solo falta el pago para reservar tu lugar en {viaje}",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Postulación aprobada — {viaje}",
+        defaultEn: "Application approved — {viaje}",
       },
-      { key: "title", label: "Título", default: "Tu solicitud fue aprobada" },
+      {
+        key: "title",
+        label: "Título",
+        default: "Postulación aprobada",
+        defaultEn: "Application approved",
+      },
       {
         key: "intro",
         label: "Apertura",
         multiline: true,
-        default:
-          "Revisamos tu solicitud para **{viaje}** ({fechas}) y fue aprobada. Nos alegra mucho que quieras acompañarnos.",
+        default: "Tu postulación para {viaje} ({fechas}) ha sido aprobada. Para reservar tu cupo, revisa y acepta las condiciones y realiza el pago correspondiente.",
+        defaultEn: "Your application for {viaje} ({fechas}) has been approved. To reserve your place, review and accept the terms and make the required payment.",
+      },
+      {
+        key: "price",
+        label: "Importes",
+        multiline: true,
+        default: "Valor total: {total}. Importe exigible: {exigible}.",
+        defaultEn: "Total price: {total}. Amount due: {exigible}.",
       },
       {
         key: "price_deposit",
-        label: "Precio, con reserva",
-        hint: "Cuando el viaje admite pagar una reserva.",
+        label: "Plan de pago, con reserva",
+        hint: "Sólo cuando el viaje admite reserva.",
         multiline: true,
-        default:
-          "Ya puedes reservar formalmente tu lugar. Puedes hacerlo con una reserva de **{sena}**, o pagar el total de **{total}**.",
+        default: "Puedes hacerlo con una reserva de **{sena}**, o pagar el total de **{total}**.",
+        defaultEn: "You can do so with a deposit of **{sena}**, or pay the full amount of **{total}**.",
       },
       {
-        key: "price_full",
-        label: "Precio, pago completo",
-        hint: "Cuando el viaje se paga completo.",
+        key: "methods",
+        label: "Medios de pago",
         multiline: true,
-        default:
-          "Ya puedes reservar formalmente tu lugar. El aporte de la experiencia es de **{total}**.",
+        default: "Puedes consultar las modalidades y monedas de pago disponibles en tu cuenta. Si realizas una transferencia, sube el comprobante desde allí. El cupo queda sujeto a disponibilidad hasta la validación de la reserva.",
+        defaultEn: "Available payment methods and currencies are listed in your account. If paying by bank transfer, upload your receipt there. Your place remains subject to availability until the reservation is validated.",
       },
       {
-        key: "no_methods",
-        label: "Sin medios de pago cargados",
-        hint: "Sólo sale si todavía no hay ningún medio activo en /admin/pagos.",
-        multiline: true,
-        default:
-          "Para reservar tu cupo falta el pago. Te vamos a escribir con los datos en las próximas horas.",
+        key: "pay_link",
+        label: "Link de tarjeta (etiqueta)",
+        hint: "Sólo si la experiencia tiene link de Encuadrado.",
+        default: "Pagar con tarjeta",
+        defaultEn: "Pay by card",
       },
       {
-        key: "with_methods",
-        label: "Antes de los medios de pago",
-        hint: "Los medios de pago se cargan en /admin/pagos y salen debajo de este texto.",
-        multiline: true,
-        default:
-          "Para reservar tu cupo falta el pago. Estos son los medios disponibles; elige el que te sirva y envíanos el comprobante desde tu cuenta.",
+        key: "button",
+        label: "Botón",
+        default: "Revisar condiciones y pagar",
+        defaultEn: "Review terms and pay",
       },
-      { key: "pay_link", label: "Link de pago (etiqueta)", default: "Ir a pagar" },
-      {
-        key: "account",
-        label: "Cierre",
-        multiline: true,
-        default:
-          "En tu cuenta vas a encontrar los detalles de la experiencia, y ahí mismo puedes subirnos el comprobante del pago.",
-      },
-      { key: "button", label: "Botón", default: "Ver la experiencia y pagar" },
     ],
   },
   {
     key: "conversemos",
-    code: "[2A]",
-    label: "Nos gustaría conversar",
-    when: "Cuando Estela marca la solicitud como «conversemos».",
+    code: "[03]",
+    label: "Entrevista requerida",
+    when: "Cuando la solicitud se marca como «conversemos».",
     vars: [V.nombre, V.viaje],
     fields: [
       {
         key: "subject",
         label: "Asunto",
-        default: "Sobre tu postulación — nos gustaría conversar",
+        default: "Información adicional requerida — {viaje}",
+        defaultEn: "Additional information required — {viaje}",
       },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Sobre tu postulación para {viaje} — nos gustaría conversar",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Información adicional requerida — {viaje}",
+        defaultEn: "Additional information required — {viaje}",
       },
-      { key: "title", label: "Título", default: "Nos gustaría conversar" },
+      {
+        key: "title",
+        label: "Título",
+        default: "Información adicional requerida",
+        defaultEn: "Additional information required",
+      },
       {
         key: "p1",
-        label: "Párrafo 1",
+        label: "Párrafo",
         multiline: true,
-        default: "Gracias por tu postulación para **{viaje}**.",
+        default: "Para continuar con la evaluación de tu postulación a {viaje}, necesitamos realizar una breve conversación. El equipo se pondrá en contacto contigo para coordinarla. Tu solicitud continúa en revisión.",
+        defaultEn: "To continue reviewing your application for {viaje}, we need to arrange a brief conversation. Our team will contact you to coordinate it. Your application remains under review.",
       },
       {
-        key: "p2",
-        label: "Párrafo 2",
-        multiline: true,
-        default:
-          "Antes de continuar con el proceso, nos gustaría conversar contigo para conocer un poco mejor algunos aspectos de la información que compartiste.",
-      },
-      {
-        key: "p3",
-        label: "Párrafo 3",
-        multiline: true,
-        default:
-          "Esto no significa que tu postulación haya sido rechazada, sino que queremos asegurarnos de que la experiencia sea adecuada y segura para ti.",
-      },
-      {
-        key: "p4",
-        label: "Párrafo 4",
-        multiline: true,
-        default:
-          "Nuestro equipo se pondrá en contacto contigo para coordinar una conversación.",
+        key: "button",
+        label: "Botón",
+        default: "Ver postulación",
+        defaultEn: "View application",
       },
     ],
   },
   {
     key: "rechazada",
-    code: "[2B]",
-    label: "Solicitud no aprobada",
-    when: "Cuando Estela rechaza la solicitud.",
+    code: "[04]",
+    label: "Postulación no aprobada",
+    when: "Cuando se rechaza la solicitud.",
     vars: [V.nombre, V.viaje],
     fields: [
-      { key: "subject", label: "Asunto", default: "Sobre tu solicitud para {viaje}" },
+      {
+        key: "subject",
+        label: "Asunto",
+        default: "Resultado de postulación — {viaje}",
+        defaultEn: "Application outcome — {viaje}",
+      },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Sobre tu solicitud para {viaje}",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Resultado de postulación — {viaje}",
+        defaultEn: "Application outcome — {viaje}",
       },
-      { key: "title", label: "Título", default: "Sobre tu solicitud" },
+      {
+        key: "title",
+        label: "Título",
+        default: "Resultado de postulación",
+        defaultEn: "Application outcome",
+      },
       {
         key: "p1",
-        label: "Párrafo 1",
+        label: "Párrafo",
         multiline: true,
-        default:
-          "Leímos con atención lo que nos compartiste sobre **{viaje}** y esta vez no vamos a poder acompañarte en esta experiencia.",
+        default: "Tras revisar tu postulación para {viaje}, no podremos aprobar tu participación en esta ocasión. Si necesitas información adicional, puedes contactar al equipo a través del canal de atención.",
+        defaultEn: "After reviewing your application for {viaje}, we are unable to approve your participation on this occasion. If you need further information, please contact our team through the support channel.",
       },
       {
-        key: "p2",
-        label: "Párrafo 2",
-        multiline: true,
-        default:
-          "No es un juicio sobre ti ni sobre tu proceso: cada círculo tiene un momento y una configuración, y parte de nuestro cuidado es reconocer cuándo no es el encuentro indicado. Si quieres conversarlo, puedes responder este mensaje y te escribimos.",
+        key: "button",
+        label: "Botón",
+        default: "Contactar al equipo",
+        defaultEn: "Contact the team",
       },
-      {
-        key: "p3",
-        label: "Párrafo 3",
-        multiline: true,
-        default:
-          "Las puertas siguen abiertas para más adelante. Puedes ver las próximas experiencias del calendario y postularte cuando lo sientas.",
-      },
-      { key: "button", label: "Botón", default: "Ver las próximas experiencias" },
     ],
   },
   {
     key: "pago",
-    code: "[3] [3A] [3C]",
-    label: "Pago registrado",
-    when: "Cuando Estela registra un pago (o marca la solicitud sin cargo). Tiene tres variantes.",
-    vars: [
-      V.nombre,
-      V.viaje,
-      V.fechas,
-      { name: "monto", label: "Monto recibido", sample: "USD 175" },
-      { name: "saldo", label: "Saldo pendiente", sample: "USD 175" },
-    ],
+    code: "[05–07]",
+    label: "Pago validado",
+    when: "Cuando se registra un pago (o se marca sin cargo).",
+    vars: [V.nombre, V.viaje, V.fechas, { name: "monto", label: "Pago recibido", sample: "USD 175" }, { name: "abonado", label: "Total abonado", sample: "USD 350" }, { name: "saldo", label: "Saldo pendiente", sample: "USD 0" }, { name: "total", label: "Valor total", sample: "USD 350" }],
     fields: [
       {
         key: "subject_sena",
         label: "Asunto · con reserva",
-        hint: "Variante [3A]: pagó la reserva y queda saldo.",
-        default: "Tu cupo en {viaje} está reservado",
+        hint: "05: pagó la reserva y queda saldo.",
+        default: "Reserva confirmada — {viaje}",
+        defaultEn: "Reservation confirmed — {viaje}",
       },
       {
         key: "preview_sena",
         label: "Vista previa · con reserva",
-        default: "Tu cupo en {viaje} está reservado",
-      },
-      { key: "title_sena", label: "Título · con reserva", default: "Tu cupo está reservado" },
-      {
-        key: "subject_completo",
-        label: "Asunto · saldo completado",
-        hint: "Variante [3C]: venía de la reserva y completó el saldo.",
-        default: "Tu pago para {viaje} está completo",
+        default: "Reserva confirmada — {viaje}",
+        defaultEn: "Reservation confirmed — {viaje}",
       },
       {
-        key: "preview_completo",
-        label: "Vista previa · saldo completado",
-        default: "Tu pago para {viaje} está completo",
-      },
-      {
-        key: "title_completo",
-        label: "Título · saldo completado",
-        default: "Tu pago está completo",
+        key: "title_sena",
+        label: "Título · con reserva",
+        default: "Reserva confirmada",
+        defaultEn: "Reservation confirmed",
       },
       {
         key: "subject_pagado",
-        label: "Asunto · pago confirmado",
-        hint: "Variante [3]: pagó el total de una vez (o sin cargo).",
-        default: "Tu pago para {viaje} fue confirmado",
+        label: "Asunto · pago total",
+        hint: "06: pagó el total de una vez.",
+        default: "Pago total confirmado — {viaje}",
+        defaultEn: "Full payment confirmed — {viaje}",
       },
       {
         key: "preview_pagado",
-        label: "Vista previa · pago confirmado",
-        default: "Tu pago para {viaje} fue confirmado",
-      },
-      { key: "title_pagado", label: "Título · pago confirmado", default: "Tu pago fue confirmado" },
-      {
-        key: "sena_alegria",
-        label: "Apertura · con reserva",
-        multiline: true,
-        default: "Qué alegría saber que nos acompañarás en **{viaje}** ({fechas}).",
+        label: "Vista previa · pago total",
+        default: "Pago total confirmado — {viaje}",
+        defaultEn: "Full payment confirmed — {viaje}",
       },
       {
-        key: "body_sin_cargo",
-        label: "Cuerpo · sin cargo",
-        hint: "Invitación o cupón: no hubo transferencia.",
-        multiline: true,
-        default: "Tu lugar en **{viaje}** ({fechas}) quedó confirmado sin cargo.",
+        key: "title_pagado",
+        label: "Título · pago total",
+        default: "Pago total confirmado",
+        defaultEn: "Full payment confirmed",
       },
       {
-        key: "body_completo",
-        label: "Cuerpo · saldo completado",
-        multiline: true,
-        default:
-          "Recibimos el saldo. Tu inscripción en **{viaje}** ({fechas}) está completamente pagada, con un total de **{monto}**. Gracias por la confianza.",
+        key: "subject_completo",
+        label: "Asunto · saldo pagado",
+        hint: "07: venía de la reserva y completó el saldo.",
+        default: "Saldo pagado — {viaje}",
+        defaultEn: "Balance paid — {viaje}",
+      },
+      {
+        key: "preview_completo",
+        label: "Vista previa · saldo pagado",
+        default: "Saldo pagado — {viaje}",
+        defaultEn: "Balance paid — {viaje}",
+      },
+      {
+        key: "title_completo",
+        label: "Título · saldo pagado",
+        default: "Saldo pagado",
+        defaultEn: "Balance paid",
+      },
+      {
+        key: "subject_sin_cargo",
+        label: "Asunto · sin cargo",
+        hint: "Invitación o cupón.",
+        default: "Tu cupo en {viaje} está reservado",
+        defaultEn: "Your place in {viaje} is reserved",
+      },
+      {
+        key: "title_sin_cargo",
+        label: "Título · sin cargo",
+        default: "Tu cupo está reservado",
+        defaultEn: "Your place is reserved",
       },
       {
         key: "body_sena",
         label: "Cuerpo · con reserva",
         multiline: true,
-        default: "Recibimos tu pago de **{monto}** y tu cupo ya está reservado.",
+        default: "Hemos validado tu pago para {viaje} ({fechas}). Tu cupo está reservado.",
+        defaultEn: "We have validated your payment for {viaje} ({fechas}). Your place is reserved.",
       },
       {
         key: "body_pagado",
-        label: "Cuerpo · pago confirmado",
+        label: "Cuerpo · pago total",
         multiline: true,
-        default:
-          "Recibimos tu pago de **{monto}** para **{viaje}** ({fechas}). Tu lugar en el círculo está confirmado.",
+        default: "Hemos validado el pago completo de {total} para {viaje} ({fechas}). Tu cupo está reservado y no tienes pagos pendientes.",
+        defaultEn: "We have validated your full payment of {total} for {viaje} ({fechas}). Your place is reserved and no further payments are due.",
       },
       {
-        key: "saldo_pendiente",
-        label: "Aviso del saldo",
-        hint: "Sólo en la variante con reserva, si queda saldo.",
+        key: "body_completo",
+        label: "Cuerpo · saldo pagado",
         multiline: true,
-        default:
-          "El saldo pendiente (**{saldo}**) puedes completarlo desde tu cuenta hasta 10 días antes del viaje. Si necesitas conversar sobre los plazos, escríbenos.",
+        default: "Hemos validado tu último pago para {viaje} ({fechas}).",
+        defaultEn: "We have validated your latest payment for {viaje} ({fechas}).",
       },
       {
-        key: "salud_sena",
-        label: "Formulario de salud · con reserva",
-        hint: "Cuando falta el formulario de salud y pagó con reserva.",
+        key: "body_sin_cargo",
+        label: "Cuerpo · sin cargo",
         multiline: true,
-        default:
-          "Incluimos un formulario de experiencia e intenciones que te pedimos completar para conocerte mejor y preparar tu experiencia con el cuidado que merece.",
+        default: "Tu lugar en **{viaje}** ({fechas}) quedó confirmado sin cargo.",
+        defaultEn: "Your place in **{viaje}** ({fechas}) has been confirmed at no charge.",
       },
       {
-        key: "salud_normal",
-        label: "Formulario de salud · pago normal",
-        hint: "Cuando falta el formulario de salud y no es reserva.",
+        key: "amounts",
+        label: "Importes",
+        hint: "Con reserva y saldo pagado.",
         multiline: true,
-        default:
-          "Queda un paso importante: el formulario de salud completo. Es más largo que el primero y es lo que nos permite preparar la ceremonia y cuidar tu proceso, así que tómate el tiempo de responderlo con calma.",
+        default: "Pago recibido: {monto}. Total abonado: {abonado}. Saldo: {saldo}.",
+        defaultEn: "Payment received: {monto}. Total paid: {abonado}. Outstanding balance: {saldo}.",
       },
       {
-        key: "button_salud",
-        label: "Botón · formulario de salud",
-        default: "Completar el formulario de salud",
-      },
-      {
-        key: "gracias_sena",
-        label: "Gracias · con reserva",
+        key: "next_sena",
+        label: "Cierre · con reserva",
         multiline: true,
-        default: "¡Gracias por tu confianza! Nos alegra mucho compartir este viaje contigo.",
+        default: "Consulta los requisitos pendientes y las próximas fechas de pago en tu cuenta.",
+        defaultEn: "Check outstanding requirements and upcoming payment dates in your account.",
       },
       {
-        key: "logistica",
-        label: "Cuando no falta nada",
-        hint: "Cuando el formulario de salud ya está cargado o no corresponde.",
+        key: "next_pagado",
+        label: "Cierre · pago total y sin cargo",
+        default: "Revisa en tu cuenta si quedan requisitos de inscripción por completar.",
+        defaultEn: "Check your account for any outstanding registration requirements.",
+      },
+      {
+        key: "next_completo",
+        label: "Cierre · saldo pagado",
         multiline: true,
-        default:
-          "Vamos a escribirte con la preparación previa y los datos de logística a medida que se acerque la fecha.",
+        default: "Puedes consultar el estado de tu inscripción y los requisitos pendientes en tu cuenta.",
+        defaultEn: "You can check your registration status and any outstanding requirements in your account.",
       },
       {
-        key: "button_detalles",
-        label: "Botón · detalles",
-        default: "Ver los detalles de la experiencia",
+        key: "button_sena",
+        label: "Botón · con reserva",
+        default: "Ver reserva y pagos",
+        defaultEn: "View reservation and payments",
+      },
+      {
+        key: "button",
+        label: "Botón · resto",
+        default: "Ver inscripción",
+        defaultEn: "View registration",
       },
       {
         key: "calendario",
         label: "Agregar al calendario",
-        hint: "Va antes de los dos links (Google Calendar y Apple / Outlook).",
+        hint: "Va antes de los dos links.",
         default: "Agéndalo en tu calendario:",
         defaultEn: "Add it to your calendar:",
       },
@@ -430,224 +420,316 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
   },
   {
     key: "saldo",
-    code: "[3B]",
-    label: "Recordatorio de saldo",
+    code: "[08]",
+    label: "Recordatorio de cuota",
     when: "Automático (cron diario): se acerca la fecha y quedó un saldo pendiente.",
-    vars: [
-      V.nombre,
-      V.viaje,
-      V.fechas,
-      { name: "saldo", label: "Saldo pendiente", sample: "USD 175" },
-      { name: "fechaLimite", label: "Fecha límite", sample: "22 de agosto" },
-    ],
-    fields: [
-      { key: "subject", label: "Asunto", default: "Recordatorio de tu saldo pendiente" },
-      {
-        key: "preview",
-        label: "Vista previa en la bandeja",
-        default: "Queda un saldo pendiente para {viaje}",
-      },
-      { key: "title", label: "Título", default: "Recordatorio de tu saldo pendiente" },
-      {
-        key: "p1",
-        label: "Párrafo 1",
-        multiline: true,
-        default: "Esperamos que estés muy bien.",
-      },
-      {
-        key: "p2",
-        label: "Párrafo 2",
-        multiline: true,
-        default:
-          "Te recordamos que tienes un saldo pendiente de **{saldo}** para **{viaje}** ({fechas}).",
-      },
-      {
-        key: "deadline",
-        label: "Plazo · con fecha límite",
-        multiline: true,
-        default:
-          "Puedes completar tu pago hasta el **{fechaLimite}**, directamente desde tu cuenta.",
-      },
-      {
-        key: "no_deadline",
-        label: "Plazo · sin fecha límite",
-        hint: "Cuando el corte ya pasó (se reservó tarde): no se nombra ninguna fecha.",
-        multiline: true,
-        default:
-          "Puedes completar tu pago antes de la experiencia, directamente desde tu cuenta.",
-      },
-      {
-        key: "p3",
-        label: "Párrafo 3",
-        multiline: true,
-        default:
-          "Si necesitas coordinar otros plazos, escríbenos con confianza y buscamos juntos una solución.",
-      },
-      {
-        key: "p4",
-        label: "Párrafo 4",
-        multiline: true,
-        default: "Nos alegra mucho que pronto podamos compartir esta experiencia.",
-      },
-      { key: "button", label: "Botón", default: "Ver saldo" },
-    ],
-  },
-  {
-    key: "formularios",
-    code: "[4A]",
-    label: "Formularios pendientes",
-    when: "Automático (cron diario): pagó pero no completó el formulario de salud o el consentimiento.",
-    vars: [V.nombre, V.viaje, V.fechas],
+    vars: [V.nombre, V.viaje, V.fechas, { name: "saldo", label: "Saldo pendiente", sample: "USD 175" }, { name: "fechaLimite", label: "Fecha límite", sample: "22 de agosto" }],
     fields: [
       {
         key: "subject",
         label: "Asunto",
-        default: "Ya falta poco para completar tu inscripción",
+        default: "Recordatorio de pago — {viaje}",
+        defaultEn: "Payment reminder — {viaje}",
       },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Ya falta poco para completar tu inscripción",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Recordatorio de pago — {viaje}",
+        defaultEn: "Payment reminder — {viaje}",
       },
       {
-        key: "title_both",
-        label: "Título · faltan los dos",
-        hint: "Falta el formulario de salud y el consentimiento.",
-        default: "Ya falta poco para completar tu inscripción",
+        key: "title",
+        label: "Título",
+        default: "Recordatorio de pago",
+        defaultEn: "Payment reminder",
       },
       {
-        key: "both_1",
-        label: "Faltan los dos · párrafo 1",
+        key: "deadline",
+        label: "Vencimiento · con fecha",
         multiline: true,
-        default: "Qué alegría que pronto nos acompañarás en **{viaje}** ({fechas}).",
+        default: "Tu próximo pago para {viaje} vence el {fechaLimite}.",
+        defaultEn: "Your next payment for {viaje} is due on {fechaLimite}.",
       },
       {
-        key: "both_2",
-        label: "Faltan los dos · párrafo 2",
+        key: "no_deadline",
+        label: "Vencimiento · sin fecha",
+        hint: "Cuando el corte ya pasó: no se nombra ninguna fecha.",
         multiline: true,
-        default:
-          "Tu cupo ya está reservado. Solo quedan dos pasos para completar tu inscripción: el formulario de salud y el consentimiento informado.",
+        default: "Puedes completar tu pago para {viaje} antes de la experiencia, directamente desde tu cuenta.",
+        defaultEn: "You can complete your payment for {viaje} before the experience, directly from your account.",
       },
       {
-        key: "both_3",
-        label: "Faltan los dos · párrafo 3",
+        key: "amounts",
+        label: "Importes",
         multiline: true,
-        default:
-          "El formulario nos ayudará a conocerte mejor y preparar tu experiencia con el cuidado que merece.",
+        default: "Importe pendiente de esta cuota: {saldo}. Saldo total: {saldo}.",
+        defaultEn: "Outstanding installment amount: {saldo}. Total outstanding balance: {saldo}.",
       },
       {
-        key: "both_4",
-        label: "Faltan los dos · párrafo 4",
+        key: "p2",
+        label: "Párrafo",
         multiline: true,
-        default: "Luego podrás revisar y firmar el consentimiento informado.",
+        default: "Si ya realizaste el pago, sube el comprobante desde tu cuenta. Si necesitas solicitar otro plazo, contacta al equipo antes del vencimiento.",
+        defaultEn: "If you have already paid, upload your receipt through your account. If you need to request a different deadline, contact the team before the due date.",
       },
       {
-        key: "button_both",
-        label: "Botón · faltan los dos",
-        default: "Completar formulario de salud y consentimiento informado",
+        key: "button",
+        label: "Botón",
+        default: "Ver cuota pendiente",
+        defaultEn: "View payment due",
+      },
+    ],
+  },
+  {
+    key: "formularios",
+    code: "[09–10]",
+    label: "Documentación pendiente",
+    when: "Automático (cron diario): pagó pero falta el formulario de salud o el consentimiento.",
+    vars: [V.nombre, V.viaje, { name: "pendientes", label: "Lo que falta", sample: "el formulario de salud y el consentimiento informado" }],
+    fields: [
+      {
+        key: "subject",
+        label: "Asunto",
+        default: "Documentación pendiente — {viaje}",
+        defaultEn: "Outstanding documents — {viaje}",
+      },
+      {
+        key: "preview",
+        label: "Vista previa en la bandeja",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Documentación pendiente — {viaje}",
+        defaultEn: "Outstanding documents — {viaje}",
+      },
+      {
+        key: "title",
+        label: "Título",
+        default: "Documentación pendiente",
+        defaultEn: "Outstanding documents",
+      },
+      {
+        key: "p1",
+        label: "Documentación · párrafo 1",
+        multiline: true,
+        default: "Para completar los requisitos de tu inscripción a {viaje}, necesitamos que completes lo siguiente: {pendientes}.",
+        defaultEn: "To complete the registration requirements for {viaje}, please complete the following: {pendientes}.",
+      },
+      {
+        key: "p2",
+        label: "Documentación · párrafo 2",
+        multiline: true,
+        default: "Accede a tu cuenta para completar los formularios y revisar los documentos correspondientes.",
+        defaultEn: "Access your account to complete the forms and review the relevant documents.",
+      },
+      {
+        key: "button",
+        label: "Botón",
+        default: "Completar documentación",
+        defaultEn: "Complete documents",
+      },
+      {
+        key: "subject_consent",
+        label: "Consentimiento · asunto",
+        hint: "10: cuando sólo falta la firma.",
+        default: "Consentimiento informado pendiente — {viaje}",
+        defaultEn: "Informed consent pending — {viaje}",
       },
       {
         key: "title_consent",
-        label: "Título · falta sólo el consentimiento",
-        default: "Te falta un paso",
+        label: "Consentimiento · título",
+        default: "Consentimiento informado pendiente",
+        defaultEn: "Informed consent pending",
       },
       {
         key: "consent_1",
-        label: "Falta el consentimiento · párrafo 1",
+        label: "Consentimiento · párrafo",
         multiline: true,
-        default:
-          "Tu cupo en **{viaje}** ({fechas}) está reservado, pero todavía nos falta tu consentimiento informado firmado.",
+        default: "El consentimiento informado para {viaje} está pendiente de firma. Lee el documento y, si estás de acuerdo, fírmalo desde tu cuenta. Si tienes dudas, contacta al equipo antes de firmar.",
+        defaultEn: "Your informed consent for {viaje} is awaiting signature. Read the document and, if you agree, sign it through your account. If you have questions, contact the team before signing.",
       },
       {
-        key: "consent_2",
-        label: "Falta el consentimiento · párrafo 2",
-        multiline: true,
-        default:
-          "Es el documento que explica en qué consiste la experiencia, cuál es el rol del facilitador y cómo cuidamos tu información. Se lee con calma y se firma escribiendo tu nombre completo.",
-      },
-      { key: "button_consent", label: "Botón · falta el consentimiento", default: "Leer y firmar" },
-      {
-        key: "closing",
-        label: "Cierre",
-        multiline: true,
-        default: "Si tienes alguna duda o necesitas ayuda, escríbenos con confianza.",
+        key: "button_consent",
+        label: "Consentimiento · botón",
+        default: "Revisar consentimiento",
+        defaultEn: "Review informed consent",
       },
     ],
   },
   {
     key: "datos",
-    code: "[7]",
-    label: "Datos finales de llegada",
+    code: "[11]",
+    label: "Información logística",
     when: "Automático (cron diario): unos días antes del viaje, si tiene dirección o lista cargada.",
     vars: [V.nombre, V.viaje],
     fields: [
       {
         key: "subject",
         label: "Asunto",
-        default: "Todo lo que necesitas saber para llegar a {viaje}",
+        default: "Información de llegada — {viaje}",
+        defaultEn: "Arrival information — {viaje}",
       },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Todo lo que necesitas saber para llegar a {viaje}",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Información de llegada — {viaje}",
+        defaultEn: "Arrival information — {viaje}",
       },
       {
         key: "title",
         label: "Título",
-        default: "Todo lo que necesitas saber para tu llegada",
+        default: "Información de llegada",
+        defaultEn: "Arrival information",
       },
       {
         key: "intro",
         label: "Apertura",
         multiline: true,
-        default: "Ya estamos cerca. Aquí van los datos para tu llegada a **{viaje}**.",
+        default: "Ya está disponible la información logística de {viaje}.",
+        defaultEn: "Arrival information for {viaje} is now available.",
       },
-      { key: "button", label: "Botón", default: "Ver todos los detalles" },
       {
-        key: "closing",
+        key: "outro",
         label: "Cierre",
         multiline: true,
-        default: "Si tienes cualquier duda antes de llegar, escríbenos. Te esperamos.",
+        default: "Consulta en tu cuenta la dirección, los elementos que debes llevar y las instrucciones aplicables de traslado y alojamiento.",
+        defaultEn: "Check your account for the address, what to bring, and any applicable transfer and accommodation instructions.",
+      },
+      {
+        key: "button",
+        label: "Botón",
+        default: "Ver información logística",
+        defaultEn: "View arrival details",
       },
     ],
   },
   {
-    // El texto es el [9] de Sofía (docs/COMUNICACIONES.md), con la frase de
-    // "pocas preguntas" cambiada por la del encabezado de la encuesta de la
-    // organización (16/12): la de Sofía era para preguntas abiertas.
     key: "encuesta",
-    code: "[9]",
-    label: "Encuesta de experiencia",
+    code: "[12]",
+    label: "Encuesta de evaluación",
     when: "Automático (cron diario): unos días después de terminada la experiencia, a quien tenía el cupo reservado.",
     vars: [V.nombre, V.viaje],
     fields: [
-      { key: "subject", label: "Asunto", default: "Nos gustaría escucharte" },
+      {
+        key: "subject",
+        label: "Asunto",
+        default: "Encuesta de evaluación — {viaje}",
+        defaultEn: "Feedback survey — {viaje}",
+      },
       {
         key: "preview",
         label: "Vista previa en la bandeja",
-        default: "Una breve encuesta anónima sobre {viaje}",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Encuesta de evaluación — {viaje}",
+        defaultEn: "Feedback survey — {viaje}",
       },
-      { key: "title", label: "Título", default: "Nos gustaría escucharte" },
+      {
+        key: "title",
+        label: "Título",
+        default: "Encuesta de evaluación",
+        defaultEn: "Feedback survey",
+      },
+      {
+        key: "p1",
+        label: "Párrafo",
+        multiline: true,
+        default: "Gracias por participar en {viaje}. Te invitamos a responder una breve encuesta para ayudarnos a mejorar la organización y la atención. Tu respuesta es voluntaria.",
+        defaultEn: "Thank you for taking part in {viaje}. We invite you to complete a brief survey to help us improve our organization and service. Your response is voluntary.",
+      },
+      {
+        key: "button",
+        label: "Botón",
+        default: "Responder encuesta",
+        defaultEn: "Complete survey",
+      },
+    ],
+  },
+  {
+    key: "comprobante",
+    code: "[16]",
+    label: "Comprobante recibido",
+    when: "Apenas la persona sube un comprobante de pago.",
+    vars: [V.nombre, V.viaje],
+    fields: [
+      {
+        key: "subject",
+        label: "Asunto",
+        default: "Comprobante de pago recibido — {viaje}",
+        defaultEn: "Payment receipt received — {viaje}",
+      },
+      {
+        key: "preview",
+        label: "Vista previa en la bandeja",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Comprobante de pago recibido — {viaje}",
+        defaultEn: "Payment receipt received — {viaje}",
+      },
+      {
+        key: "title",
+        label: "Título",
+        default: "Comprobante de pago recibido",
+        defaultEn: "Payment receipt received",
+      },
+      {
+        key: "p1",
+        label: "Párrafo",
+        multiline: true,
+        default: "Hemos recibido tu comprobante de pago para {viaje}. Está pendiente de validación. Te enviaremos una confirmación al concluir la revisión. No necesitas volver a subir el mismo comprobante.",
+        defaultEn: "We have received your payment receipt for {viaje}. It is awaiting validation. We will send a confirmation when the review is complete. There is no need to upload the same receipt again.",
+      },
+      {
+        key: "button",
+        label: "Botón",
+        default: "Ver estado del pago",
+        defaultEn: "View payment status",
+      },
+    ],
+  },
+  {
+    key: "completa",
+    code: "[20]",
+    label: "Inscripción completada",
+    when: "Al firmar el consentimiento, el último requisito.",
+    vars: [V.nombre, V.viaje, V.fechas],
+    fields: [
+      {
+        key: "subject",
+        label: "Asunto",
+        default: "Inscripción completada — {viaje}",
+        defaultEn: "Registration complete — {viaje}",
+      },
+      {
+        key: "preview",
+        label: "Vista previa en la bandeja",
+        hint: "Lo que se lee junto al asunto antes de abrir el correo.",
+        default: "Inscripción completada — {viaje}",
+        defaultEn: "Registration complete — {viaje}",
+      },
+      {
+        key: "title",
+        label: "Título",
+        default: "Inscripción completada",
+        defaultEn: "Registration complete",
+      },
       {
         key: "p1",
         label: "Párrafo 1",
         multiline: true,
-        default: "Ahora que han pasado unos días, nos gustaría escuchar tu mirada sobre lo vivido en **{viaje}**.",
+        default: "Tu inscripción para {viaje} ({fechas}) está completa. Los requisitos de participación han sido validados.",
+        defaultEn: "Your registration for {viaje} ({fechas}) is complete. The participation requirements have been validated.",
       },
       {
         key: "p2",
         label: "Párrafo 2",
         multiline: true,
-        default:
-          "Lo que nos cuentes nos ayuda a cuidar mejor este espacio y a quienes vengan después. Esta breve encuesta es anónima y no te tomará más de uno o dos minutos en responder.",
+        default: "Consulta los detalles y materiales disponibles en tu cuenta.",
+        defaultEn: "View available details and materials in your account.",
       },
-      { key: "button", label: "Botón", default: "Compartir mi experiencia" },
       {
-        key: "closing",
-        label: "Cierre",
-        multiline: true,
-        default:
-          "Si prefieres contárnoslo por escrito o conversarlo, responde este correo. También nos sirve, y mucho.\nGracias por tu honestidad.",
+        key: "button",
+        label: "Botón",
+        default: "Ver mi experiencia",
+        defaultEn: "View my experience",
       },
     ],
   },
@@ -667,8 +749,8 @@ export type CopyOverrides = Record<string, string> | null | undefined;
 export const EN_PREFIX = "en:";
 
 /** El texto de fábrica en inglés de un campo (lo que sale si nadie lo editó). */
-export function enDefault(templateKey: string, field: CopyField): string {
-  return field.defaultEn ?? EN_DEFAULTS[templateKey]?.[field.key] ?? field.default;
+export function enDefault(field: CopyField): string {
+  return field.defaultEn ?? field.default;
 }
 
 export function copyFor(
@@ -686,7 +768,7 @@ export function copyFor(
       out[field.key] =
         saved && saved.trim()
           ? saved
-          : (field.defaultEn ?? EN_DEFAULTS[templateKey]?.[field.key] ?? field.default);
+          : (field.defaultEn ?? field.default);
       continue;
     }
     const saved = overrides?.[field.key];

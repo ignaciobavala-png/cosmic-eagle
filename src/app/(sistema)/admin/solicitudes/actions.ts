@@ -7,7 +7,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email/resend";
 import { createAdminNotification } from "@/lib/notifications";
-import { getActivePaymentMethods } from "@/lib/payments";
 import { SolicitudAprobada } from "@/emails/SolicitudAprobada";
 import { SolicitudRechazada } from "@/emails/SolicitudRechazada";
 import { SolicitudConversemos } from "@/emails/SolicitudConversemos";
@@ -93,6 +92,7 @@ export async function reviewApplication(
   ) {
     await notifyConversation({
       id,
+      tripId: application.trip_id,
       nombre: application.full_name,
       email: application.email,
       locale: application.locale === "en" ? "en" : "es",
@@ -127,7 +127,7 @@ export async function markPayment(
   const { data: application } = await supabase
     .from("applications")
     .select(
-      "full_name, email, locale, status, payment_status, trip_id, previous_ceremonies, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount, type, start_time, end_time, city, country)"
+      "full_name, email, locale, status, payment_status, trip_id, amount_paid, discount_amount, trips(title, title_en, start_date, end_date, price, currency, deposit_amount, type, start_time, end_time, city, country)"
     )
     .eq("id", id)
     .single();
@@ -180,16 +180,16 @@ export async function markPayment(
       esSena: paymentStatus === "deposit_paid",
       saldoCompletado:
         paymentStatus === "paid" && application.payment_status === "deposit_paid",
-      montoPagado: Math.max(0, amountPaid),
+      // `amountPaid` es el total recibido; el correo dice además cuánto entró
+      // en este pago.
+      montoPagado: Math.max(0, amountPaid - application.amount_paid),
+      abonado: Math.max(0, amountPaid),
+      total: finalPrice(application.trips?.price ?? 0, application.discount_amount),
       saldo: Math.max(
         0,
         finalPrice(application.trips?.price ?? 0, application.discount_amount) -
           Math.max(0, amountPaid)
       ),
-      // Mismo criterio que la vista `my_applications`: primeriza es la que
-      // declaró cero ceremonias, y es la única que tiene etapa 2 (no existe un
-      // `health_form_returning`).
-      esPrimeriza: application.previous_ceremonies === 0,
     });
   }
 
@@ -230,30 +230,6 @@ async function notifyApproved({
   const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
 
-  // Los medios de cobro se leen acá y viajan dentro del mail: aprobar es
-  // justamente el momento en que la persona necesita saber cómo pagar (ver
-  // docs/PAGOS.md). Si Estela todavía no cargó ninguno, el mail cae en "te
-  // escribimos con los datos" y nadie se entera del faltante salvo ella, que lo
-  // ve avisado en /admin/pagos.
-  const medios = await getActivePaymentMethods(locale);
-  // El link de Encuadrado es de la experiencia, no un riel: va primero, igual
-  // que en la pantalla de estado.
-  const tarjeta = trip?.payment_url
-    ? [
-        {
-          id: "encuadrado",
-          label: locale === "en" ? "Pay by card" : "Pagar con tarjeta",
-          audience: null,
-          instructions:
-            locale === "en"
-              ? "Processed by Encuadrado; a card fee may apply. Afterwards, upload your receipt from your account."
-              : "Lo cobra Encuadrado y puede tener un recargo por comisión. Después sube el comprobante desde tu cuenta.",
-          currency: null,
-          link_url: trip.payment_url,
-        },
-      ]
-    : [];
-
   const copy = await getCopyOverrides("aprobada");
   const result = await sendEmail({
     to: email,
@@ -270,7 +246,7 @@ async function notifyApproved({
       // A la pantalla de estado y no a la página del viaje: es donde están las
       // instrucciones de pago y el formulario del comprobante.
       url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
-      medios: [...tarjeta, ...medios],
+      linkTarjeta: trip?.payment_url ?? null,
       total: finalPrice(trip?.price ?? 0, descuento),
       // Con un descuento grande la seña puede quedar a la par del total: ahí no hay
       // dos opciones que ofrecer.
@@ -313,8 +289,6 @@ async function notifyRejected({
 }) {
   const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
   const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
-  const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
 
   const copy = await getCopyOverrides("rechazada");
   const result = await sendEmail({
@@ -325,9 +299,8 @@ async function notifyRejected({
       locale,
       nombre: nombre.split(" ")[0],
       viaje: elViaje,
-      // Al calendario y no al viaje que se rechazó: mandarla de vuelta a la
-      // página de la que la acabamos de dejar afuera no tiene sentido.
-      url: `${siteUrl}/viajes`,
+      // El canal de atención es la casilla que ellas leen.
+      url: "mailto:booking@cosmiceaglejourney.com",
     }),
   });
 
@@ -346,12 +319,14 @@ async function notifyRejected({
 
 async function notifyConversation({
   id,
+  tripId,
   nombre,
   email,
   trip,
   locale = "es",
 }: {
   id: string;
+  tripId: string;
   nombre: string;
   email: string;
   locale?: "es" | "en";
@@ -359,7 +334,7 @@ async function notifyConversation({
 }) {
   const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
   const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
-  const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
   const copy = await getCopyOverrides("conversemos");
   const result = await sendEmail({
     to: email,
@@ -369,6 +344,7 @@ async function notifyConversation({
       locale,
       nombre: nombre.split(" ")[0],
       viaje: elViaje,
+      url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
     }),
   });
 
@@ -399,7 +375,8 @@ async function notifyPaid({
   saldoCompletado,
   montoPagado,
   saldo,
-  esPrimeriza,
+  abonado,
+  total,
   locale = "es",
 }: {
   id: string;
@@ -424,31 +401,22 @@ async function notifyPaid({
   saldoCompletado: boolean;
   montoPagado: number;
   saldo: number;
-  esPrimeriza: boolean;
+  abonado: number;
+  total: number;
 }) {
   const titulo = trip ? localized(locale, trip.title, trip.title_en) : null;
   const elViaje = titulo ?? (locale === "en" ? "the trip" : "el viaje");
   const tuViaje = titulo ?? (locale === "en" ? "your trip" : "tu viaje");
-  const supabase = await createClient();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
-
-  // El formulario extenso puede estar ya cargado si el pago se marca dos veces,
-  // o si se corrigió un `waived` puesto de más: en ese caso el CTA no debe
-  // mandarla de nuevo a un formulario que no la va a dejar entrar.
-  const { data: healthForm } = await supabase
-    .from("health_form_first_time")
-    .select("id")
-    .eq("application_id", id)
-    .maybeSingle();
-
-  const necesitaSalud = esPrimeriza && !healthForm;
 
   const copy = await getCopyOverrides("pago");
   const subjects = copyFor("pago", copy, locale);
   const result = await sendEmail({
     to: email,
     subject: fill(
-      esSena
+      sinCargo
+        ? subjects.subject_sin_cargo
+        : esSena
         ? subjects.subject_sena
         : saldoCompletado
           ? subjects.subject_completo
@@ -467,10 +435,9 @@ async function notifyPaid({
       saldoCompletado,
       montoPagado,
       saldo,
-      necesitaSalud,
-      url: necesitaSalud
-        ? `${siteUrl}/viajes/${tripId}/salud`
-        : `${siteUrl}/viajes/${tripId}`,
+      total,
+      abonado,
+      url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
       // "Agregar al calendario" (punto 12 del feedback, 09/12): este es el
       // mail que confirma el cupo, así que es donde va.
       calendario: trip
@@ -502,7 +469,7 @@ async function notifyPaid({
     title: `No se pudo avisarle a ${nombre} que registramos su pago`,
     body:
       result.reason === "not_configured"
-        ? `Resend todavía no está configurado (falta RESEND_API_KEY). Escríbele a ${email} a mano${necesitaSalud ? " para que complete el formulario de salud" : ""}.`
+        ? `Resend todavía no está configurado (falta RESEND_API_KEY). Escríbele a ${email} a mano.`
         : `Resend rechazó el envío a ${email}: ${result.error ?? "sin detalle"}.`,
     href: `/admin/solicitudes/${id}`,
   });

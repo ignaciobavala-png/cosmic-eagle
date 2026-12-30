@@ -14,6 +14,18 @@ Ojo con el nombre: el archivo dice "orden cronológico de la página" pero **no 
 la estructura del sitio**. Es el árbol de los mails automáticos, con los caminos
 alternativos que puede tomar una postulación.
 
+> **Desde el 30/12/2026 los textos vigentes son los del «Automated Email
+> Protocol» v1.0** (`docs/entregas/2026-12-30-emails/`): 28 correos ES/EN con
+> otra numeración. Lo que sigue de este archivo es el historial del documento
+> anterior. Salen 16: 01–12, 14, 15, 16 y 20. **Faltan 13, 17–19 y 21–28**
+> (campañas, incidencias y cuotas, material, cancelaciones, devoluciones, cambio
+> de fecha, lista de espera). Los datos bancarios ya no van en el correo 02 y la
+> firma es «Saludos, Equipo Cosmic Eagle», sin eslogan.
+>
+> Abierto con la organización: retiros en 3 cuotas (25/25/50, D−60 y D−30)
+> contra la reserva + saldo de la app; el 02 pide «aceptar las condiciones» y no
+> hay paso de aceptación antes del pago.
+
 ---
 
 ## 1. El mapa

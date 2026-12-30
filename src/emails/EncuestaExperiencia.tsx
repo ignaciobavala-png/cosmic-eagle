@@ -1,12 +1,9 @@
 import { copyFor, rich, fill, type CopyOverrides } from "@/lib/email/templates";
-import { BaseLayout, CtaButton, Paragraph, Title } from "./BaseLayout";
+import { BaseLayout, Greeting, CtaButton, Paragraph, Title } from "./BaseLayout";
 
 /**
- * Correo [9] de docs/COMUNICACIONES.md: la encuesta de experiencia.
- *
- * Lo manda el cron unos días después de terminada la experiencia
- * (`SCHEDULE.FEEDBACK_DAYS`). El link lleva el token de la invitación
- * (`survey_invites`), no el de la persona: la encuesta es anónima.
+ * Correo 12: encuesta de evaluación. El link lleva el token de la invitación
+ * (`survey_invites`), no el de la persona.
  */
 export function EncuestaExperiencia({
   nombre,
@@ -27,14 +24,12 @@ export function EncuestaExperiencia({
     <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(k.title, vars)}</Title>
 
-      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
+      <Greeting nombre={nombre} locale={locale} />
 
       <Paragraph preLine>{rich(k.p1, vars)}</Paragraph>
-      <Paragraph preLine>{rich(k.p2, vars)}</Paragraph>
 
       <CtaButton href={url}>{fill(k.button, vars)}</CtaButton>
 
-      <Paragraph preLine>{rich(k.closing, vars)}</Paragraph>
     </BaseLayout>
   );
 }

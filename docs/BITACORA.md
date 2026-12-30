@@ -4034,3 +4034,16 @@ se edita ese mismo material; si se borra y se sube otro, hay que cambiar el id.
 **Pendientes del 29/12:** que todas las notificaciones del panel lleguen por
 correo a booking@ (hoy sólo comprobantes y encuestas; el resto queda en la
 campanita), y Mailing, que la organización sigue encontrando poco claro.
+
+## 30/12/2026 — Los correos del protocolo de Sofía (16 de 28)
+
+Sofía mandó el protocolo maestro ES/EN y pidió incorporarlo antes de lanzar.
+Entraron los que tienen un momento de envío en la app (01–12, 14, 15, 16, 20);
+el resto necesita funciones que no existen. Textos literales, con el inglés
+ahora junto al castellano en `templates.ts` (se borró `templates-en.ts`).
+
+Decisiones: se omite `{payment_schedule}` en 05 (la app no tiene plan de cuotas
+con fechas, y el texto viejo decía 10 días cuando el cron usa 15); la
+invitación sin cargo conserva su texto propio porque el protocolo no la cubre;
+el 11 conserva los bloques de dirección/horario/lista en vez de la frase con
+zona horaria, que no se guarda; el 20 sale al firmar el consentimiento.

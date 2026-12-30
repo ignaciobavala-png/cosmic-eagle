@@ -20,7 +20,7 @@ export function EmailEditor({
   const initial = Object.fromEntries(
     def.fields.flatMap((f) => [
       [f.key, overrides[f.key] ?? f.default],
-      [EN_PREFIX + f.key, overrides[EN_PREFIX + f.key] ?? enDefault(def.key, f)],
+      [EN_PREFIX + f.key, overrides[EN_PREFIX + f.key] ?? enDefault(f)],
     ])
   );
   const [lang, setLang] = useState<"es" | "en">("es");
@@ -130,7 +130,7 @@ export function EmailEditor({
         <div className="flex flex-col gap-5">
           {def.fields.map((f) => {
             const k = vk(f.key);
-            const factory = lang === "en" ? enDefault(def.key, f) : f.default;
+            const factory = lang === "en" ? enDefault(f) : f.default;
             const changed = values[k] !== factory;
             return (
               <div key={f.key}>

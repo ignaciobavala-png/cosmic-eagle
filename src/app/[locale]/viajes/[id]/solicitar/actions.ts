@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/redirect";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email/resend";
+import { ComprobanteEnRevision } from "@/emails/ComprobanteEnRevision";
 import { SolicitudRecibida } from "@/emails/SolicitudRecibida";
 import { ComprobanteRecibido } from "@/emails/ComprobanteRecibido";
 import { PAYMENT_SUMMARY_LABELS } from "@/lib/crm";
@@ -292,6 +293,7 @@ export async function uploadPaymentProof(
   // Después del insert: el comprobante ya quedó y la campanita ya la escribió el
   // trigger. Si el mail no sale, `sendEmail` no lanza y el postulante no se entera.
   await notifyOrgPaymentProof({ applicationId, note });
+  await notifyProofReceived({ applicationId, tripId });
 
   revalidatePath("/[locale]/viajes/[id]/solicitar", "page");
   return { error: null };
@@ -368,4 +370,40 @@ async function notifyOrgPaymentProof({
       }),
     });
   }
+}
+
+/** Correo 16: acuse al postulante. Subir un comprobante no confirma el pago. */
+async function notifyProofReceived({
+  applicationId,
+  tripId,
+}: {
+  applicationId: string;
+  tripId: string;
+}) {
+  const supabase = await createClient();
+  const { data: app } = await supabase
+    .from("applications")
+    .select("full_name, email, locale, trips(title, title_en)")
+    .eq("id", applicationId)
+    .single();
+  if (!app) return;
+
+  const locale: "es" | "en" = app.locale === "en" ? "en" : "es";
+  const viaje = app.trips
+    ? localized(locale, app.trips.title, app.trips.title_en)
+    : locale === "en" ? "your trip" : "tu viaje";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
+  const copy = await getCopyOverrides("comprobante");
+
+  await sendEmail({
+    to: app.email,
+    subject: fill(copyFor("comprobante", copy, locale).subject, { viaje }),
+    react: ComprobanteEnRevision({
+      copy,
+      locale,
+      nombre: app.full_name.split(" ")[0],
+      viaje,
+      url: `${siteUrl}${locale === "en" ? "/en" : ""}/viajes/${tripId}/solicitar`,
+    }),
+  });
 }

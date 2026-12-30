@@ -91,6 +91,7 @@ export async function saveReminder(slot: 1 | 2, input: ReminderInput): Promise<R
 
 /** Manda el recordatorio, con datos de ejemplo, al correo del admin que lo pide. */
 export async function sendReminderTest(
+  slot: 1 | 2,
   input: ReminderInput,
   locale: "es" | "en" = "es"
 ): Promise<ReminderState> {
@@ -115,6 +116,8 @@ export async function sendReminderTest(
     react: RecordatorioEvento({
       vars,
       subject,
+      button:
+        slot === 2 ? (en ? "View arrival details" : "Ver detalles de llegada") : undefined,
       body: en ? input.body_en : input.body,
       locale,
       url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmiceaglejourney.com"}${en ? "/en" : ""}/cuenta`,

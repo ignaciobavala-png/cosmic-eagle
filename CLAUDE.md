@@ -73,8 +73,8 @@ que paga la persona es `finalPrice(trip.price, discount_amount)`.
 recibe `copy`. Sin filas, el correo sale como siempre.
 
 **Correos.** Dos canales que se confunden fácil: los de *auth* los manda Supabase
-por SMTP, los de la *app* salen por el SDK de Resend (`docs/EMAIL.md`). Vamos
-**12 de las 15 comunicaciones** del embudo de Sofía (`docs/COMUNICACIONES.md`).
+por SMTP, los de la *app* salen por el SDK de Resend (`docs/EMAIL.md`). Desde el 30/12 los textos son los del protocolo ES/EN de Sofía: salen
+**16 de sus 28 correos** (`docs/COMUNICACIONES.md`, arriba de todo).
 Los disparados por botón salen de un server action; los que dispara el calendario
 los manda el cron de `/api/cron/emails` (13:00 UTC), con `scheduled_email_log`
 como registro de "no remandar". **Los correos salen de verdad desde el 30/09**:

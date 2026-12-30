@@ -20,7 +20,7 @@ const OPTIONS: {
     status: "approved",
     label: "Aprobar",
     confirm: (nombre) =>
-      `¿Aprobar la solicitud de ${nombre}?\n\nLe llega ahora mismo el correo de aprobación con los medios de pago, y se le habilitan los contenidos. El correo no se puede deshacer.`,
+      `¿Aprobar la solicitud de ${nombre}?\n\nLe llega ahora mismo el correo de aprobación, y se le habilitan los contenidos. El correo no se puede deshacer.`,
     className: "bg-secondary/20 text-secondary border-secondary/40 hover:bg-secondary/30",
   },
   {

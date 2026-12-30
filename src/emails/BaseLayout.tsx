@@ -169,11 +169,18 @@ export function CtaButton({ href, children }: { href: string; children: React.Re
   );
 }
 
+/** «Hola, Camila:» / «Hi Camila,»; sin nombre, «Hola:» / «Hello,». */
+export function Greeting({ nombre, locale = "es" }: { nombre: string; locale?: "es" | "en" }) {
+  const n = nombre.trim();
+  const text =
+    locale === "en" ? (n ? `Hi ${n},` : "Hello,") : n ? `Hola, ${n}:` : "Hola:";
+  return <Paragraph>{text}</Paragraph>;
+}
+
 /**
- * Firma de **todos** los correos, literal de la clienta (docs/COMUNICACIONES.md
- * §3). Va dentro del `BaseLayout` y no en cada template a propósito: es una
- * regla del documento y escribirla en cada correo garantiza que el próximo se
- * olvide de ponerla.
+ * Firma institucional de **todos** los correos (protocolo del 29/12): sin
+ * nombres de personas ni eslóganes. Va dentro del `BaseLayout` y no en cada
+ * template para que ningún correo nuevo se la olvide.
  */
 function Signature({ locale }: { locale: "es" | "en" }) {
   return (
@@ -186,15 +193,9 @@ function Signature({ locale }: { locale: "es" | "en" }) {
         fontFamily: font.body,
       }}
     >
-      {locale === "en" ? "With love," : "Con cariño,"}
+      {locale === "en" ? "Kind regards," : "Saludos,"}
       <br />
-      {locale === "en" ? "The Cosmic Eagle Team" : "Equipo Cosmic Eagle"}
-      <br />
-      <em>
-        {locale === "en"
-          ? "A journey toward the Luminous Human."
-          : "Un viaje hacia el Humano Luminoso."}
-      </em>
+      {locale === "en" ? "Cosmic Eagle Team" : "Equipo Cosmic Eagle"}
     </Text>
   );
 }

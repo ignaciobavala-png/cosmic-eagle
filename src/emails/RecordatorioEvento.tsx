@@ -11,12 +11,15 @@ export function RecordatorioEvento({
   subject,
   body,
   url,
+  button,
   locale = "es",
 }: {
   vars: { nombre: string; viaje: string; fechas: string; dias: number };
   subject: string;
   body: string;
   url: string;
+  /** Sin etiqueta, «Ver mi experiencia». */
+  button?: string;
   locale?: "es" | "en";
 }) {
   return (
@@ -30,7 +33,7 @@ export function RecordatorioEvento({
             {rich(p, vars)}
           </Paragraph>
         ))}
-      <CtaButton href={url}>{locale === "en" ? "View my trip" : "Ver mi viaje"}</CtaButton>
+      <CtaButton href={url}>{button ?? (locale === "en" ? "View my experience" : "Ver mi experiencia")}</CtaButton>
     </BaseLayout>
   );
 }

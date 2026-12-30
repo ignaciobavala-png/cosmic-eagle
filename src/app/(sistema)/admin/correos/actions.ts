@@ -77,7 +77,7 @@ export async function saveEmailCopy(
   for (const field of def.fields) {
     const key = EN_PREFIX + field.key;
     const value = (values[key] ?? "").replace(/\r\n/g, "\n").trim();
-    if (!value || value === enDefault(def.key, field).trim()) {
+    if (!value || value === enDefault(field).trim()) {
       reset.push(key);
       continue;
     }

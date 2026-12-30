@@ -1,27 +1,13 @@
 import { copyFor, rich, fill, type CopyOverrides } from "@/lib/email/templates";
-import { BaseLayout, CtaButton, Paragraph, Title } from "./BaseLayout";
+import { BaseLayout, Greeting, CtaButton, Paragraph, Title } from "./BaseLayout";
 
 /**
- * Correo [4A] de docs/COMUNICACIONES.md: pago pero no completo los formularios.
- *
- * Lo manda el cron diario unos dias despues de registrado el pago (la regla
- * exacta esta en `src/lib/email/scheduled-rules.ts`). Es el unico correo del
- * documento que atiende un abandono a mitad del embudo: hoy, si alguien paga y
- * no vuelve a entrar, la solicitud se queda quieta y nadie se entera hasta que
- * Estela mira el panel.
- *
- * Hasta el 05/09/2026 nombraba SOLO el formulario de salud, a contramano del
- * copy de Sofia ("necesitamos el formulario de salud y el consentimiento
- * informado completos"): el consentimiento no existia como pantalla y mandar a
- * alguien a completar algo que no puede completar es peor que pedirle una cosa
- * sola. Ahora existe (`/viajes/[id]/consentimiento`) y el correo nombra lo que
- * de verdad falta — los dos, o solo el consentimiento cuando el de salud ya
- * llego o no corresponde.
+ * Correos 09 (documentación pendiente) y 10 (sólo el consentimiento). Lo manda
+ * el cron unos días después del pago.
  */
 export function FormulariosPendientes({
   nombre,
   viaje,
-  fechas,
   falta,
   url,
   copy,
@@ -29,42 +15,45 @@ export function FormulariosPendientes({
 }: {
   nombre: string;
   viaje: string;
-  fechas: string;
-  /** Que le falta: los dos formularios, o solo la firma. */
-  falta: "ambos" | "consentimiento";
+  /** Qué le falta: los dos, sólo el de salud o sólo la firma. */
+  falta: "ambos" | "salud" | "consentimiento";
   url: string;
   copy?: CopyOverrides;
   /** Idioma de quien postuló (`applications.locale`). */
   locale?: "es" | "en";
 }) {
   const k = copyFor("formularios", copy, locale);
-  const vars = { nombre, viaje, fechas };
-  const ambos = falta === "ambos";
+  const salud = locale === "en" ? "the health form" : "el formulario de salud";
+  const consent =
+    locale === "en" ? "the informed consent" : "el consentimiento informado";
+  const vars = {
+    nombre,
+    viaje,
+    pendientes:
+      falta === "ambos" ? `${salud} ${locale === "en" ? "and" : "y"} ${consent}` : salud,
+  };
+  const soloFirma = falta === "consentimiento";
   return (
-    <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
-      <Title>{fill(ambos ? k.title_both : k.title_consent, vars)}</Title>
+    <BaseLayout
+      preview={fill(soloFirma ? k.subject_consent : k.preview, vars)}
+      locale={locale}
+    >
+      <Title>{fill(soloFirma ? k.title_consent : k.title, vars)}</Title>
 
-      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
+      <Greeting nombre={nombre} locale={locale} />
 
-      {ambos ? (
-        <>
-          <Paragraph preLine>{rich(k.both_1, vars)}</Paragraph>
-          <Paragraph preLine>{rich(k.both_2, vars)}</Paragraph>
-          <Paragraph preLine>{rich(k.both_3, vars)}</Paragraph>
-          <Paragraph preLine>{rich(k.both_4, vars)}</Paragraph>
-        </>
+      {soloFirma ? (
+        <Paragraph preLine>{rich(k.consent_1, vars)}</Paragraph>
       ) : (
         <>
-          <Paragraph preLine>{rich(k.consent_1, vars)}</Paragraph>
-          <Paragraph preLine>{rich(k.consent_2, vars)}</Paragraph>
+          <Paragraph preLine>{rich(k.p1, vars)}</Paragraph>
+          <Paragraph preLine>{rich(k.p2, vars)}</Paragraph>
         </>
       )}
 
       <CtaButton href={url}>
-        {fill(ambos ? k.button_both : k.button_consent, vars)}
+        {fill(soloFirma ? k.button_consent : k.button, vars)}
       </CtaButton>
-
-      <Paragraph preLine>{rich(k.closing, vars)}</Paragraph>
     </BaseLayout>
   );
 }

@@ -1,17 +1,9 @@
 import { copyFor, rich, fill, type CopyOverrides } from "@/lib/email/templates";
-import { BaseLayout, CtaButton, Paragraph, Title } from "./BaseLayout";
+import { BaseLayout, Greeting, CtaButton, Paragraph, Title } from "./BaseLayout";
 
 /**
- * Correo [7] de docs/COMUNICACIONES.md: los datos para la llegada.
- *
- * Lo manda el cron unos dias antes del viaje. **Estuvo bloqueado desde el 15/08
- * y no por falta de template**: tres de sus cuatro variables ({direccion},
- * {fecha y hora}, {lista}) no existian como campo de `trips` hasta la migracion
- * `20260903060000_trip_logistics_fields.sql`.
- *
- * La regla de envio no lo manda si el viaje no tiene cargada ni la direccion ni
- * la lista: un correo que dice "aca van los datos" y despues no trae ninguno es
- * peor que no escribir.
+ * Correo 11: información logística. Lo manda el cron unos días antes del viaje,
+ * sólo si hay dirección o lista cargada.
  */
 export function DatosFinales({
   nombre,
@@ -42,7 +34,7 @@ export function DatosFinales({
     <BaseLayout preview={fill(k.preview, vars)} locale={locale}>
       <Title>{fill(k.title, vars)}</Title>
 
-      <Paragraph>{locale === "en" ? `Hi ${nombre},` : `Hola ${nombre},`}</Paragraph>
+      <Greeting nombre={nombre} locale={locale} />
 
       <Paragraph preLine>{rich(k.intro, vars)}</Paragraph>
 
@@ -72,9 +64,9 @@ export function DatosFinales({
         </Paragraph>
       )}
 
-      <CtaButton href={url}>{fill(k.button, vars)}</CtaButton>
+      <Paragraph preLine>{rich(k.outro, vars)}</Paragraph>
 
-      <Paragraph preLine>{rich(k.closing, vars)}</Paragraph>
+      <CtaButton href={url}>{fill(k.button, vars)}</CtaButton>
     </BaseLayout>
   );
 }

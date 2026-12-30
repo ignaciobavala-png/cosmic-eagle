@@ -244,6 +244,13 @@ function dueEmails(
       to: app.email,
       subject: fill(subject, vars),
       react: RecordatorioEvento({
+        // 15, dos días antes: el botón lleva a la llegada.
+        button:
+          r.slot === 2
+            ? en
+              ? "View arrival details"
+              : "Ver detalles de llegada"
+            : undefined,
         vars,
         subject,
         body: en ? r.body_en! : r.body,
@@ -350,16 +357,22 @@ function dueEmails(
       applicationId: app.id,
       kind: "forms_pending",
       to: app.email,
-      subject: fill(copyFor("formularios", copies.formularios, locale).subject, {
-        viaje: titulo,
-      }),
+      subject: fill(
+        copyFor("formularios", copies.formularios, locale)[
+          faltaSalud ? "subject" : "subject_consent"
+        ],
+        { viaje: titulo }
+      ),
       react: FormulariosPendientes({
         locale,
         copy: copies.formularios,
         nombre,
         viaje: titulo,
-        fechas,
-        falta: faltaSalud ? "ambos" : "consentimiento",
+        falta: !faltaSalud
+          ? "consentimiento"
+          : faltaConsentimiento
+            ? "ambos"
+            : "salud",
         // El link va al paso que corresponde; el de salud, cuando falta,
         // siempre va primero.
         url: `${SITE_URL}${prefix}/viajes/${app.trip_id}/${faltaSalud ? "salud" : "consentimiento"}`,

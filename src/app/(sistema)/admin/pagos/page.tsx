@@ -39,8 +39,8 @@ export default async function AdminPagosPage() {
       </h1>
 
       <p className="mb-3 max-w-2xl text-sm text-on-surface-variant">
-        Los datos que ve una persona cuando su solicitud queda aprobada. Se
-        muestran todos los que estén marcados como visibles y elige ella el que
+        Los datos que ve una persona en su cuenta cuando su solicitud queda
+        aprobada (no viajan en el correo). Se muestran todos los que estén marcados como visibles y elige ella el que
         le sirva, así que conviene que cada uno diga a quién le corresponde.
       </p>
       <p className="mb-8 max-w-2xl text-sm text-on-surface-variant">
@@ -51,8 +51,8 @@ export default async function AdminPagosPage() {
       {activos === 0 && (
         <div className="glass-card mb-8 rounded-xl border-error/40 px-5 py-4">
           <p className="text-sm font-medium text-error">
-            Ahora mismo no hay ningún medio de pago visible. A quien apruebes le
-            va a decir que le vas a escribir con los datos, en vez de mostrárselos.
+            Ahora mismo no hay ningún medio de pago visible. A quien apruebes no va
+            a encontrar en su cuenta dónde pagar.
           </p>
         </div>
       )}

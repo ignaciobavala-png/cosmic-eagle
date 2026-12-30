@@ -95,7 +95,7 @@ function Card({ row }: { row: ReminderRow }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() => start(async () => setResult(await sendReminderTest(v, "es")))}
+          onClick={() => start(async () => setResult(await sendReminderTest(slot, v, "es")))}
           className="rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface hover:bg-surface-container disabled:opacity-40"
         >
           Prueba en español
@@ -103,7 +103,7 @@ function Card({ row }: { row: ReminderRow }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() => start(async () => setResult(await sendReminderTest(v, "en")))}
+          onClick={() => start(async () => setResult(await sendReminderTest(slot, v, "en")))}
           className="rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface hover:bg-surface-container disabled:opacity-40"
         >
           Prueba en inglés
