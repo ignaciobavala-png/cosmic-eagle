@@ -4057,5 +4057,6 @@ zona horaria, que no se guarda; el 20 sale al firmar el consentimiento.
 - `markPayment` y `reviewApplication` no mandan correo si la fila no se escribió.
 - booking@ recibe ahora postulación nueva y formulario de salud (sin datos de
   salud), además del comprobante.
-- Abierto: reserva de Egipto cargada en 350/500 contra el 25% de los términos
-  publicados; el medio «Encuadrado» apunta a `/cuenta/vitrina`.
+- Reserva: **manda el monto que ellas cargan al crear la experiencia**, aunque
+  los términos publicados digan 25% (decidido el 30/12; no es un pendiente).
+- Abierto: el medio «Encuadrado» apunta a `/cuenta/vitrina`.
