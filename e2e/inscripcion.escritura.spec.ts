@@ -1,8 +1,8 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import {
-  ADMIN_STATE,
   adminClient,
   borrarUsuarioDePrueba,
+  crearAdminTemporal,
   emailDePrueba,
   idPorEmail,
   NOMBRE_DE_PRUEBA,
@@ -49,10 +49,18 @@ async function viajeDePrueba() {
   return data;
 }
 
-/** Abre una pestaña con la sesión del admin ya puesta, sin volver a loguearse. */
-async function comoAdmin(browser: Browser) {
-  const context = await browser.newContext({ storageState: ADMIN_STATE });
-  return { context, page: await context.newPage() };
+/** Abre otra ventana y entra al panel con el admin temporal. */
+async function comoAdmin(browser: Browser, cuenta: { email: string; password: string }) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  // Aprobar pide confirmación en un diálogo.
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/cuenta");
+  await page.getByLabel("Email").first().fill(cuenta.email);
+  await page.getByRole("textbox", { name: "Contraseña" }).fill(cuenta.password);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await page.waitForURL("**/admin", { timeout: 30_000 });
+  return { context, page };
 }
 
 async function registrarse(page: Page, email: string, next: string) {
@@ -91,6 +99,16 @@ test("el embudo completo: del registro al formulario de salud", async ({ page, b
   const email = emailDePrueba();
   const ruta = `/viajes/${viaje.id}/solicitar`;
   let userId: string | null = null;
+  let adminId: string | null = null;
+
+  // Antes de nada: si ese correo ya tiene cuenta no se sigue, porque el
+  // `finally` la borraría.
+  const { data: yaExiste } = await adminClient()
+    .from("profiles")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+  expect(yaExiste, `Ya hay una cuenta con ${email}: usá otro alias`).toBeNull();
 
   try {
     // ─── 1. Registro, que aterriza directo en el formulario ──────────────────
@@ -119,10 +137,13 @@ test("el embudo completo: del registro al formulario de salud", async ({ page, b
     await page.locator('input[name="full_name"]').fill(NOMBRE_DE_PRUEBA);
     await page.locator('input[name="previous_ceremonies"]').fill("0");
     await page.locator('input[name="residence_country"]').fill("Argentina");
+    await page.locator('input[name="phone_number"]').fill("1155551234");
+    // Los correos salen a la dirección de la solicitud, no a la de la cuenta.
+    await page.locator('input[name="email"]').first().fill(email);
     await responderQueNo(page);
     // Se responde que no a las tres: el detalle sólo es obligatorio cuando la
     // respuesta es sí.
-    await page.getByRole("button", { name: /Enviar/i }).click();
+    await page.getByRole("button", { name: "Enviar solicitud" }).click();
 
     await expect(page.getByText("Tu solicitud está en revisión")).toBeVisible({ timeout: 20_000 });
     // Todavía sin aprobar: los datos bancarios NO tienen que estar en la página.
@@ -136,7 +157,9 @@ test("el embudo completo: del registro al formulario de salud", async ({ page, b
     expect(solicitud?.status).toBe("pending_review");
 
     // ─── 3. El admin aprueba ─────────────────────────────────────────────────
-    const admin = await comoAdmin(browser);
+    const cuentaAdmin = await crearAdminTemporal();
+    adminId = cuentaAdmin.id;
+    const admin = await comoAdmin(browser, cuentaAdmin);
     await admin.page.goto(`/admin/solicitudes/${solicitud!.id}`);
     await admin.page.getByRole("button", { name: "Aprobar" }).click();
     await expect(admin.page.getByRole("button", { name: "Aprobar" })).toHaveCount(0, {
@@ -203,7 +226,7 @@ test("el embudo completo: del registro al formulario de salud", async ({ page, b
       .locator('input[type="radio"][name="first_time_plants"][value="si"]')
       .check();
     await page.locator('textarea[name="plants_detail"]').fill(DETALLE_DE_PRUEBA);
-    await page.getByRole("button", { name: /Enviar/i }).click();
+    await page.getByRole("button", { name: "Enviar formulario" }).click();
 
     await page.waitForURL(`**${ruta}`, { timeout: 30_000 });
 
@@ -258,5 +281,6 @@ test("el embudo completo: del registro al formulario de salud", async ({ page, b
     await admin.context.close();
   } finally {
     if (userId) await borrarUsuarioDePrueba(userId);
+    if (adminId) await borrarUsuarioDePrueba(adminId);
   }
 });

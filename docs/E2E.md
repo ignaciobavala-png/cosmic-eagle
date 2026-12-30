@@ -101,3 +101,16 @@ falsa en el panel de Estela.
   `aria-haspopup="menu"`. Hay que acotar el selector a `nav`.
 - El primer grupo de `/admin/multimedia` viene **abierto** a propósito
   (`open={i === 0}`). Para probar el acordeón hay que usar el segundo.
+
+## Punta a punta contra lo desplegado (con correos)
+
+`playwright.punta.config.ts` corre sólo el embudo, con un admin temporal que
+crea y borra el propio test (no usa la cuenta de la organización). Escribe en
+producción.
+
+```bash
+E2E_BASE_URL=https://cosmic-eagle.vercel.app E2E_EMAIL=nombre+e2e@gmail.com \
+  pnpm exec playwright test -c playwright.punta.config.ts
+```
+
+Si se corta a la mitad y queda una cuenta `e2e+…`, se borra desde Supabase.

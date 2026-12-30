@@ -1,4 +1,5 @@
 import path from "node:path";
+import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /** Donde `auth.setup.ts` deja las cookies del admin. Vive acá y no en el setup
@@ -39,9 +40,45 @@ export function adminClient(): SupabaseClient {
  * encontrar los avisos que quedan sueltos al borrarlo. */
 export const NOMBRE_DE_PRUEBA = "Viajera E2E";
 
-/** Un correo distinto por corrida, para no chocar con el índice de una solicitud activa por viaje. */
+/**
+ * Un correo distinto por corrida, para no chocar con el índice de una solicitud
+ * activa por viaje. Con `E2E_EMAIL` los correos de la persona llegan a una
+ * casilla real (tiene que llevar «+e2e», para no confundirla con una cuenta de
+ * verdad que después se borraría).
+ */
 export function emailDePrueba(): string {
-  return `e2e+${Date.now()}@cosmiceaglejourney.com`;
+  const propio = process.env.E2E_EMAIL?.trim().toLowerCase();
+  if (!propio) return `e2e+${Date.now()}@cosmiceaglejourney.com`;
+  if (!propio.includes("+e2e")) {
+    throw new Error("E2E_EMAIL tiene que llevar «+e2e» (ej. nombre+e2e@gmail.com).");
+  }
+  return propio;
+}
+
+/**
+ * Un admin que dura lo que dura el test, para no usar la cuenta de la
+ * organización. Se borra con `borrarUsuarioDePrueba`.
+ */
+export async function crearAdminTemporal() {
+  const supabase = adminClient();
+  const email = `e2e+admin${Date.now()}@cosmiceaglejourney.com`;
+  const password = `Tmp-${crypto.randomUUID()}`;
+  const { data, error } = await supabase.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: `Admin ${NOMBRE_DE_PRUEBA}` },
+  });
+  if (error || !data.user) throw new Error(`No se pudo crear el admin temporal: ${error?.message}`);
+  const { error: rol } = await supabase
+    .from("profiles")
+    .update({ is_admin: true })
+    .eq("id", data.user.id);
+  if (rol) {
+    await supabase.auth.admin.deleteUser(data.user.id);
+    throw new Error(`No se pudo dar permiso al admin temporal: ${rol.message}`);
+  }
+  return { id: data.user.id, email, password };
 }
 
 /**
