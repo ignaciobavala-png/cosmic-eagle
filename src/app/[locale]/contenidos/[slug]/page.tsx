@@ -75,7 +75,9 @@ export async function generateMetadata({
   return {
     title: `${teaser.title} | Cosmic Eagle`,
     description: teaser.excerpt ?? undefined,
-    openGraph: cover ? { images: [cover.src] } : undefined,
+    // Sin portada no se declara la clave: `openGraph: undefined` borraría la
+    // imagen general que pone el layout.
+    ...(cover ? { openGraph: { images: [cover.src] } } : {}),
   };
 }
 

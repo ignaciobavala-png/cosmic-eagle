@@ -4080,3 +4080,18 @@ toca `payment_status`. Los textos son nuestros, falta que Sofía los revise.
 El sitio quedó público. El botón fallaba: `upsert` actualiza también `key` y
 `site_content` sólo da UPDATE sobre `value`. La salida se activó escribiendo la
 fila a mano; el botón se corrigió para insertar o actualizar `value`.
+
+## 30/12/2026 — Vuelta a construcción para que publiquen ellas
+
+La organización quiere apretar el botón de salida: se puso `site_launched` en
+`false` a mano. El dominio vuelve a la pantalla de construcción; se publica desde
+`/admin` → «Activar salida oficial». Ojo: en construcción `/cuenta` del dominio
+está tapada, así que sin sesión abierta se entra por
+`cosmic-eagle.vercel.app/admin` (mismo botón, misma base).
+
+## 2026-12-30 — La imagen al compartir el link
+
+La organización mandó el logo sobre azul (`docs/entregas/2026-12-30-imagen-compartir/`).
+Sale recortada a 1200×630 en `public/img/compartir.jpg` (JPG a propósito, no WebP:
+es para las apps de mensajería) desde el `openGraph` del layout de `[locale]`. La
+portada de un artículo la sigue reemplazando; sin portada ya no la borra.

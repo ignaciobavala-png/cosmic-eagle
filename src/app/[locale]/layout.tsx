@@ -18,6 +18,18 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: t("title"),
     description: t("description"),
+    // La imagen de la vista previa al compartir un link. JPG y no WebP: hay
+    // apps de mensajería que no muestran WebP. Una página que declare su propio
+    // `openGraph` la reemplaza entera.
+    openGraph: {
+      type: "website",
+      siteName: "Cosmic Eagle Journey",
+      locale: locale === "en" ? "en_US" : "es_CL",
+      images: [
+        { url: "/img/compartir.jpg", width: 1200, height: 630, alt: "Cosmic Eagle" },
+      ],
+    },
+    twitter: { card: "summary_large_image" },
     // Sin `alternates` a proposito: el layout no sabe en que pagina esta, y un
     // `languages` fijo aca declaraba la HOME como alterno de todas (`/viajes`
     // decia que su version en ingles era `/en`). El hreflang correcto por pagina
