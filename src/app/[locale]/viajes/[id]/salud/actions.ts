@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "@/i18n/redirect";
+import { notifyOrg } from "@/lib/email/org";
 import { createClient } from "@/lib/supabase/server";
 
 export type HealthFormState = { error: string | null };
@@ -115,6 +116,13 @@ export async function submitHealthForm(
     }
     return { error: `No se pudo enviar el formulario: ${error.message}` };
   }
+
+  await notifyOrg({
+    titulo: "Llegó un formulario de salud",
+    userId: user.id,
+    tripId,
+    applicationId,
+  });
 
   return await redirect(`/viajes/${tripId}/solicitar`);
 }

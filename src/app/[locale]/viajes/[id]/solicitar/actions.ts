@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/redirect";
 import { createClient } from "@/lib/supabase/server";
+import { notifyOrg, orgRecipients } from "@/lib/email/org";
 import { sendEmail } from "@/lib/email/resend";
 import { ComprobanteEnRevision } from "@/emails/ComprobanteEnRevision";
 import { SolicitudRecibida } from "@/emails/SolicitudRecibida";
@@ -154,6 +155,7 @@ export async function submitApplication(
   // El acuse va después del insert y antes del redirect (que lanza). Si el mail
   // no sale, la solicitud ya está guardada igual — `sendEmail` no lanza nunca.
   await notifyReceived({ tripId, nombre: full_name, email, locale });
+  await notifyOrg({ titulo: "Nueva postulación", userId: user.id, tripId });
 
   return await redirect(`/viajes/${tripId}/solicitar`);
 }
@@ -322,10 +324,7 @@ async function notifyOrgPaymentProof({
   applicationId: string;
   note: string | null;
 }) {
-  const recipients = (process.env.ORG_NOTIFY_EMAIL ?? "booking@cosmiceaglejourney.com")
-    .split(",")
-    .map((r) => r.trim())
-    .filter(Boolean);
+  const recipients = orgRecipients();
   if (!recipients.length) return;
 
   const supabase = await createClient();

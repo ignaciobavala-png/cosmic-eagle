@@ -4047,3 +4047,15 @@ con fechas, y el texto viejo decía 10 días cuando el cron usa 15); la
 invitación sin cargo conserva su texto propio porque el protocolo no la cubre;
 el 11 conserva los bloques de dirección/horario/lista en vez de la frase con
 zona horaria, que no se guarda; el 20 sale al firmar el consentimiento.
+
+## 30/12/2026 — Auditoría antes de operar
+
+- **Agujero cerrado:** cualquier usuario podía insertar por la API una solicitud
+  ya `approved` y `paid` (la policy sólo miraba el dueño). Trigger
+  `applications_force_initial_state`, aplicado en producción y probado en una
+  transacción revertida.
+- `markPayment` y `reviewApplication` no mandan correo si la fila no se escribió.
+- booking@ recibe ahora postulación nueva y formulario de salud (sin datos de
+  salud), además del comprobante.
+- Abierto: reserva de Egipto cargada en 350/500 contra el 25% de los términos
+  publicados; el medio «Encuadrado» apunta a `/cuenta/vitrina`.

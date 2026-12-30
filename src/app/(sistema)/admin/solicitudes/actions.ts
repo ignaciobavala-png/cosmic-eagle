@@ -40,17 +40,22 @@ export async function reviewApplication(
     throw new Error("No puedes revisar tu propia solicitud.");
   }
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("applications")
     .update({
       status,
       reviewed_by: user?.id ?? null,
       reviewed_at: new Date().toISOString(),
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
-  if (error) {
-    throw new Error(`No se pudo actualizar la solicitud: ${error.message}`);
+  // La RLS descarta la escritura de quien no es admin sin dar error: sin mirar
+  // las filas, saldría el correo de una decisión que no se guardó.
+  if (error || !updated?.length) {
+    throw new Error(
+      `No se pudo actualizar la solicitud: ${error?.message ?? "sin permiso"}`
+    );
   }
 
   // El mail sale después del update: si Resend falla, la aprobación ya está
@@ -132,7 +137,7 @@ export async function markPayment(
     .eq("id", id)
     .single();
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("applications")
     .update({
       payment_status: paymentStatus,
@@ -146,10 +151,14 @@ export async function markPayment(
           ? 0
           : Math.max(0, amountPaid),
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
-  if (error) {
-    throw new Error(`No se pudo registrar el pago: ${error.message}`);
+  // Mismo motivo que en la revisión: nunca «pago confirmado» sin fila escrita.
+  if (error || !updated?.length) {
+    throw new Error(
+      `No se pudo registrar el pago: ${error?.message ?? "sin permiso"}`
+    );
   }
 
   // Este es el mail que destraba la etapa 2. Sólo en la transición desde
