@@ -1394,6 +1394,19 @@ export type Database = {
           amount: number
         }[]
       }
+      my_application_contact: {
+        Args: { p_trip_id: string }
+        Returns: {
+          id: string
+          full_name: string
+          email: string
+          locale: string
+          status: Database["public"]["Enums"]["application_status"]
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          amount_paid: number
+          discount_amount: number
+        }[]
+      }
       my_discount_codes: {
         Args: { p_trip_id: string }
         Returns: {

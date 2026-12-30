@@ -3,6 +3,7 @@
 import { redirect } from "@/i18n/redirect";
 import { InscripcionCompleta } from "@/emails/InscripcionCompleta";
 import { finalPrice } from "@/lib/discounts";
+import { myApplication } from "@/lib/email/my-application";
 import { getCopyOverrides } from "@/lib/email/copy-store";
 import { sendEmail } from "@/lib/email/resend";
 import { copyFor, fill } from "@/lib/email/templates";
@@ -92,15 +93,8 @@ async function notifyComplete({
   applicationId: string;
   tripId: string;
 }) {
-  const supabase = await createClient();
-  const { data: app } = await supabase
-    .from("applications")
-    .select(
-      "full_name, email, locale, status, payment_status, amount_paid, discount_amount, trips(title, title_en, start_date, end_date, price, currency)"
-    )
-    .eq("id", applicationId)
-    .single();
-  const trip = app?.trips;
+  const app = await myApplication(tripId, applicationId);
+  const trip = app?.trip;
   if (!app || !trip || app.status !== "approved" || app.payment_status === "pending") return;
 
   const locale: "es" | "en" = app.locale === "en" ? "en" : "es";

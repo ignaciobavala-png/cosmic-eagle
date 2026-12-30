@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/redirect";
 import { createClient } from "@/lib/supabase/server";
+import { myApplication } from "@/lib/email/my-application";
 import { notifyOrg, orgRecipients } from "@/lib/email/org";
 import { sendEmail } from "@/lib/email/resend";
 import { ComprobanteEnRevision } from "@/emails/ComprobanteEnRevision";
@@ -155,7 +156,7 @@ export async function submitApplication(
   // El acuse va después del insert y antes del redirect (que lanza). Si el mail
   // no sale, la solicitud ya está guardada igual — `sendEmail` no lanza nunca.
   await notifyReceived({ tripId, nombre: full_name, email, locale });
-  await notifyOrg({ titulo: "Nueva postulación", userId: user.id, tripId });
+  await notifyOrg({ titulo: "Nueva postulación", tripId });
 
   return await redirect(`/viajes/${tripId}/solicitar`);
 }
@@ -294,7 +295,7 @@ export async function uploadPaymentProof(
 
   // Después del insert: el comprobante ya quedó y la campanita ya la escribió el
   // trigger. Si el mail no sale, `sendEmail` no lanza y el postulante no se entera.
-  await notifyOrgPaymentProof({ applicationId, note });
+  await notifyOrgPaymentProof({ applicationId, tripId, note });
   await notifyProofReceived({ applicationId, tripId });
 
   revalidatePath("/[locale]/viajes/[id]/solicitar", "page");
@@ -319,26 +320,20 @@ export async function uploadPaymentProof(
  */
 async function notifyOrgPaymentProof({
   applicationId,
+  tripId,
   note,
 }: {
   applicationId: string;
+  tripId: string;
   note: string | null;
 }) {
   const recipients = orgRecipients();
   if (!recipients.length) return;
 
-  const supabase = await createClient();
-  // La solicitud es del postulante, así que su sesión la puede leer.
-  const { data: app } = await supabase
-    .from("applications")
-    .select(
-      "full_name, email, payment_status, amount_paid, discount_amount, trips(title, price, currency, deposit_amount)"
-    )
-    .eq("id", applicationId)
-    .single();
+  const app = await myApplication(tripId, applicationId);
   if (!app) return;
 
-  const trip = app.trips;
+  const trip = app.trip;
   const viaje = trip?.title ?? "un viaje";
   const moneda = trip?.currency ?? "USD";
   const montos = trip
@@ -379,17 +374,12 @@ async function notifyProofReceived({
   applicationId: string;
   tripId: string;
 }) {
-  const supabase = await createClient();
-  const { data: app } = await supabase
-    .from("applications")
-    .select("full_name, email, locale, trips(title, title_en)")
-    .eq("id", applicationId)
-    .single();
+  const app = await myApplication(tripId, applicationId);
   if (!app) return;
 
   const locale: "es" | "en" = app.locale === "en" ? "en" : "es";
-  const viaje = app.trips
-    ? localized(locale, app.trips.title, app.trips.title_en)
+  const viaje = app.trip
+    ? localized(locale, app.trip.title, app.trip.title_en)
     : locale === "en" ? "your trip" : "tu viaje";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmic-eagle.vercel.app";
   const copy = await getCopyOverrides("comprobante");

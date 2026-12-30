@@ -69,13 +69,22 @@ export async function sendEmail({
     return { ok: false, reason: "not_configured" };
   }
 
-  const { data, error } = await resend.emails.send({
-    from: FROM,
-    to: [to],
-    replyTo: REPLY_TO,
-    subject,
-    react,
-  });
+  const send = () =>
+    resend.emails.send({
+      from: FROM,
+      to: [to],
+      replyTo: REPLY_TO,
+      subject,
+      react,
+    });
+
+  let { data, error } = await send();
+  // Resend limita los pedidos por segundo y acá salen de a dos (acuse + aviso
+  // a la organización): un reintento alcanza.
+  if (error?.name === "rate_limit_exceeded") {
+    await new Promise((r) => setTimeout(r, 1100));
+    ({ data, error } = await send());
+  }
 
   if (error || !data) {
     // El detalle del error importa: distingue cuota agotada de dominio sin

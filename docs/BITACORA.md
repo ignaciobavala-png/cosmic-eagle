@@ -4060,3 +4060,11 @@ zona horaria, que no se guarda; el 20 sale al firmar el consentimiento.
 - Reserva: **manda el monto que ellas cargan al crear la experiencia**, aunque
   los términos publicados digan 25% (decidido el 30/12; no es un pendiente).
 - Abierto: el medio «Encuadrado» apunta a `/cuenta/vitrina`.
+
+## 30/12/2026 — Punta a punta: faltaban correos
+
+El recorrido contra lo desplegado pasó, pero sólo llegaron 3 de 5. El
+postulante **no puede leer `applications`** (0 filas, sin error): no salían el
+16, el 20 ni los avisos a booking@ (el del comprobante, desde que existe).
+Arreglo: función `my_application_contact` + un reintento ante el límite de
+Resend. **Moraleja: que el test pase no dice que los correos salieron.**

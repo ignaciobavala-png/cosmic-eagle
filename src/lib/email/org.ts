@@ -1,6 +1,6 @@
 import "server-only";
 import { AvisoOrganizacion } from "@/emails/AvisoOrganizacion";
-import { createClient } from "@/lib/supabase/server";
+import { myApplication } from "./my-application";
 import { sendEmail } from "./resend";
 
 /**
@@ -22,29 +22,17 @@ export function orgRecipients() {
  */
 export async function notifyOrg({
   titulo,
-  userId,
   tripId,
   applicationId,
 }: {
   titulo: string;
-  userId: string;
   tripId: string;
   applicationId?: string;
 }) {
-  const supabase = await createClient();
-  let query = supabase
-    .from("applications")
-    .select("id, full_name, email, trips(title)")
-    .eq("user_id", userId)
-    .eq("trip_id", tripId);
-  if (applicationId) query = query.eq("id", applicationId);
-  const { data: app } = await query
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const app = await myApplication(tripId, applicationId);
   if (!app) return;
 
-  const viaje = app.trips?.title ?? "un viaje";
+  const viaje = app.trip?.title ?? "un viaje";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cosmiceaglejourney.com";
 
   for (const to of orgRecipients()) {

@@ -119,7 +119,6 @@ export async function submitHealthForm(
 
   await notifyOrg({
     titulo: "Llegó un formulario de salud",
-    userId: user.id,
     tripId,
     applicationId,
   });
