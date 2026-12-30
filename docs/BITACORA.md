@@ -4074,3 +4074,9 @@ Resend. **Moraleja: que el test pase no dice que los correos salieron.**
 Pedido por la organización para enterarse al instante: avisa a booking@ y a la
 campanita sin adjuntar nada (`notify_transfer`, máximo uno cada 12 horas). No
 toca `payment_status`. Los textos son nuestros, falta que Sofía los revise.
+
+## 30/12/2026 — Salida oficial
+
+El sitio quedó público. El botón fallaba: `upsert` actualiza también `key` y
+`site_content` sólo da UPDATE sobre `value`. La salida se activó escribiendo la
+fila a mano; el botón se corrigió para insertar o actualizar `value`.

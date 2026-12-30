@@ -17,9 +17,17 @@ export type LaunchState = { error: string | null };
 export async function setSiteLaunched(launched: boolean): Promise<LaunchState> {
   const supabase = await createClient();
 
-  const { error } = await supabase
+  // No va `upsert`: también reescribe `key`, y sólo hay permiso de UPDATE sobre
+  // `value` (migración 20260812150000), así que fallaba siempre.
+  const value = launched ? "true" : "false";
+  const { data: fila } = await supabase
     .from("site_content")
-    .upsert({ key: LAUNCH_KEY, value: launched ? "true" : "false" });
+    .select("key")
+    .eq("key", LAUNCH_KEY)
+    .maybeSingle();
+  const { error } = fila
+    ? await supabase.from("site_content").update({ value }).eq("key", LAUNCH_KEY)
+    : await supabase.from("site_content").insert({ key: LAUNCH_KEY, value });
 
   // Lo autoriza la policy de admin; si falla, es que no lo es.
   if (error) return { error: "No se pudo cambiar el estado del sitio." };
