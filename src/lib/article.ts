@@ -59,15 +59,19 @@ export function isArticleCategory(value: unknown): value is ArticleCategory {
   return ARTICLE_CATEGORY_LIST.some((c) => c.value === value);
 }
 
+/** La portada propia se guarda en 16:9, como la de los viajes. */
+export const ARTICLE_COVER_ASPECT = 16 / 9;
+export const ARTICLE_COVER_MAX_PX = 1600;
+
 /** Etiqueta para mostrar. Acepta `string` porque las queries no siempre tipan. */
 export function articleCategoryLabel(value: string): string {
   return isArticleCategory(value) ? ARTICLE_CATEGORIES[value].label : value;
 }
 
 /**
- * La foto de un contenido la pone su categoria (29/10, pedido de la
- * organizacion: una sola foto por tema, para no necesitar una por articulo).
- * Son archivos fijos de layout en `public/img/categorias/`, no subidas del
+ * La foto por defecto de un contenido la pone su categoria (29/10); desde el
+ * 30/12 cada uno puede tener la suya, cargada en el panel. Las de categoria
+ * son archivos fijos de layout en `public/img/categorias/`, no subidas del
  * panel. `position` es el `object-position` que mantiene el sujeto a la vista
  * cuando la foto vertical se recorta a 16:9 o 21:9.
  */
@@ -79,7 +83,9 @@ const CATEGORY_COVERS: Record<ArticleCategory, { src: string; position: string }
   testimonios: { src: "/img/categorias/testimonios.webp", position: "50% 10%" },
 };
 
-export function articleCover(category: string) {
+export function articleCover(category: string, coverUrl?: string | null) {
+  // La foto propia del contenido manda (30/12); sin ella, la de su categoría.
+  if (coverUrl) return { src: coverUrl, position: "50% 50%" };
   return isArticleCategory(category) ? CATEGORY_COVERS[category] : null;
 }
 

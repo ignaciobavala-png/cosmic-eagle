@@ -63,8 +63,12 @@ export const fieldInput =
 /** El input de contraseña deja lugar al ojito. */
 export const fieldInputPassword = `${fieldInput} pr-12`;
 
+/**
+ * Con fondo propio: el autocompletado del teléfono pinta el campo casi blanco y
+ * un ojo blanco translúcido desaparecía (la organización, 30/12).
+ */
 export const fieldToggle =
-  "absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center justify-center p-1 text-white/45 transition-colors duration-200 hover:text-white/80";
+  "absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md bg-[#05125a] p-1.5 text-[#f9d78f] transition-colors duration-200 hover:text-white";
 
 export const fieldHint = "mt-2 text-xs text-white/45";
 

@@ -32,7 +32,7 @@ async function getTeaser(slug: string, locale: string) {
   const { data } = await supabase
     .from("articles_public")
     .select(
-      "title, title_en, excerpt, excerpt_en, category, access_level"
+      "title, title_en, excerpt, excerpt_en, category, access_level, cover_url"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -70,7 +70,7 @@ export async function generateMetadata({
   const teaser = await getTeaser(slug, locale);
 
   if (!teaser) return { title: t("meta.notFound") };
-  const cover = articleCover(teaser.category!);
+  const cover = articleCover(teaser.category!, teaser.cover_url);
 
   return {
     title: `${teaser.title} | Cosmic Eagle`,
@@ -109,7 +109,7 @@ export default async function ContenidoPage({
 
   const isHtml = article?.body_format === "html";
   const blocks = article && !isHtml ? parseArticleBody(article.body) : [];
-  const cover = articleCover(teaser.category!);
+  const cover = articleCover(teaser.category!, teaser.cover_url);
 
   return (
     <>

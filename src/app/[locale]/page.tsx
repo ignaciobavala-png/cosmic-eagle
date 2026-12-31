@@ -6,7 +6,6 @@ import { MediaStatement } from "@/components/ui/MediaStatement";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { Reveal, RevealItem, RevealLine } from "@/components/ui/Reveal";
 import { MotionReveal, MotionItem } from "@/components/ui/MotionReveal";
-import { TitleRule } from "@/components/ui/TitleRule";
 import { FaqList } from "@/components/ui/FaqList";
 import { highlight, parseKeywords, parseParagraphs } from "@/lib/highlight";
 import { alignClass } from "@/lib/text-align";
@@ -261,35 +260,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             banda dorada de Contenidos y va a la imagen del cierre, así que
             alterna igual que el resto de la página.
 
-            Se revela SÓLO el encabezado (umbral sobre algo de alto fijo): la
-            sección entera, con respuestas abiertas, puede pasar varias
-            pantallas y un umbral sobre ella no dispararía nunca. */}
+            */}
         <section
           id="preguntas"
           className="w-full bg-[linear-gradient(180deg,#0a1660_0%,#05125a_55%,#030b38_100%)] px-6 py-24 md:py-32"
         >
           <div className="mx-auto w-full max-w-3xl">
-            <Reveal amount={0.3} stagger={0} className="text-center">
-              <RevealItem y={30} duration={1.2}>
-                <h2 className="font-display text-h2 font-bold text-primary-container">
-                  {content("home.faqs.title")}
-                </h2>
-              </RevealItem>
-              {/* El ancho va en el envoltorio: `TitleRule` ya trae `w-full` y
-                  un `w-[160px]` por className perdería contra él. */}
-              <div className="mx-auto mt-4 w-[120px] md:mt-5 md:w-[160px]">
-                <TitleRule tone="gold" align="center" grow />
-              </div>
-              <RevealItem y={30} duration={0.9} delay={0.3}>
-                <p className={`mx-auto mt-6 max-w-[560px] whitespace-pre-line text-body-md leading-[1.8] text-primary-container md:mt-8 md:text-body-lg ${alignClass(content("home.faqs.intro.align"))}`}>
-                  {content("home.faqs.intro")}
-                </p>
-              </RevealItem>
-            </Reveal>
-
-            <div className="mt-12 md:mt-16">
-              <FaqList faqs={getHomeFaqs(content)} tone="dark" align={content("home.faqs.respuestas.align")} />
-            </div>
+            {/* Sólo las preguntas, sin título ni bajada (la organización, 30/12). */}
+            <FaqList faqs={getHomeFaqs(content)} tone="dark" align={content("home.faqs.respuestas.align")} />
           </div>
         </section>
 

@@ -7,7 +7,7 @@ Estela y Sofía cargan desde `/admin/contenidos`.
 ## Qué se puede cargar
 
 Por artículo: **título**, **dirección** (el slug de la URL), **bajada**,
-**portada**, **categoría**, **estado** y el **texto**.
+**portada** (opcional: sin ella va la foto de la categoría), **categoría**, **estado** y el **texto**.
 
 - **Estado**: `draft` (nadie más lo ve) o `published`. Es el interruptor con el
   que se escribe tranquila y se publica cuando está listo.

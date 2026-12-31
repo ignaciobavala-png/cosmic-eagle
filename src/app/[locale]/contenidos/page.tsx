@@ -8,6 +8,7 @@ import {
   ContentLibrary,
   type LibraryArticle,
 } from "@/components/ui/ContentLibrary";
+import { HideOnTopic } from "@/components/ui/HideOnTopic";
 import { LibraryScroll } from "@/components/ui/LibraryScroll";
 import { createClient } from "@/lib/supabase/server";
 import { localized } from "@/lib/localized";
@@ -64,19 +65,23 @@ export default async function ContenidosPage({
     <>
       <Header />
       <main className="pt-[var(--navbar-h)]">
-        <PageHero
-          image={content("contenidos.hero.image")}
-          title={content("contenidos.hero.title")}
-          subtitle={content("contenidos.hero.subtitle")}
-          subtitleAlign={content("contenidos.hero.subtitle.align")}
-          height="full"
-          onNavy
-          overlay={isEnabled(content("contenidos.hero.overlay"))}
-          titleClassName="text-primary-container"
-          titleSize="h2"
-          titleRule="gold"
-          raised
-        />
+        <Suspense fallback={null}>
+          <HideOnTopic topic="testimonios">
+            <PageHero
+              image={content("contenidos.hero.image")}
+              title={content("contenidos.hero.title")}
+              subtitle={content("contenidos.hero.subtitle")}
+              subtitleAlign={content("contenidos.hero.subtitle.align")}
+              height="full"
+              onNavy
+              overlay={isEnabled(content("contenidos.hero.overlay"))}
+              titleClassName="text-primary-container"
+              titleSize="h2"
+              titleRule="gold"
+              raised
+            />
+          </HideOnTopic>
+        </Suspense>
 
         {/* La biblioteca vive sobre la banda dorada. La marca de agua, que
             necesita recorte, vive en su propia capa absoluta: el envoltorio no
@@ -156,7 +161,7 @@ async function Library({ locale }: { locale: string }) {
     supabase
       .from("articles_public")
       .select(
-        "slug, title, title_en, excerpt, excerpt_en, category, access_level"
+        "slug, title, title_en, excerpt, excerpt_en, category, access_level, cover_url"
       ),
     viewerContentLevel(supabase),
     // El cuerpo, sólo de lo que la RLS deja leer. `articles_public` no expone
@@ -191,6 +196,7 @@ async function Library({ locale }: { locale: string }) {
       title: localized(locale, meta.title!, meta.title_en),
       excerpt: localized(locale, meta.excerpt, meta.excerpt_en),
       category: meta.category!,
+      cover_url: meta.cover_url,
       locked,
       blocks: body ? parseArticleBody(body) : null,
       audio_url: body ? (audioBySlug.get(slug) ?? null) : null,

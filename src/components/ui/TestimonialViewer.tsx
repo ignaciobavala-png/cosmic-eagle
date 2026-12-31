@@ -85,6 +85,19 @@ export function TestimonialViewer({
     // pasa de testimonio a mano.
   }, [activo, auto, pausado, reduced, total]);
 
+  // Deslizar con el dedo pasa de testimonio, además de las flechas.
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  function soltar(e: React.TouchEvent) {
+    const inicio = toque.current;
+    toque.current = null;
+    if (!inicio || total < 2) return;
+    const dx = e.changedTouches[0].clientX - inicio.x;
+    const dy = e.changedTouches[0].clientY - inicio.y;
+    // Un gesto más vertical que horizontal es scroll de la página.
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    setActivo((i) => (i + (dx < 0 ? 1 : -1) + total) % total);
+  }
+
   if (total === 0) return null;
 
   const t = testimonials[Math.min(activo, total - 1)];
@@ -111,6 +124,10 @@ export function TestimonialViewer({
         <div
           className={`flex min-w-0 flex-1 items-center justify-center overflow-hidden px-1 py-8 sm:px-6 ${alturaClassName}`}
           aria-live="polite"
+          onTouchStart={(e) => {
+            toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }}
+          onTouchEnd={soltar}
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.figure

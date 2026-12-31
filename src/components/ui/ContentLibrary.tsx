@@ -44,6 +44,8 @@ export type LibraryArticle = {
   title: string;
   excerpt: string | null;
   category: string;
+  /** Foto propia; sin ella va la de la categoría. */
+  cover_url: string | null;
   /** El nivel del texto supera al de quien mira: se muestra con candado. */
   locked: boolean;
   /** `null` cuando está cerrado o no se pudo leer el cuerpo. */
@@ -442,7 +444,7 @@ function LibraryCard({
   onOpen: (slug: string) => void;
 }) {
   const t = useTranslations("Contenidos");
-  const cover = articleCover(article.category);
+  const cover = articleCover(article.category, article.cover_url);
   return (
     <Link
       href={`/contenidos/${article.slug}`}

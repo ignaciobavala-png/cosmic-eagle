@@ -25,7 +25,7 @@ const STATUS_CLASS: Record<string, string> = {
 export default async function AdminContenidosPage() {
   const supabase = await createClient();
   const [{ data: rows }, { data: shares }] = await Promise.all([
-    supabase.from("articles").select("id, title, slug, category, status"),
+    supabase.from("articles").select("id, title, slug, category, status, cover_url"),
     supabase.from("article_shares").select("article_id, token"),
   ]);
   // El mismo orden que ve el público: por categoría y, adentro, alfabético
@@ -95,9 +95,9 @@ export default async function AdminContenidosPage() {
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="relative h-10 w-16 shrink-0 overflow-hidden rounded bg-surface-container-lowest">
-                        {articleCover(article.category) && (
+                        {articleCover(article.category, article.cover_url) && (
                           <Image
-                            src={articleCover(article.category)!.src}
+                            src={articleCover(article.category, article.cover_url)!.src}
                             alt=""
                             fill
                             sizes="64px"

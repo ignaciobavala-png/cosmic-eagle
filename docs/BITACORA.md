@@ -4095,3 +4095,21 @@ La organización mandó el logo sobre azul (`docs/entregas/2026-12-30-imagen-com
 Sale recortada a 1200×630 en `public/img/compartir.jpg` (JPG a propósito, no WebP:
 es para las apps de mensajería) desde el `openGraph` del layout de `[locale]`. La
 portada de un artículo la sigue reemplazando; sin portada ya no la borra.
+
+## 2026-12-31 — «Mini detalles» de Sofía
+
+Entrega: `docs/entregas/2026-12-30-mini-detalles/`.
+
+- **El ojo de la contraseña existía**; el autocompletado del teléfono pintaba el
+  campo casi blanco y no se veía. Ahora tiene fondo azul propio.
+- **Retiros** quedó en los tres primeros párrafos. La captura era ambigua (la
+  cruz empezaba sobre el tercero). Con el resto se fueron el texto de la
+  medicina, qué incluye el valor, el plazo de pago y la integración (están en git).
+- **Testimonios**: el visor pasa también deslizando con el dedo (así se
+  interpretó «hacer scroll»); el tema Testimonios de la biblioteca se ve sin
+  portada (`HideOnTopic`); John, Marion y Cristóbal entraron como artículos con
+  el texto de la tabla `testimonials`.
+- **Portadas propias**: vuelve el campo «Portada» del panel, opcional. Sin foto
+  propia sigue la de la categoría (revierte en parte lo del 29/10). El link
+  compartido sigue mostrando la de la categoría. Faltan las fotos.
+- **Preguntas de la home** sin título ni bajada; sus slots salieron del panel.
